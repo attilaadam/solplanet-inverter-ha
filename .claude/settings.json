@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(scripts/check:*)",
+      "Bash(ruff check:*)",
+      "Bash(ruff format:*)",
+      "Bash(mypy:*)",
+      "Bash(pytest:*)",
+      "Bash(python scripts/validate_project.py:*)",
+      "Bash(python scripts/inverter_simulator.py:*)"
+    ],
+    "deny": [
+      "Read(.ha-config/**)"
+    ]
+  }
+}

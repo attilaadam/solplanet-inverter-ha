@@ -1,0 +1,14 @@
+{
+  "domain": "solplanet_inverter",
+  "name": "Solplanet Inverter",
+  "codeowners": [
+    "@temp-ha-org"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/temp-ha-org/solplanet-temp-ha",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/temp-ha-org/solplanet-temp-ha/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

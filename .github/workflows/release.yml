@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check that the tag matches the integration version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(python -c 'import json; print(json.load(open("custom_components/solplanet_inverter/manifest.json"))["version"])')"
+          if [[ "v${version}" != "${TAG}" ]]; then
+            echo "::error::Tag ${TAG} does not match manifest version ${version}"
+            exit 1
+          fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          # A version with a suffix (v0.1.0-alpha.1) is a pre-release, which the
+          # Marketplace only offers to users who opted in to pre-releases.
+          prerelease: ${{ contains(github.ref_name, '-') }}

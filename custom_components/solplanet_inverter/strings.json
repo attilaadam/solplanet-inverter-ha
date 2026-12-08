@@ -1,0 +1,106 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to a Solplanet inverter",
+        "description": "Enter the address of the Solplanet inverter on your local network. Exactly one inverter must answer at this address.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the inverter.",
+          "port": "Port of the inverter's local HTTP interface.",
+          "interval": "How often Home Assistant reads new values from the inverter."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure the Solplanet inverter",
+        "description": "Change the address of the inverter or the polling interval. The address must lead to the same inverter.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the inverter.",
+          "port": "Port of the inverter's local HTTP interface.",
+          "interval": "How often Home Assistant reads new values from the inverter."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the inverter. Check the host and the port.",
+      "invalid_response": "The device responded, but not like a Solplanet inverter. Check the host and the port.",
+      "no_inverter": "No inverter was found at this address. Check the host and the port, or try again later.",
+      "unknown": "An unexpected error occurred. Check the logs for details."
+    },
+    "abort": {
+      "already_configured": "This inverter is already configured.",
+      "multiple_inverters": "More than one inverter was found at this address. Only a single inverter is supported.",
+      "wrong_inverter": "A different inverter was found at this address. To use another inverter, add it as a new device.",
+      "reconfigure_successful": "The configuration was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Solplanet inverter options",
+        "data": {
+          "interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "interval": "How often Home Assistant reads new values from the inverter."
+        }
+      }
+    }
+  },
+  "device": {
+    "inverter": {
+      "name": "Solplanet inverter"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ac_power": {
+        "name": "AC power"
+      },
+      "energy_total": {
+        "name": "Total energy produced"
+      },
+      "energy_today": {
+        "name": "Energy produced today"
+      },
+      "frequency": {
+        "name": "Grid frequency"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "power_factor": {
+        "name": "Power factor"
+      },
+      "working_hours": {
+        "name": "Operating hours"
+      },
+      "mppt_power": {
+        "name": "MPPT {number} power"
+      }
+    }
+  },
+  "exceptions": {
+    "identify_failed": {
+      "message": "Failed to identify the Solplanet inverter."
+    },
+    "multiple_inverters": {
+      "message": "More than one inverter was found at the configured address. Only a single inverter is supported."
+    },
+    "wrong_inverter": {
+      "message": "A different inverter was found at the configured address."
+    },
+    "update_failed": {
+      "message": "Failed to read the values of the Solplanet inverter."
+    }
+  }
+}

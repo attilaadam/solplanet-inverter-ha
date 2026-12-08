@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible integration problem.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the behavior and expected result. Do not include passwords, serial numbers or raw device payloads.
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+    validations:
+      required: true
+  - type: input
+    id: inverter_model
+    attributes:
+      label: Inverter model
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostics
+      description: Attach diagnostics after checking that local network details are safe to share.

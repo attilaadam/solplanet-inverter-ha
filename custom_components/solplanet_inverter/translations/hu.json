@@ -1,0 +1,106 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Csatlakozás egy Solplanet inverterhez",
+        "description": "Add meg a helyi hálózatodon lévő Solplanet inverter címét. Ezen a címen pontosan egy inverternek kell válaszolnia.",
+        "data": {
+          "host": "Gazdagép",
+          "port": "Port",
+          "interval": "Lekérdezési időköz (másodperc)"
+        },
+        "data_description": {
+          "host": "Az inverter gazdagépneve vagy IP-címe.",
+          "port": "Az inverter helyi HTTP-felületének portja.",
+          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az inverterből."
+        }
+      },
+      "reconfigure": {
+        "title": "A Solplanet inverter újrakonfigurálása",
+        "description": "Módosítsd az inverter címét vagy a lekérdezési időközt. A címnek ugyanahhoz az inverterhez kell vezetnie.",
+        "data": {
+          "host": "Gazdagép",
+          "port": "Port",
+          "interval": "Lekérdezési időköz (másodperc)"
+        },
+        "data_description": {
+          "host": "Az inverter gazdagépneve vagy IP-címe.",
+          "port": "Az inverter helyi HTTP-felületének portja.",
+          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az inverterből."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nem sikerült csatlakozni az inverterhez. Ellenőrizd a gazdagépet és a portot.",
+      "invalid_response": "Az eszköz válaszolt, de nem Solplanet inverterként. Ellenőrizd a gazdagépet és a portot.",
+      "no_inverter": "Ezen a címen nem található inverter. Ellenőrizd a gazdagépet és a portot, vagy próbáld újra később.",
+      "unknown": "Váratlan hiba történt. A részleteket a naplóban találod."
+    },
+    "abort": {
+      "already_configured": "Ez az inverter már be van állítva.",
+      "multiple_inverters": "Ezen a címen egynél több inverter található. Csak egyetlen inverter támogatott.",
+      "wrong_inverter": "Ezen a címen egy másik inverter található. Másik inverter használatához add hozzá új eszközként.",
+      "reconfigure_successful": "A konfiguráció frissült."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "A Solplanet inverter beállításai",
+        "data": {
+          "interval": "Lekérdezési időköz (másodperc)"
+        },
+        "data_description": {
+          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az inverterből."
+        }
+      }
+    }
+  },
+  "device": {
+    "inverter": {
+      "name": "Solplanet inverter"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ac_power": {
+        "name": "AC teljesítmény"
+      },
+      "energy_total": {
+        "name": "Összes megtermelt energia"
+      },
+      "energy_today": {
+        "name": "Ma megtermelt energia"
+      },
+      "frequency": {
+        "name": "Hálózati frekvencia"
+      },
+      "temperature": {
+        "name": "Hőmérséklet"
+      },
+      "power_factor": {
+        "name": "Teljesítménytényező"
+      },
+      "working_hours": {
+        "name": "Üzemórák"
+      },
+      "mppt_power": {
+        "name": "MPPT {number} teljesítmény"
+      }
+    }
+  },
+  "exceptions": {
+    "identify_failed": {
+      "message": "Nem sikerült azonosítani a Solplanet invertert."
+    },
+    "multiple_inverters": {
+      "message": "A beállított címen egynél több inverter található. Csak egyetlen inverter támogatott."
+    },
+    "wrong_inverter": {
+      "message": "A beállított címen egy másik inverter található."
+    },
+    "update_failed": {
+      "message": "Nem sikerült kiolvasni a Solplanet inverter értékeit."
+    }
+  }
+}

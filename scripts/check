@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+#
+# Run every check that CI runs. With --e2e, also run the end-to-end suite.
+
+set -euo pipefail
+
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
+usage() {
+  echo "Usage: scripts/check [--e2e]" >&2
+  exit 2
+}
+
+run_e2e=false
+for argument in "$@"; do
+  case "$argument" in
+    --e2e) run_e2e=true ;;
+    *) usage ;;
+  esac
+done
+
+run() {
+  echo
+  echo "==> $*"
+  "$@"
+}
+
+run ruff check .
+run ruff format --check .
+run mypy
+run python scripts/validate_project.py
+run pytest --cov --cov-report=term-missing --cov-report=xml
+
+if [[ "$run_e2e" == true ]]; then
+  run pytest e2e -v -p no:pytest_homeassistant
+fi
+
+echo
+echo "All checks passed."
