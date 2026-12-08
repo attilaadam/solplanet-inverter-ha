@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/temp-ha-org/solplanet-temp-ha/security/advisories/new
+    url: https://github.com/attilaadam/solplanet-inverter-ha/security/advisories/new
     about: Report vulnerabilities privately, never in a public issue.

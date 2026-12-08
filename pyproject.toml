@@ -1,5 +1,5 @@
 [project]
-name = "solplanet-temp-ha"
+name = "solplanet-inverter-ha"
 version = "1.0.0"
 description = "Read-only Home Assistant integration for a local Solplanet inverter."
 readme = "README.md"
@@ -8,9 +8,9 @@ authors = [{ name = "solplanet-owner-temp" }]
 requires-python = ">=3.14.2"
 
 [project.urls]
-Homepage = "https://github.com/temp-ha-org/solplanet-temp-ha"
-Repository = "https://github.com/temp-ha-org/solplanet-temp-ha"
-Issues = "https://github.com/temp-ha-org/solplanet-temp-ha/issues"
+Homepage = "https://github.com/attilaadam/solplanet-inverter-ha"
+Repository = "https://github.com/attilaadam/solplanet-inverter-ha"
+Issues = "https://github.com/attilaadam/solplanet-inverter-ha/issues"
 
 [tool.ruff]
 target-version = "py314"

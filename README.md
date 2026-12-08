@@ -10,7 +10,7 @@ Requires Home Assistant **2026.12** or newer.
 
 ### Marketplace / HACS (recommended)
 
-1. In Home Assistant, open the Marketplace (HACS) and add `https://github.com/temp-ha-org/solplanet-temp-ha` as a custom repository of type **Integration**. Custom repositories need the Marketplace's GitHub connection.
+1. In Home Assistant, open the Marketplace (HACS) and add `https://github.com/attilaadam/solplanet-inverter-ha` as a custom repository of type **Integration**. Custom repositories need the Marketplace's GitHub connection.
 2. Install **Solplanet Inverter** and restart Home Assistant.
 
 ### Manual

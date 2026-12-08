@@ -2,13 +2,13 @@
   "domain": "solplanet_inverter",
   "name": "Solplanet Inverter",
   "codeowners": [
-    "@temp-ha-org"
+    "@attilaadam"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/temp-ha-org/solplanet-temp-ha",
+  "documentation": "https://github.com/attilaadam/solplanet-inverter-ha",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/temp-ha-org/solplanet-temp-ha/issues",
+  "issue_tracker": "https://github.com/attilaadam/solplanet-inverter-ha/issues",
   "requirements": [],
   "version": "1.0.0"
 }

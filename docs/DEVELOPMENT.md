@@ -144,7 +144,7 @@ Repository settings to make after the first push:
 - Secret: `CODECOV_TOKEN` for coverage uploads. Without it the upload is skipped; nothing else is affected.
 - Enable private vulnerability reporting.
 - Protect `main` and require the `CI` and `Validate` checks.
-- Replace `@temp-ha-org` in `.github/CODEOWNERS` and in the manifest, and the repository URLs in the manifest and the README, if the repository lives elsewhere.
+- Replace `@attilaadam` in `.github/CODEOWNERS` and in the manifest, and the repository URLs in the manifest and the README, if the repository lives elsewhere.
 
 ## Releasing
 
