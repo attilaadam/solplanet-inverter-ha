@@ -22,7 +22,6 @@
       "extensions": [
         "ms-python.python",
         "charliermarsh.ruff",
-        "GitHub.copilot",
         "ms-vscode-remote.remote-containers",
         "anthropic.claude-code"
       ],
