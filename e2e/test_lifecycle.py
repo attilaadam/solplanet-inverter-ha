@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.error import HTTPError
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -77,6 +78,19 @@ def _states(home_assistant: HomeAssistant) -> dict[str, str]:
 def _diagnostics(home_assistant: HomeAssistant, entry_id: str) -> dict[str, Any]:
     data: dict[str, Any] = home_assistant.get(f"/api/diagnostics/config_entry/{entry_id}")["data"]
     return data
+
+
+def _registered_diagnostics(home_assistant: HomeAssistant, entry_id: str) -> dict[str, Any] | None:
+    """Return the diagnostics once Home Assistant registered them for the integration.
+
+    That happens in the background after the integration is loaded for the first time.
+    """
+    try:
+        return _diagnostics(home_assistant, entry_id)
+    except HTTPError as err:
+        if err.code != 404:
+            raise
+        return None
 
 
 def _open_entry_page(page: Page, home_assistant: HomeAssistant, entry_id: str) -> None:
@@ -182,7 +196,11 @@ def test_inverter_is_set_up_as_a_single_device(
     assert [(device["name"], device["via_device_id"]) for device in devices] == [
         ("Playwright inverter", None)
     ]
-    assert _diagnostics(home_assistant, scenario.entry_id)["coordinator"]["last_update_success"]
+    diagnostics = wait_for(
+        lambda: _registered_diagnostics(home_assistant, scenario.entry_id),
+        what="the diagnostics of the integration to be registered",
+    )
+    assert diagnostics["coordinator"]["last_update_success"]
 
 
 def test_same_inverter_cannot_be_added_twice(

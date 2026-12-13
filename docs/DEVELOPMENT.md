@@ -4,7 +4,7 @@
 
 The integration targets Home Assistant 2026.12 and newer, on Python 3.14.
 
-Open the repository in the dev container (`.devcontainer/`): its features install the system packages, and creating the container installs the Python toolchain and Chromium. To set the environment up by hand instead:
+Open the repository in the dev container (`.devcontainer/`): its features install the system packages, and creating the container installs the Python toolchain and Chromium. To set the environment up by hand instead, create and activate a virtual environment first, because Home Assistant refuses to start outside a virtual environment or a container:
 
 ```bash
 scripts/setup          # development tools, and Chromium for the end-to-end tests

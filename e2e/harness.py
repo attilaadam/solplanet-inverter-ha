@@ -161,7 +161,13 @@ class HomeAssistant:
                 timeout=180,
                 what=f"Home Assistant to start; see {log_path}",
             )
-            return cls(base_url, cls._onboard(base_url), process)
+            home_assistant = cls(base_url, cls._onboard(base_url), process)
+            wait_for(
+                home_assistant._is_ready,
+                timeout=300,
+                what=f"Home Assistant to set up its integrations; see {log_path}",
+            )
+            return home_assistant
         except BaseException:
             _stop(process)
             raise
@@ -212,6 +218,22 @@ class HomeAssistant:
                 token=tokens["access_token"],
             )
         return tokens | {"hassUrl": base_url, "clientId": client_id}
+
+    def _is_ready(self) -> bool:
+        """Return whether the frontend can load.
+
+        Onboarding adds integrations, and a new Python environment installs their
+        requirements first. Until then listing the services fails, and the frontend
+        with it.
+        """
+        entries = self.get("/api/config/config_entries/entry")
+        if any(entry["state"] in ("not_loaded", "setup_in_progress") for entry in entries):
+            return False
+        try:
+            self.command("get_services")
+        except AssertionError:
+            return False
+        return True
 
     def stop(self) -> None:
         """Shut Home Assistant down."""
