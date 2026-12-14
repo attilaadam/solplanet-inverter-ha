@@ -1,0 +1,316 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Yhdistä Solplanet Wi-Fi-tikkuun",
+        "description": "Anna Solplanet-järjestelmäsi Wi-Fi-tikun (tiedonkeruulaitteen) osoite lähiverkossasi. Sen invertterit, akut ja energiamittarit lisätään automaattisesti.",
+        "data": {
+          "host": "Isäntä",
+          "protocol": "Protokolla",
+          "port": "Portti",
+          "verify_ssl": "Vahvista varmenne",
+          "interval": "Päivitysväli (sekuntia)"
+        },
+        "data_description": {
+          "host": "Wi-Fi-tikun isäntänimi tai IP-osoite.",
+          "protocol": "Vanhemmat tikut vastaavat HTTP-yhteydellä, uudemmat HTTPS-yhteydellä. Automaattinen tunnistus kokeilee molempia.",
+          "port": "Tikun paikallisen liittymän portti. Jätä tyhjäksi, jos haluat käyttää tavallista porttia: 8484 HTTP-yhteydelle, 443 HTTPS-yhteydelle.",
+          "verify_ssl": "Koskee vain HTTPS-yhteyttä. Tikut käyttävät itse allekirjoitettua varmennetta, joten pidä tämä pois päältä, ellet ole asentanut omaa varmennettasi.",
+          "interval": "Kuinka usein Home Assistant lukee uudet arvot tikulta."
+        }
+      },
+      "reconfigure": {
+        "title": "Määritä Solplanet Wi-Fi-tikku uudelleen",
+        "description": "Muuta Wi-Fi-tikun osoitetta tai päivitysväliä. Osoitteen on johdettava samaan tikkuun.",
+        "data": {
+          "host": "Isäntä",
+          "protocol": "Protokolla",
+          "port": "Portti",
+          "verify_ssl": "Vahvista varmenne",
+          "interval": "Päivitysväli (sekuntia)"
+        },
+        "data_description": {
+          "host": "Wi-Fi-tikun isäntänimi tai IP-osoite.",
+          "protocol": "Vanhemmat tikut vastaavat HTTP-yhteydellä, uudemmat HTTPS-yhteydellä. Automaattinen tunnistus kokeilee molempia.",
+          "port": "Tikun paikallisen liittymän portti. Jätä tyhjäksi, jos haluat käyttää tavallista porttia: 8484 HTTP-yhteydelle, 443 HTTPS-yhteydelle.",
+          "verify_ssl": "Koskee vain HTTPS-yhteyttä. Tikut käyttävät itse allekirjoitettua varmennetta, joten pidä tämä pois päältä, ellet ole asentanut omaa varmennettasi.",
+          "interval": "Kuinka usein Home Assistant lukee uudet arvot tikulta."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Yhteyden muodostaminen Wi-Fi-tikkuun epäonnistui. Tarkista isäntä, protokolla ja portti.",
+      "invalid_response": "Laite vastasi, mutta ei Solplanet Wi-Fi-tikun tavoin. Tarkista isäntä, protokolla ja portti.",
+      "unknown": "Tapahtui odottamaton virhe. Katso lisätietoja lokeista."
+    },
+    "abort": {
+      "already_configured": "Tämä Wi-Fi-tikku on jo määritetty.",
+      "wrong_device": "Tästä osoitteesta löytyi eri Wi-Fi-tikku. Jos haluat käyttää toista tikkua, lisää se uutena merkintänä.",
+      "reconfigure_successful": "Määritykset päivitettiin."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Solplanet-asetukset",
+        "data": {
+          "interval": "Päivitysväli (sekuntia)"
+        },
+        "data_description": {
+          "interval": "Kuinka usein Home Assistant lukee uudet arvot tikulta."
+        }
+      }
+    }
+  },
+  "selector": {
+    "protocol": {
+      "options": {
+        "auto": "Tunnista automaattisesti",
+        "http": "HTTP",
+        "https": "HTTPS"
+      }
+    }
+  },
+  "device": {
+    "dongle": {
+      "name": "Solplanet Wi-Fi-tikku"
+    },
+    "inverter": {
+      "name": "Solplanet-invertteri"
+    },
+    "inverter_model": {
+      "name": "Invertteri {model}"
+    },
+    "battery": {
+      "name": "Akku"
+    },
+    "meter": {
+      "name": "Energiamittari"
+    },
+    "submeter": {
+      "name": "Alamittari"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "protocol_version": {
+        "name": "Protokollaversio"
+      },
+      "wifi_ssid": {
+        "name": "Wi-Fi-verkko"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi-signaalin voimakkuus"
+      },
+      "master_firmware": {
+        "name": "Isäntäyksikön laiteohjelmisto"
+      },
+      "slave_firmware": {
+        "name": "Orjayksikön laiteohjelmisto"
+      },
+      "security_firmware": {
+        "name": "Turvayksikön laiteohjelmisto"
+      },
+      "status": {
+        "name": "Tila",
+        "state": {
+          "wait": "Odottaa",
+          "normal": "Normaali",
+          "fault": "Vika",
+          "checking": "Tarkistetaan"
+        }
+      },
+      "error_code": {
+        "name": "Virhekoodi"
+      },
+      "warning_code": {
+        "name": "Varoituskoodi"
+      },
+      "ac_power": {
+        "name": "AC-teho"
+      },
+      "apparent_power": {
+        "name": "Näennäisteho"
+      },
+      "reactive_power": {
+        "name": "Loisteho"
+      },
+      "energy_total": {
+        "name": "Tuotettu energia yhteensä"
+      },
+      "energy_today": {
+        "name": "Tuotettu energia tänään"
+      },
+      "frequency": {
+        "name": "Verkon taajuus"
+      },
+      "temperature": {
+        "name": "Lämpötila"
+      },
+      "power_factor": {
+        "name": "Tehokerroin"
+      },
+      "working_hours": {
+        "name": "Käyttötunnit"
+      },
+      "phase_voltage": {
+        "name": "Vaiheen {number} jännite"
+      },
+      "phase_current": {
+        "name": "Vaiheen {number} virta"
+      },
+      "phase_power": {
+        "name": "Vaiheen {number} teho"
+      },
+      "phase_reactive_power": {
+        "name": "Vaiheen {number} loisteho"
+      },
+      "mppt_voltage": {
+        "name": "MPPT {number} jännite"
+      },
+      "mppt_current": {
+        "name": "MPPT {number} virta"
+      },
+      "mppt_power": {
+        "name": "MPPT {number} teho"
+      },
+      "work_mode": {
+        "name": "Toimintatila",
+        "state": {
+          "self_consumption": "Omakäyttö",
+          "reserve_power": "Varavoima",
+          "custom": "Mukautettu",
+          "time_of_use": "Aikaperusteinen tariffi",
+          "off_grid": "Saarekekäyttö"
+        }
+      },
+      "charge_limit": {
+        "name": "Suurin varaustaso"
+      },
+      "discharge_limit": {
+        "name": "Pienin varaustaso"
+      },
+      "battery_status": {
+        "name": "Tila",
+        "state": {
+          "idle": "Lepotila",
+          "charging": "Latautuu",
+          "discharging": "Purkautuu",
+          "fault": "Vika"
+        }
+      },
+      "communication_status": {
+        "name": "Tiedonsiirron tila",
+        "state": {
+          "normal": "Normaali",
+          "virtual_battery": "Virtuaaliakku",
+          "fault": "Vika"
+        }
+      },
+      "state_of_charge": {
+        "name": "Varaustaso"
+      },
+      "state_of_health": {
+        "name": "Kuntotaso"
+      },
+      "voltage": {
+        "name": "Jännite"
+      },
+      "current": {
+        "name": "Virta"
+      },
+      "power": {
+        "name": "Teho"
+      },
+      "charge_current_limit": {
+        "name": "Latausvirran raja"
+      },
+      "discharge_current_limit": {
+        "name": "Purkuvirran raja"
+      },
+      "energy_charged": {
+        "name": "Ladattu energia"
+      },
+      "energy_discharged": {
+        "name": "Purettu energia"
+      },
+      "ac_energy_charged": {
+        "name": "AC-energia lataukseen"
+      },
+      "ac_energy_discharged": {
+        "name": "AC-energia purkuun"
+      },
+      "ac_charge_today": {
+        "name": "AC-lataus tänään"
+      },
+      "ac_charge_total": {
+        "name": "AC-lataus yhteensä"
+      },
+      "pv_power": {
+        "name": "Aurinkosähkön teho"
+      },
+      "pv_energy_today": {
+        "name": "Aurinkosähkön energia tänään"
+      },
+      "pv_energy_total": {
+        "name": "Aurinkosähkön energia yhteensä"
+      },
+      "eps_voltage": {
+        "name": "EPS-jännite"
+      },
+      "eps_current": {
+        "name": "EPS-virta"
+      },
+      "eps_frequency": {
+        "name": "EPS-taajuus"
+      },
+      "eps_power": {
+        "name": "EPS-teho"
+      },
+      "eps_reactive_power": {
+        "name": "EPS-loisteho"
+      },
+      "eps_energy_today": {
+        "name": "EPS-energia tänään"
+      },
+      "eps_energy_total": {
+        "name": "EPS-energia yhteensä"
+      },
+      "eps_phase_voltage": {
+        "name": "EPS-vaiheen {number} jännite"
+      },
+      "eps_phase_current": {
+        "name": "EPS-vaiheen {number} virta"
+      },
+      "eps_phase_power": {
+        "name": "EPS-vaiheen {number} teho"
+      },
+      "eps_phase_reactive_power": {
+        "name": "EPS-vaiheen {number} loisteho"
+      },
+      "energy_import_today": {
+        "name": "Tuotu energia tänään"
+      },
+      "energy_export_today": {
+        "name": "Viety energia tänään"
+      },
+      "energy_import_total": {
+        "name": "Tuotu energia yhteensä"
+      },
+      "energy_export_total": {
+        "name": "Viety energia yhteensä"
+      }
+    }
+  },
+  "exceptions": {
+    "identify_failed": {
+      "message": "Solplanet Wi-Fi-tikun tunnistaminen epäonnistui."
+    },
+    "wrong_device": {
+      "message": "Määritetystä osoitteesta löytyi eri Wi-Fi-tikku."
+    },
+    "update_failed": {
+      "message": "Solplanet-laitteiden arvojen lukeminen epäonnistui."
+    }
+  }
+}

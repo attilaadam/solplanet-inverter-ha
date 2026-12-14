@@ -1,0 +1,316 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar con un adaptador Wi-Fi Solplanet",
+        "description": "Introduce la dirección del adaptador Wi-Fi (registrador de datos) de tu sistema Solplanet en tu red local. Sus inversores, baterías y contadores de energía se añaden automáticamente.",
+        "data": {
+          "host": "Host",
+          "protocol": "Protocolo",
+          "port": "Puerto",
+          "verify_ssl": "Verificar el certificado",
+          "interval": "Intervalo de sondeo (segundos)"
+        },
+        "data_description": {
+          "host": "Nombre de host o dirección IP del adaptador Wi-Fi.",
+          "protocol": "Los adaptadores antiguos responden por HTTP y los más recientes por HTTPS. La detección automática prueba ambos.",
+          "port": "Puerto de la interfaz local del adaptador. Déjalo vacío para usar el puerto habitual: 8484 para HTTP, 443 para HTTPS.",
+          "verify_ssl": "Solo se aplica a HTTPS. Los adaptadores usan un certificado autofirmado, así que deja esta opción desactivada a menos que hayas instalado el tuyo.",
+          "interval": "Frecuencia con la que Home Assistant lee nuevos valores del adaptador."
+        }
+      },
+      "reconfigure": {
+        "title": "Volver a configurar el adaptador Wi-Fi Solplanet",
+        "description": "Cambia la dirección del adaptador Wi-Fi o el intervalo de sondeo. La dirección debe llevar al mismo adaptador.",
+        "data": {
+          "host": "Host",
+          "protocol": "Protocolo",
+          "port": "Puerto",
+          "verify_ssl": "Verificar el certificado",
+          "interval": "Intervalo de sondeo (segundos)"
+        },
+        "data_description": {
+          "host": "Nombre de host o dirección IP del adaptador Wi-Fi.",
+          "protocol": "Los adaptadores antiguos responden por HTTP y los más recientes por HTTPS. La detección automática prueba ambos.",
+          "port": "Puerto de la interfaz local del adaptador. Déjalo vacío para usar el puerto habitual: 8484 para HTTP, 443 para HTTPS.",
+          "verify_ssl": "Solo se aplica a HTTPS. Los adaptadores usan un certificado autofirmado, así que deja esta opción desactivada a menos que hayas instalado el tuyo.",
+          "interval": "Frecuencia con la que Home Assistant lee nuevos valores del adaptador."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se pudo conectar con el adaptador Wi-Fi. Comprueba el host, el protocolo y el puerto.",
+      "invalid_response": "El dispositivo respondió, pero no como un adaptador Wi-Fi Solplanet. Comprueba el host, el protocolo y el puerto.",
+      "unknown": "Se produjo un error inesperado. Consulta los registros para obtener más detalles."
+    },
+    "abort": {
+      "already_configured": "Este adaptador Wi-Fi ya está configurado.",
+      "wrong_device": "Se encontró un adaptador Wi-Fi distinto en esta dirección. Para usar otro adaptador, añádelo como una entrada nueva.",
+      "reconfigure_successful": "La configuración se ha actualizado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de Solplanet",
+        "data": {
+          "interval": "Intervalo de sondeo (segundos)"
+        },
+        "data_description": {
+          "interval": "Frecuencia con la que Home Assistant lee nuevos valores del adaptador."
+        }
+      }
+    }
+  },
+  "selector": {
+    "protocol": {
+      "options": {
+        "auto": "Detectar automáticamente",
+        "http": "HTTP",
+        "https": "HTTPS"
+      }
+    }
+  },
+  "device": {
+    "dongle": {
+      "name": "Adaptador Wi-Fi Solplanet"
+    },
+    "inverter": {
+      "name": "Inversor Solplanet"
+    },
+    "inverter_model": {
+      "name": "Inversor {model}"
+    },
+    "battery": {
+      "name": "Batería"
+    },
+    "meter": {
+      "name": "Contador de energía"
+    },
+    "submeter": {
+      "name": "Contador de energía secundario"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "protocol_version": {
+        "name": "Versión del protocolo"
+      },
+      "wifi_ssid": {
+        "name": "Red Wi-Fi"
+      },
+      "wifi_signal": {
+        "name": "Intensidad de la señal Wi-Fi"
+      },
+      "master_firmware": {
+        "name": "Firmware maestro"
+      },
+      "slave_firmware": {
+        "name": "Firmware esclavo"
+      },
+      "security_firmware": {
+        "name": "Firmware de seguridad"
+      },
+      "status": {
+        "name": "Estado",
+        "state": {
+          "wait": "En espera",
+          "normal": "Normal",
+          "fault": "Fallo",
+          "checking": "Comprobando"
+        }
+      },
+      "error_code": {
+        "name": "Código de error"
+      },
+      "warning_code": {
+        "name": "Código de advertencia"
+      },
+      "ac_power": {
+        "name": "Potencia CA"
+      },
+      "apparent_power": {
+        "name": "Potencia aparente"
+      },
+      "reactive_power": {
+        "name": "Potencia reactiva"
+      },
+      "energy_total": {
+        "name": "Energía total producida"
+      },
+      "energy_today": {
+        "name": "Energía producida hoy"
+      },
+      "frequency": {
+        "name": "Frecuencia de la red"
+      },
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "power_factor": {
+        "name": "Factor de potencia"
+      },
+      "working_hours": {
+        "name": "Horas de funcionamiento"
+      },
+      "phase_voltage": {
+        "name": "Tensión de la fase {number}"
+      },
+      "phase_current": {
+        "name": "Corriente de la fase {number}"
+      },
+      "phase_power": {
+        "name": "Potencia de la fase {number}"
+      },
+      "phase_reactive_power": {
+        "name": "Potencia reactiva de la fase {number}"
+      },
+      "mppt_voltage": {
+        "name": "Tensión del MPPT {number}"
+      },
+      "mppt_current": {
+        "name": "Corriente del MPPT {number}"
+      },
+      "mppt_power": {
+        "name": "Potencia del MPPT {number}"
+      },
+      "work_mode": {
+        "name": "Modo de funcionamiento",
+        "state": {
+          "self_consumption": "Autoconsumo",
+          "reserve_power": "Reserva de energía",
+          "custom": "Personalizado",
+          "time_of_use": "Franjas horarias",
+          "off_grid": "Aislado de la red"
+        }
+      },
+      "charge_limit": {
+        "name": "Estado de carga máximo"
+      },
+      "discharge_limit": {
+        "name": "Estado de carga mínimo"
+      },
+      "battery_status": {
+        "name": "Estado",
+        "state": {
+          "idle": "Inactivo",
+          "charging": "Cargando",
+          "discharging": "Descargando",
+          "fault": "Fallo"
+        }
+      },
+      "communication_status": {
+        "name": "Estado de la comunicación",
+        "state": {
+          "normal": "Normal",
+          "virtual_battery": "Batería virtual",
+          "fault": "Fallo"
+        }
+      },
+      "state_of_charge": {
+        "name": "Estado de carga"
+      },
+      "state_of_health": {
+        "name": "Estado de salud"
+      },
+      "voltage": {
+        "name": "Tensión"
+      },
+      "current": {
+        "name": "Corriente"
+      },
+      "power": {
+        "name": "Potencia"
+      },
+      "charge_current_limit": {
+        "name": "Límite de corriente de carga"
+      },
+      "discharge_current_limit": {
+        "name": "Límite de corriente de descarga"
+      },
+      "energy_charged": {
+        "name": "Energía cargada"
+      },
+      "energy_discharged": {
+        "name": "Energía descargada"
+      },
+      "ac_energy_charged": {
+        "name": "Energía CA para la carga"
+      },
+      "ac_energy_discharged": {
+        "name": "Energía CA para la descarga"
+      },
+      "ac_charge_today": {
+        "name": "Carga CA hoy"
+      },
+      "ac_charge_total": {
+        "name": "Carga CA total"
+      },
+      "pv_power": {
+        "name": "Potencia FV"
+      },
+      "pv_energy_today": {
+        "name": "Energía FV hoy"
+      },
+      "pv_energy_total": {
+        "name": "Energía FV total"
+      },
+      "eps_voltage": {
+        "name": "Tensión EPS"
+      },
+      "eps_current": {
+        "name": "Corriente EPS"
+      },
+      "eps_frequency": {
+        "name": "Frecuencia EPS"
+      },
+      "eps_power": {
+        "name": "Potencia EPS"
+      },
+      "eps_reactive_power": {
+        "name": "Potencia reactiva EPS"
+      },
+      "eps_energy_today": {
+        "name": "Energía EPS hoy"
+      },
+      "eps_energy_total": {
+        "name": "Energía EPS total"
+      },
+      "eps_phase_voltage": {
+        "name": "Tensión EPS de la fase {number}"
+      },
+      "eps_phase_current": {
+        "name": "Corriente EPS de la fase {number}"
+      },
+      "eps_phase_power": {
+        "name": "Potencia EPS de la fase {number}"
+      },
+      "eps_phase_reactive_power": {
+        "name": "Potencia reactiva EPS de la fase {number}"
+      },
+      "energy_import_today": {
+        "name": "Energía importada hoy"
+      },
+      "energy_export_today": {
+        "name": "Energía exportada hoy"
+      },
+      "energy_import_total": {
+        "name": "Energía total importada"
+      },
+      "energy_export_total": {
+        "name": "Energía total exportada"
+      }
+    }
+  },
+  "exceptions": {
+    "identify_failed": {
+      "message": "No se pudo identificar el adaptador Wi-Fi Solplanet."
+    },
+    "wrong_device": {
+      "message": "Se encontró un adaptador Wi-Fi distinto en la dirección configurada."
+    },
+    "update_failed": {
+      "message": "No se pudieron leer los valores de los dispositivos Solplanet."
+    }
+  }
+}

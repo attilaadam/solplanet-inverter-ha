@@ -15,13 +15,21 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v6
-      - name: Check that the tag matches the integration version
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check that the tag matches every place the version is written
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          version="$(python -c 'import json; print(json.load(open("custom_components/solplanet_inverter/manifest.json"))["version"])')"
-          if [[ "v${version}" != "${TAG}" ]]; then
-            echo "::error::Tag ${TAG} does not match manifest version ${version}"
+          manifest="$(python -c 'import json; print(json.load(open("custom_components/solplanet_inverter/manifest.json"))["version"])')"
+          if [[ "v${manifest}" != "${TAG}" ]]; then
+            echo "::error file=custom_components/solplanet_inverter/manifest.json::Tag ${TAG} does not match manifest version ${manifest}"
+            exit 1
+          fi
+          project="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [[ "v${project}" != "${TAG}" ]]; then
+            echo "::error file=pyproject.toml::Tag ${TAG} does not match pyproject.toml version ${project}"
             exit 1
           fi
       - uses: softprops/action-gh-release@v2

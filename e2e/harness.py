@@ -1,9 +1,4 @@
-"""Processes and clients the end-to-end tests drive.
-
-Everything here is synchronous: Playwright's sync API owns the main thread's
-event loop, so Home Assistant is reached with blocking HTTP calls and its
-WebSocket API from a worker thread.
-"""
+"""Processes and clients the end-to-end tests drive."""
 
 from __future__ import annotations
 
@@ -11,12 +6,14 @@ import asyncio
 import json
 import secrets
 import socket
+import ssl
 import subprocess
 import sys
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from http.client import HTTPException
 from pathlib import Path
 from typing import Any
 from urllib.error import URLError
@@ -54,8 +51,8 @@ def request_json(
     form_data: dict[str, str] | None = None,
     token: str | None = None,
 ) -> Any:
-    """Send one HTTP request to a local test server and return its JSON answer."""
-    if not url.startswith("http://127.0.0.1:"):
+    """Send an HTTP request and return the JSON it answers."""
+    if not url.startswith(("http://127.0.0.1:", "https://127.0.0.1:")):
         raise ValueError("End-to-end requests must stay on the loopback interface")
     headers = {}
     body = None
@@ -68,11 +65,13 @@ def request_json(
     if token:
         headers["Authorization"] = f"Bearer {token}"
     request = Request(url, data=body, method=method, headers=headers)
-    with urlopen(request, timeout=REQUEST_TIMEOUT) as response:
+    context = ssl._create_unverified_context() if url.startswith("https://") else None  # noqa: S323
+    with urlopen(request, timeout=REQUEST_TIMEOUT, context=context) as response:
         return json.loads(response.read())
 
 
 def _stop(process: subprocess.Popen[bytes]) -> None:
+    """Terminate a subprocess, killing it if it does not exit in time."""
     if process.poll() is not None:
         return
     process.terminate()
@@ -84,19 +83,26 @@ def _stop(process: subprocess.Popen[bytes]) -> None:
 
 
 class Simulator:
-    """An inverter simulator that can swap its inverters by restarting."""
+    """The inverter simulator, run as a subprocess."""
 
     def __init__(self, config_dir: Path) -> None:
-        """Reserve a port; call ``restart`` to start serving."""
+        """Reserve a port and a configuration file for the simulator."""
         self.port = free_port()
-        self._config_dir = config_dir
+        self._path = config_dir / "simulation.json"
+        self._scheme = "http"
         self._process: subprocess.Popen[bytes] | None = None
 
-    def restart(self, config: dict[str, Any]) -> None:
+    def update(self, config: dict[str, Any]) -> None:
+        """Change the simulated devices while the simulator keeps running."""
+        temporary = self._path.with_suffix(".new")
+        temporary.write_text(json.dumps(config), encoding="utf-8")
+        temporary.replace(self._path)
+
+    def restart(self, config: dict[str, Any], *, https: bool = False) -> None:
         """Serve the given configuration on the same port as before."""
         self.stop()
-        path = self._config_dir / "simulation.json"
-        path.write_text(json.dumps(config), encoding="utf-8")
+        self.update(config)
+        self._scheme = "https" if https else "http"
         self._process = subprocess.Popen(
             [
                 sys.executable,
@@ -104,23 +110,25 @@ class Simulator:
                 "--port",
                 str(self.port),
                 "--config",
-                str(path),
+                str(self._path),
+                *(["--https"] if https else []),
             ]
         )
-        wait_for(self._is_serving, timeout=10, what="the inverter simulator to start")
+        wait_for(self._is_serving, timeout=10, what="the simulator to start")
 
     def stop(self) -> None:
-        """Stop serving, as when the inverter loses power."""
+        """Stop serving, as when the stick loses power."""
         if self._process is not None:
             _stop(self._process)
             self._process = None
 
     def _is_serving(self) -> bool:
+        """Tell whether the simulator answers; raise if it exited."""
         if self._process is None or self._process.poll() is not None:
-            raise AssertionError("The inverter simulator exited during startup")
+            raise AssertionError("The simulator exited during startup")
         try:
-            request_json(f"http://127.0.0.1:{self.port}/getdev.cgi?device=2")
-        except URLError:
+            request_json(f"{self._scheme}://127.0.0.1:{self.port}/getdev.cgi")
+        except OSError, HTTPException:
             return False
         return True
 
@@ -144,7 +152,7 @@ class HomeAssistant:
         )
         (config_dir / "configuration.yaml").write_text(
             "homeassistant:\n  name: Solplanet E2E\n  time_zone: UTC\n"
-            "frontend:\ndiagnostics:\n"
+            "frontend:\ndiagnostics:\nenergy:\nhistory:\nlogbook:\n"
             f"http:\n  server_port: {port}\n  ip_ban_enabled: false\n",
             encoding="utf-8",
         )
@@ -174,6 +182,7 @@ class HomeAssistant:
 
     @staticmethod
     def _is_serving(base_url: str, process: subprocess.Popen[bytes], log_path: Path) -> bool:
+        """Tell whether Home Assistant answers; raise if it exited."""
         if process.poll() is not None:
             raise AssertionError(f"Home Assistant exited during startup; see {log_path}")
         try:
@@ -220,12 +229,7 @@ class HomeAssistant:
         return tokens | {"hassUrl": base_url, "clientId": client_id}
 
     def _is_ready(self) -> bool:
-        """Return whether the frontend can load.
-
-        Onboarding adds integrations, and a new Python environment installs their
-        requirements first. Until then listing the services fails, and the frontend
-        with it.
-        """
+        """Return whether the frontend can load."""
         entries = self.get("/api/config/config_entries/entry")
         if any(entry["state"] in ("not_loaded", "setup_in_progress") for entry in entries):
             return False
@@ -262,9 +266,11 @@ class HomeAssistant:
         self._next_command_id += 1
         message = {"id": self._next_command_id, "type": command_type, **data}
         with ThreadPoolExecutor(max_workers=1) as worker:
-            return worker.submit(asyncio.run, self._send(message)).result(REQUEST_TIMEOUT)
+            send = asyncio.wait_for(self._send(message), REQUEST_TIMEOUT)
+            return worker.submit(asyncio.run, send).result()
 
     async def _send(self, message: dict[str, Any]) -> Any:
+        """Authenticate on a WebSocket connection, send the command and return its result."""
         url = self.base_url.replace("http://", "ws://") + "/api/websocket"
         async with ClientSession() as session, session.ws_connect(url) as websocket:
             assert (await websocket.receive_json())["type"] == "auth_required"

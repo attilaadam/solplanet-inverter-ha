@@ -2,129 +2,13 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
-INTEGRATION_SOURCE="$REPO_ROOT/custom_components/solplanet_inverter"
-PYTHON_BIN="${PYTHON:-python}"
-HA_HTTP_PORT="${HA_HTTP_PORT:-8123}"
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-LINK_INTEGRATION=true
-DEFAULT_CONFIG_NAME="solplanet-dev"
-if [[ "${1:-}" == "--no-integration" ]]; then
-  LINK_INTEGRATION=false
-  DEFAULT_CONFIG_NAME="solplanet-marketplace"
-  shift
-fi
+CONFIG_DIR="$PWD/.ha-config"
 
-if (( $# > 1 )); then
-  echo "Usage: $0 [--no-integration] [CONFIG_DIR]" >&2
-  exit 2
-fi
+mkdir -p "$CONFIG_DIR/custom_components"
+ln -sfn "$PWD/custom_components/solplanet_inverter" "$CONFIG_DIR/custom_components/solplanet_inverter"
 
-CONFIG_DIR="${1:-${HA_CONFIG_DIR:-$REPO_ROOT/.ha-config/$DEFAULT_CONFIG_NAME}}"
-if [[ "$CONFIG_DIR" != /* ]]; then
-  CONFIG_DIR="$PWD/$CONFIG_DIR"
-fi
-mkdir -p "$CONFIG_DIR"
-CONFIG_DIR="$(cd -- "$CONFIG_DIR" && pwd)"
-
-if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
-  echo "Python executable not found: $PYTHON_BIN" >&2
-  exit 1
-fi
-
-if ! "$PYTHON_BIN" -c 'import homeassistant' >/dev/null 2>&1; then
-  echo "Home Assistant is not installed for $PYTHON_BIN." >&2
-  echo "Install the development dependencies with: python -m pip install -r requirements-dev.txt" >&2
-  exit 1
-fi
-
-if [[ ! "$HA_HTTP_PORT" =~ ^[0-9]+$ ]] || (( HA_HTTP_PORT < 1 || HA_HTTP_PORT > 65535 )); then
-  echo "HA_HTTP_PORT must be a port number from 1 to 65535: $HA_HTTP_PORT" >&2
-  exit 2
-fi
-
-INTEGRATION_LINK="$CONFIG_DIR/custom_components/solplanet_inverter"
-if [[ "$LINK_INTEGRATION" == true ]]; then
-  mkdir -p "$(dirname -- "$INTEGRATION_LINK")"
-  if [[ -L "$INTEGRATION_LINK" ]]; then
-    if [[ "$(readlink -f "$INTEGRATION_LINK")" != "$(readlink -f "$INTEGRATION_SOURCE")" ]]; then
-      echo "Existing integration link points elsewhere: $INTEGRATION_LINK" >&2
-      exit 1
-    fi
-  elif [[ -e "$INTEGRATION_LINK" ]]; then
-    echo "An integration already exists at $INTEGRATION_LINK; refusing to replace it." >&2
-    exit 1
-  else
-    ln -s "$INTEGRATION_SOURCE" "$INTEGRATION_LINK"
-  fi
-elif [[ -L "$INTEGRATION_LINK" ]]; then
-  echo "$INTEGRATION_LINK links the working tree; use another CONFIG_DIR with --no-integration." >&2
-  exit 1
-fi
-
-CONFIG_FILE="$CONFIG_DIR/configuration.yaml"
-CONFIG_CREATED=false
-if [[ ! -e "$CONFIG_FILE" ]]; then
-  CONFIG_CREATED=true
-fi
-
-if [[ "$CONFIG_CREATED" == true ]]; then
-  CONFIG_HTTP_PORT="$HA_HTTP_PORT"
-else
-  CONFIG_HTTP_PORT="$("$PYTHON_BIN" - "$CONFIG_FILE" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-configuration = Path(sys.argv[1]).read_text(encoding="utf-8")
-match = re.search(r"(?m)^\s*server_port:\s*(\d+)\s*(?:#.*)?$", configuration)
-print(match.group(1) if match else "8123")
-PY
-)"
-fi
-
-if ! "$PYTHON_BIN" - "$CONFIG_HTTP_PORT" <<'PY'
-import socket
-import sys
-
-with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-    try:
-        probe.bind(("0.0.0.0", int(sys.argv[1])))
-    except OSError:
-        raise SystemExit(1)
-PY
-then
-  echo "Port $CONFIG_HTTP_PORT is already in use." >&2
-  echo "Stop the existing service or choose a free port, for example:" >&2
-  echo "HA_HTTP_PORT=8124 scripts/develop" >&2
-  exit 1
-fi
-
-if [[ "$CONFIG_CREATED" == true ]]; then
-  cat >"$CONFIG_FILE" <<'YAML'
-homeassistant:
-  name: Solplanet Development
-  time_zone: UTC
-
-frontend:
-diagnostics:
-repairs:
-YAML
-  if (( HA_HTTP_PORT != 8123 )); then
-    cat >>"$CONFIG_FILE" <<YAML
-http:
-  server_port: $HA_HTTP_PORT
-YAML
-  fi
-fi
-
-if [[ "$LINK_INTEGRATION" == true ]]; then
-  echo "Starting Home Assistant with the Solplanet integration of this working tree."
-else
-  echo "Starting Home Assistant without the integration; install it through the Marketplace."
-fi
-echo "Configuration directory: $CONFIG_DIR"
-echo "Home Assistant URL: http://localhost:$CONFIG_HTTP_PORT"
-echo "Press Ctrl+C to stop Home Assistant."
-exec "$PYTHON_BIN" -m homeassistant -c "$CONFIG_DIR"
+echo "Home Assistant: http://localhost:8123"
+echo "Configuration: $CONFIG_DIR"
+exec python -m homeassistant -c "$CONFIG_DIR"

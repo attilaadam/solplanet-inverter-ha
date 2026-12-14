@@ -2,69 +2,138 @@
   "config": {
     "step": {
       "user": {
-        "title": "Csatlakozás egy Solplanet inverterhez",
-        "description": "Add meg a helyi hálózatodon lévő Solplanet inverter címét. Ezen a címen pontosan egy inverternek kell válaszolnia.",
+        "title": "Csatlakozás egy Solplanet Wi-Fi-adapterhez",
+        "description": "Add meg a Solplanet rendszered Wi-Fi-adapterének (adatgyűjtőjének) címét a helyi hálózatodon. A hozzá tartozó inverterek, akkumulátorok és fogyasztásmérők automatikusan hozzáadódnak.",
         "data": {
           "host": "Gazdagép",
+          "protocol": "Protokoll",
           "port": "Port",
+          "verify_ssl": "Tanúsítvány ellenőrzése",
           "interval": "Lekérdezési időköz (másodperc)"
         },
         "data_description": {
-          "host": "Az inverter gazdagépneve vagy IP-címe.",
-          "port": "Az inverter helyi HTTP-felületének portja.",
-          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az inverterből."
+          "host": "A Wi-Fi-adapter gazdagépneve vagy IP-címe.",
+          "protocol": "A régebbi adapterek HTTP-n, az újabbak HTTPS-en válaszolnak. Az automatikus felismerés mindkettőt megpróbálja.",
+          "port": "Az adapter helyi felületének portja. Hagyd üresen a szokásos port használatához: HTTP esetén 8484, HTTPS esetén 443.",
+          "verify_ssl": "Csak HTTPS esetén érvényes. Az adapterek önaláírt tanúsítványt használnak, ezért hagyd kikapcsolva, hacsak nem telepítettél sajátot.",
+          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az adapterből."
         }
       },
       "reconfigure": {
-        "title": "A Solplanet inverter újrakonfigurálása",
-        "description": "Módosítsd az inverter címét vagy a lekérdezési időközt. A címnek ugyanahhoz az inverterhez kell vezetnie.",
+        "title": "A Solplanet Wi-Fi-adapter újrakonfigurálása",
+        "description": "Módosítsd a Wi-Fi-adapter címét vagy a lekérdezési időközt. A címnek ugyanahhoz az adapterhez kell vezetnie.",
         "data": {
           "host": "Gazdagép",
+          "protocol": "Protokoll",
           "port": "Port",
+          "verify_ssl": "Tanúsítvány ellenőrzése",
           "interval": "Lekérdezési időköz (másodperc)"
         },
         "data_description": {
-          "host": "Az inverter gazdagépneve vagy IP-címe.",
-          "port": "Az inverter helyi HTTP-felületének portja.",
-          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az inverterből."
+          "host": "A Wi-Fi-adapter gazdagépneve vagy IP-címe.",
+          "protocol": "A régebbi adapterek HTTP-n, az újabbak HTTPS-en válaszolnak. Az automatikus felismerés mindkettőt megpróbálja.",
+          "port": "Az adapter helyi felületének portja. Hagyd üresen a szokásos port használatához: HTTP esetén 8484, HTTPS esetén 443.",
+          "verify_ssl": "Csak HTTPS esetén érvényes. Az adapterek önaláírt tanúsítványt használnak, ezért hagyd kikapcsolva, hacsak nem telepítettél sajátot.",
+          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az adapterből."
         }
       }
     },
     "error": {
-      "cannot_connect": "Nem sikerült csatlakozni az inverterhez. Ellenőrizd a gazdagépet és a portot.",
-      "invalid_response": "Az eszköz válaszolt, de nem Solplanet inverterként. Ellenőrizd a gazdagépet és a portot.",
-      "no_inverter": "Ezen a címen nem található inverter. Ellenőrizd a gazdagépet és a portot, vagy próbáld újra később.",
+      "cannot_connect": "Nem sikerült csatlakozni a Wi-Fi-adapterhez. Ellenőrizd a gazdagépet, a protokollt és a portot.",
+      "invalid_response": "Az eszköz válaszolt, de nem Solplanet Wi-Fi-adapterként. Ellenőrizd a gazdagépet, a protokollt és a portot.",
       "unknown": "Váratlan hiba történt. A részleteket a naplóban találod."
     },
     "abort": {
-      "already_configured": "Ez az inverter már be van állítva.",
-      "multiple_inverters": "Ezen a címen egynél több inverter található. Csak egyetlen inverter támogatott.",
-      "wrong_inverter": "Ezen a címen egy másik inverter található. Másik inverter használatához add hozzá új eszközként.",
+      "already_configured": "Ez a Wi-Fi-adapter már be van állítva.",
+      "wrong_device": "Ezen a címen egy másik Wi-Fi-adapter található. Másik adapter használatához add hozzá új bejegyzésként.",
       "reconfigure_successful": "A konfiguráció frissült."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "A Solplanet inverter beállításai",
+        "title": "A Solplanet beállításai",
         "data": {
           "interval": "Lekérdezési időköz (másodperc)"
         },
         "data_description": {
-          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az inverterből."
+          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az adapterből."
         }
       }
     }
   },
+  "selector": {
+    "protocol": {
+      "options": {
+        "auto": "Automatikus felismerés",
+        "http": "HTTP",
+        "https": "HTTPS"
+      }
+    }
+  },
   "device": {
+    "dongle": {
+      "name": "Solplanet Wi-Fi-adapter"
+    },
     "inverter": {
       "name": "Solplanet inverter"
+    },
+    "inverter_model": {
+      "name": "Inverter {model}"
+    },
+    "battery": {
+      "name": "Akkumulátor"
+    },
+    "meter": {
+      "name": "Fogyasztásmérő"
+    },
+    "submeter": {
+      "name": "Almérő"
     }
   },
   "entity": {
     "sensor": {
+      "protocol_version": {
+        "name": "Protokollverzió"
+      },
+      "wifi_ssid": {
+        "name": "Wi-Fi-hálózat"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi-jelerősség"
+      },
+      "master_firmware": {
+        "name": "Mester firmware"
+      },
+      "slave_firmware": {
+        "name": "Szolga firmware"
+      },
+      "security_firmware": {
+        "name": "Biztonsági firmware"
+      },
+      "status": {
+        "name": "Állapot",
+        "state": {
+          "wait": "Várakozás",
+          "normal": "Normál",
+          "fault": "Hiba",
+          "checking": "Ellenőrzés"
+        }
+      },
+      "error_code": {
+        "name": "Hibakód"
+      },
+      "warning_code": {
+        "name": "Figyelmeztetési kód"
+      },
       "ac_power": {
         "name": "AC teljesítmény"
+      },
+      "apparent_power": {
+        "name": "Látszólagos teljesítmény"
+      },
+      "reactive_power": {
+        "name": "Meddő teljesítmény"
       },
       "energy_total": {
         "name": "Összes megtermelt energia"
@@ -84,23 +153,164 @@
       "working_hours": {
         "name": "Üzemórák"
       },
+      "phase_voltage": {
+        "name": "{number}. fázis feszültsége"
+      },
+      "phase_current": {
+        "name": "{number}. fázis áramerőssége"
+      },
+      "phase_power": {
+        "name": "{number}. fázis teljesítménye"
+      },
+      "phase_reactive_power": {
+        "name": "{number}. fázis meddő teljesítménye"
+      },
+      "mppt_voltage": {
+        "name": "MPPT {number} feszültség"
+      },
+      "mppt_current": {
+        "name": "MPPT {number} áramerősség"
+      },
       "mppt_power": {
         "name": "MPPT {number} teljesítmény"
+      },
+      "work_mode": {
+        "name": "Üzemmód",
+        "state": {
+          "self_consumption": "Önfogyasztás",
+          "reserve_power": "Tartalék áramellátás",
+          "custom": "Egyéni",
+          "time_of_use": "Időszakos üzem",
+          "off_grid": "Szigetüzem"
+        }
+      },
+      "charge_limit": {
+        "name": "Maximális töltöttségi szint"
+      },
+      "discharge_limit": {
+        "name": "Minimális töltöttségi szint"
+      },
+      "battery_status": {
+        "name": "Állapot",
+        "state": {
+          "idle": "Tétlen",
+          "charging": "Töltés",
+          "discharging": "Kisütés",
+          "fault": "Hiba"
+        }
+      },
+      "communication_status": {
+        "name": "Kommunikáció állapota",
+        "state": {
+          "normal": "Normál",
+          "virtual_battery": "Virtuális akkumulátor",
+          "fault": "Hiba"
+        }
+      },
+      "state_of_charge": {
+        "name": "Töltöttségi szint"
+      },
+      "state_of_health": {
+        "name": "Egészségi állapot"
+      },
+      "voltage": {
+        "name": "Feszültség"
+      },
+      "current": {
+        "name": "Áramerősség"
+      },
+      "power": {
+        "name": "Teljesítmény"
+      },
+      "charge_current_limit": {
+        "name": "Töltőáram-korlát"
+      },
+      "discharge_current_limit": {
+        "name": "Kisütőáram-korlát"
+      },
+      "energy_charged": {
+        "name": "Töltött energia"
+      },
+      "energy_discharged": {
+        "name": "Kisütött energia"
+      },
+      "ac_energy_charged": {
+        "name": "Töltésre fordított AC energia"
+      },
+      "ac_energy_discharged": {
+        "name": "Kisütéskor leadott AC energia"
+      },
+      "ac_charge_today": {
+        "name": "Mai AC töltés"
+      },
+      "ac_charge_total": {
+        "name": "Összes AC töltés"
+      },
+      "pv_power": {
+        "name": "PV teljesítmény"
+      },
+      "pv_energy_today": {
+        "name": "Mai PV energia"
+      },
+      "pv_energy_total": {
+        "name": "Összes PV energia"
+      },
+      "eps_voltage": {
+        "name": "EPS feszültség"
+      },
+      "eps_current": {
+        "name": "EPS áramerősség"
+      },
+      "eps_frequency": {
+        "name": "EPS frekvencia"
+      },
+      "eps_power": {
+        "name": "EPS teljesítmény"
+      },
+      "eps_reactive_power": {
+        "name": "EPS meddő teljesítmény"
+      },
+      "eps_energy_today": {
+        "name": "Mai EPS energia"
+      },
+      "eps_energy_total": {
+        "name": "Összes EPS energia"
+      },
+      "eps_phase_voltage": {
+        "name": "EPS {number}. fázis feszültsége"
+      },
+      "eps_phase_current": {
+        "name": "EPS {number}. fázis áramerőssége"
+      },
+      "eps_phase_power": {
+        "name": "EPS {number}. fázis teljesítménye"
+      },
+      "eps_phase_reactive_power": {
+        "name": "EPS {number}. fázis meddő teljesítménye"
+      },
+      "energy_import_today": {
+        "name": "Ma vételezett energia"
+      },
+      "energy_export_today": {
+        "name": "Ma betáplált energia"
+      },
+      "energy_import_total": {
+        "name": "Összes vételezett energia"
+      },
+      "energy_export_total": {
+        "name": "Összes betáplált energia"
       }
     }
   },
   "exceptions": {
     "identify_failed": {
-      "message": "Nem sikerült azonosítani a Solplanet invertert."
+      "message": "Nem sikerült azonosítani a Solplanet Wi-Fi-adaptert."
     },
-    "multiple_inverters": {
-      "message": "A beállított címen egynél több inverter található. Csak egyetlen inverter támogatott."
-    },
-    "wrong_inverter": {
-      "message": "A beállított címen egy másik inverter található."
+    "wrong_device": {
+      "message": "A beállított címen egy másik Wi-Fi-adapter található."
     },
     "update_failed": {
-      "message": "Nem sikerült kiolvasni a Solplanet inverter értékeit."
+      "message": "Nem sikerült kiolvasni a Solplanet eszközök értékeit."
     }
   }
 }

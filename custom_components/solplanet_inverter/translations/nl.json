@@ -1,0 +1,316 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbinden met een Solplanet-wifi-stick",
+        "description": "Voer het adres in van de wifi-stick (datalogger) van je Solplanet-systeem in je lokale netwerk. De bijbehorende omvormers, batterijen en energiemeters worden automatisch toegevoegd.",
+        "data": {
+          "host": "Host",
+          "protocol": "Protocol",
+          "port": "Poort",
+          "verify_ssl": "Certificaat controleren",
+          "interval": "Polling-interval (seconden)"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van de wifi-stick.",
+          "protocol": "Oudere sticks antwoorden via HTTP, nieuwere via HTTPS. De automatische detectie probeert beide.",
+          "port": "Poort van de lokale interface van de stick. Laat leeg voor de gebruikelijke poort: 8484 voor HTTP, 443 voor HTTPS.",
+          "verify_ssl": "Geldt alleen voor HTTPS. De sticks gebruiken een zelfondertekend certificaat, dus laat dit uitgeschakeld, tenzij je een eigen certificaat hebt geïnstalleerd.",
+          "interval": "Hoe vaak Home Assistant nieuwe waarden van de stick uitleest."
+        }
+      },
+      "reconfigure": {
+        "title": "De Solplanet-wifi-stick opnieuw configureren",
+        "description": "Wijzig het adres van de wifi-stick of het polling-interval. Het adres moet naar dezelfde stick leiden.",
+        "data": {
+          "host": "Host",
+          "protocol": "Protocol",
+          "port": "Poort",
+          "verify_ssl": "Certificaat controleren",
+          "interval": "Polling-interval (seconden)"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van de wifi-stick.",
+          "protocol": "Oudere sticks antwoorden via HTTP, nieuwere via HTTPS. De automatische detectie probeert beide.",
+          "port": "Poort van de lokale interface van de stick. Laat leeg voor de gebruikelijke poort: 8484 voor HTTP, 443 voor HTTPS.",
+          "verify_ssl": "Geldt alleen voor HTTPS. De sticks gebruiken een zelfondertekend certificaat, dus laat dit uitgeschakeld, tenzij je een eigen certificaat hebt geïnstalleerd.",
+          "interval": "Hoe vaak Home Assistant nieuwe waarden van de stick uitleest."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbinden met de wifi-stick is mislukt. Controleer de host, het protocol en de poort.",
+      "invalid_response": "Het apparaat reageerde, maar niet zoals een Solplanet-wifi-stick. Controleer de host, het protocol en de poort.",
+      "unknown": "Er is een onverwachte fout opgetreden. Bekijk de logboeken voor details."
+    },
+    "abort": {
+      "already_configured": "Deze wifi-stick is al geconfigureerd.",
+      "wrong_device": "Op dit adres is een andere wifi-stick gevonden. Voeg een andere stick toe als nieuw item om die te gebruiken.",
+      "reconfigure_successful": "De configuratie is bijgewerkt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Solplanet-opties",
+        "data": {
+          "interval": "Polling-interval (seconden)"
+        },
+        "data_description": {
+          "interval": "Hoe vaak Home Assistant nieuwe waarden van de stick uitleest."
+        }
+      }
+    }
+  },
+  "selector": {
+    "protocol": {
+      "options": {
+        "auto": "Automatisch detecteren",
+        "http": "HTTP",
+        "https": "HTTPS"
+      }
+    }
+  },
+  "device": {
+    "dongle": {
+      "name": "Solplanet-wifi-stick"
+    },
+    "inverter": {
+      "name": "Solplanet-omvormer"
+    },
+    "inverter_model": {
+      "name": "Omvormer {model}"
+    },
+    "battery": {
+      "name": "Batterij"
+    },
+    "meter": {
+      "name": "Energiemeter"
+    },
+    "submeter": {
+      "name": "Tussenmeter"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "protocol_version": {
+        "name": "Protocolversie"
+      },
+      "wifi_ssid": {
+        "name": "Wifi-netwerk"
+      },
+      "wifi_signal": {
+        "name": "Wifi-signaalsterkte"
+      },
+      "master_firmware": {
+        "name": "Master-firmware"
+      },
+      "slave_firmware": {
+        "name": "Slave-firmware"
+      },
+      "security_firmware": {
+        "name": "Beveiligingsfirmware"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "wait": "Wachten",
+          "normal": "Normaal",
+          "fault": "Storing",
+          "checking": "Controleren"
+        }
+      },
+      "error_code": {
+        "name": "Foutcode"
+      },
+      "warning_code": {
+        "name": "Waarschuwingscode"
+      },
+      "ac_power": {
+        "name": "AC-vermogen"
+      },
+      "apparent_power": {
+        "name": "Schijnbaar vermogen"
+      },
+      "reactive_power": {
+        "name": "Blindvermogen"
+      },
+      "energy_total": {
+        "name": "Totaal opgewekte energie"
+      },
+      "energy_today": {
+        "name": "Vandaag opgewekte energie"
+      },
+      "frequency": {
+        "name": "Netfrequentie"
+      },
+      "temperature": {
+        "name": "Temperatuur"
+      },
+      "power_factor": {
+        "name": "Arbeidsfactor"
+      },
+      "working_hours": {
+        "name": "Bedrijfsuren"
+      },
+      "phase_voltage": {
+        "name": "Spanning fase {number}"
+      },
+      "phase_current": {
+        "name": "Stroom fase {number}"
+      },
+      "phase_power": {
+        "name": "Vermogen fase {number}"
+      },
+      "phase_reactive_power": {
+        "name": "Blindvermogen fase {number}"
+      },
+      "mppt_voltage": {
+        "name": "Spanning MPPT {number}"
+      },
+      "mppt_current": {
+        "name": "Stroom MPPT {number}"
+      },
+      "mppt_power": {
+        "name": "Vermogen MPPT {number}"
+      },
+      "work_mode": {
+        "name": "Bedrijfsmodus",
+        "state": {
+          "self_consumption": "Eigen verbruik",
+          "reserve_power": "Reservevermogen",
+          "custom": "Aangepast",
+          "time_of_use": "Tijdsafhankelijk",
+          "off_grid": "Eilandbedrijf"
+        }
+      },
+      "charge_limit": {
+        "name": "Maximale laadtoestand"
+      },
+      "discharge_limit": {
+        "name": "Minimale laadtoestand"
+      },
+      "battery_status": {
+        "name": "Status",
+        "state": {
+          "idle": "Inactief",
+          "charging": "Opladen",
+          "discharging": "Ontladen",
+          "fault": "Storing"
+        }
+      },
+      "communication_status": {
+        "name": "Communicatiestatus",
+        "state": {
+          "normal": "Normaal",
+          "virtual_battery": "Virtuele batterij",
+          "fault": "Storing"
+        }
+      },
+      "state_of_charge": {
+        "name": "Laadtoestand"
+      },
+      "state_of_health": {
+        "name": "Gezondheidstoestand"
+      },
+      "voltage": {
+        "name": "Spanning"
+      },
+      "current": {
+        "name": "Stroom"
+      },
+      "power": {
+        "name": "Vermogen"
+      },
+      "charge_current_limit": {
+        "name": "Laadstroomlimiet"
+      },
+      "discharge_current_limit": {
+        "name": "Ontlaadstroomlimiet"
+      },
+      "energy_charged": {
+        "name": "Geladen energie"
+      },
+      "energy_discharged": {
+        "name": "Ontladen energie"
+      },
+      "ac_energy_charged": {
+        "name": "AC-energie voor opladen"
+      },
+      "ac_energy_discharged": {
+        "name": "AC-energie bij ontladen"
+      },
+      "ac_charge_today": {
+        "name": "AC-lading vandaag"
+      },
+      "ac_charge_total": {
+        "name": "Totale AC-lading"
+      },
+      "pv_power": {
+        "name": "PV-vermogen"
+      },
+      "pv_energy_today": {
+        "name": "PV-energie vandaag"
+      },
+      "pv_energy_total": {
+        "name": "Totale PV-energie"
+      },
+      "eps_voltage": {
+        "name": "EPS-spanning"
+      },
+      "eps_current": {
+        "name": "EPS-stroom"
+      },
+      "eps_frequency": {
+        "name": "EPS-frequentie"
+      },
+      "eps_power": {
+        "name": "EPS-vermogen"
+      },
+      "eps_reactive_power": {
+        "name": "EPS-blindvermogen"
+      },
+      "eps_energy_today": {
+        "name": "EPS-energie vandaag"
+      },
+      "eps_energy_total": {
+        "name": "Totale EPS-energie"
+      },
+      "eps_phase_voltage": {
+        "name": "EPS-spanning fase {number}"
+      },
+      "eps_phase_current": {
+        "name": "EPS-stroom fase {number}"
+      },
+      "eps_phase_power": {
+        "name": "EPS-vermogen fase {number}"
+      },
+      "eps_phase_reactive_power": {
+        "name": "EPS-blindvermogen fase {number}"
+      },
+      "energy_import_today": {
+        "name": "Vandaag afgenomen energie"
+      },
+      "energy_export_today": {
+        "name": "Vandaag teruggeleverde energie"
+      },
+      "energy_import_total": {
+        "name": "Totaal afgenomen energie"
+      },
+      "energy_export_total": {
+        "name": "Totaal teruggeleverde energie"
+      }
+    }
+  },
+  "exceptions": {
+    "identify_failed": {
+      "message": "De Solplanet-wifi-stick kon niet worden geïdentificeerd."
+    },
+    "wrong_device": {
+      "message": "Op het geconfigureerde adres is een andere wifi-stick gevonden."
+    },
+    "update_failed": {
+      "message": "De waarden van de Solplanet-apparaten konden niet worden uitgelezen."
+    }
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "連線至 Solplanet Wi-Fi 通訊棒",
+        "description": "請輸入 Solplanet 系統的 Wi-Fi 通訊棒（資料記錄器）在區域網路中的位址。其下的變流器、電池與電表將會自動新增。",
+        "data": {
+          "host": "主機",
+          "protocol": "通訊協定",
+          "port": "通訊埠",
+          "verify_ssl": "驗證憑證",
+          "interval": "輪詢間隔（秒）"
+        },
+        "data_description": {
+          "host": "Wi-Fi 通訊棒的主機名稱或 IP 位址。",
+          "protocol": "較舊的通訊棒透過 HTTP 回應，較新的則透過 HTTPS 回應。自動偵測會兩者都嘗試。",
+          "port": "通訊棒本機介面的通訊埠。留空則使用常用通訊埠：HTTP 為 8484，HTTPS 為 443。",
+          "verify_ssl": "僅適用於 HTTPS。通訊棒使用自我簽署憑證，除非您已安裝自己的憑證，否則請保持關閉。",
+          "interval": "Home Assistant 從通訊棒讀取新數值的頻率。"
+        }
+      },
+      "reconfigure": {
+        "title": "重新設定 Solplanet Wi-Fi 通訊棒",
+        "description": "變更 Wi-Fi 通訊棒的位址或輪詢間隔。該位址必須指向同一支通訊棒。",
+        "data": {
+          "host": "主機",
+          "protocol": "通訊協定",
+          "port": "通訊埠",
+          "verify_ssl": "驗證憑證",
+          "interval": "輪詢間隔（秒）"
+        },
+        "data_description": {
+          "host": "Wi-Fi 通訊棒的主機名稱或 IP 位址。",
+          "protocol": "較舊的通訊棒透過 HTTP 回應，較新的則透過 HTTPS 回應。自動偵測會兩者都嘗試。",
+          "port": "通訊棒本機介面的通訊埠。留空則使用常用通訊埠：HTTP 為 8484，HTTPS 為 443。",
+          "verify_ssl": "僅適用於 HTTPS。通訊棒使用自我簽署憑證，除非您已安裝自己的憑證，否則請保持關閉。",
+          "interval": "Home Assistant 從通訊棒讀取新數值的頻率。"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "無法連線至 Wi-Fi 通訊棒。請檢查主機、通訊協定與通訊埠。",
+      "invalid_response": "裝置有回應，但不像是 Solplanet Wi-Fi 通訊棒。請檢查主機、通訊協定與通訊埠。",
+      "unknown": "發生未預期的錯誤。詳細資訊請查看日誌。"
+    },
+    "abort": {
+      "already_configured": "此 Wi-Fi 通訊棒已經設定完成。",
+      "wrong_device": "在此位址找到的是另一支 Wi-Fi 通訊棒。若要使用其他通訊棒，請將其新增為新的項目。",
+      "reconfigure_successful": "設定已更新。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Solplanet 選項",
+        "data": {
+          "interval": "輪詢間隔（秒）"
+        },
+        "data_description": {
+          "interval": "Home Assistant 從通訊棒讀取新數值的頻率。"
+        }
+      }
+    }
+  },
+  "selector": {
+    "protocol": {
+      "options": {
+        "auto": "自動偵測",
+        "http": "HTTP",
+        "https": "HTTPS"
+      }
+    }
+  },
+  "device": {
+    "dongle": {
+      "name": "Solplanet Wi-Fi 通訊棒"
+    },
+    "inverter": {
+      "name": "Solplanet 變流器"
+    },
+    "inverter_model": {
+      "name": "變流器 {model}"
+    },
+    "battery": {
+      "name": "電池"
+    },
+    "meter": {
+      "name": "電表"
+    },
+    "submeter": {
+      "name": "分電表"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "protocol_version": {
+        "name": "通訊協定版本"
+      },
+      "wifi_ssid": {
+        "name": "Wi-Fi 網路"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi 訊號強度"
+      },
+      "master_firmware": {
+        "name": "主機韌體"
+      },
+      "slave_firmware": {
+        "name": "從機韌體"
+      },
+      "security_firmware": {
+        "name": "安全韌體"
+      },
+      "status": {
+        "name": "狀態",
+        "state": {
+          "wait": "等待中",
+          "normal": "正常",
+          "fault": "故障",
+          "checking": "自我檢測中"
+        }
+      },
+      "error_code": {
+        "name": "錯誤代碼"
+      },
+      "warning_code": {
+        "name": "警告代碼"
+      },
+      "ac_power": {
+        "name": "交流功率"
+      },
+      "apparent_power": {
+        "name": "視在功率"
+      },
+      "reactive_power": {
+        "name": "無效功率"
+      },
+      "energy_total": {
+        "name": "累計發電量"
+      },
+      "energy_today": {
+        "name": "今日發電量"
+      },
+      "frequency": {
+        "name": "電網頻率"
+      },
+      "temperature": {
+        "name": "溫度"
+      },
+      "power_factor": {
+        "name": "功率因數"
+      },
+      "working_hours": {
+        "name": "運轉時數"
+      },
+      "phase_voltage": {
+        "name": "第 {number} 相電壓"
+      },
+      "phase_current": {
+        "name": "第 {number} 相電流"
+      },
+      "phase_power": {
+        "name": "第 {number} 相功率"
+      },
+      "phase_reactive_power": {
+        "name": "第 {number} 相無效功率"
+      },
+      "mppt_voltage": {
+        "name": "MPPT {number} 電壓"
+      },
+      "mppt_current": {
+        "name": "MPPT {number} 電流"
+      },
+      "mppt_power": {
+        "name": "MPPT {number} 功率"
+      },
+      "work_mode": {
+        "name": "運作模式",
+        "state": {
+          "self_consumption": "自發自用",
+          "reserve_power": "備用電力",
+          "custom": "自訂",
+          "time_of_use": "時間電價",
+          "off_grid": "離網"
+        }
+      },
+      "charge_limit": {
+        "name": "最高電量狀態"
+      },
+      "discharge_limit": {
+        "name": "最低電量狀態"
+      },
+      "battery_status": {
+        "name": "狀態",
+        "state": {
+          "idle": "閒置",
+          "charging": "充電中",
+          "discharging": "放電中",
+          "fault": "故障"
+        }
+      },
+      "communication_status": {
+        "name": "通訊狀態",
+        "state": {
+          "normal": "正常",
+          "virtual_battery": "虛擬電池",
+          "fault": "故障"
+        }
+      },
+      "state_of_charge": {
+        "name": "電量狀態"
+      },
+      "state_of_health": {
+        "name": "健康狀態"
+      },
+      "voltage": {
+        "name": "電壓"
+      },
+      "current": {
+        "name": "電流"
+      },
+      "power": {
+        "name": "功率"
+      },
+      "charge_current_limit": {
+        "name": "充電電流上限"
+      },
+      "discharge_current_limit": {
+        "name": "放電電流上限"
+      },
+      "energy_charged": {
+        "name": "充電電量"
+      },
+      "energy_discharged": {
+        "name": "放電電量"
+      },
+      "ac_energy_charged": {
+        "name": "交流充電電量"
+      },
+      "ac_energy_discharged": {
+        "name": "交流放電電量"
+      },
+      "ac_charge_today": {
+        "name": "今日交流充電量"
+      },
+      "ac_charge_total": {
+        "name": "累計交流充電量"
+      },
+      "pv_power": {
+        "name": "太陽能功率"
+      },
+      "pv_energy_today": {
+        "name": "今日太陽能發電量"
+      },
+      "pv_energy_total": {
+        "name": "累計太陽能發電量"
+      },
+      "eps_voltage": {
+        "name": "EPS 電壓"
+      },
+      "eps_current": {
+        "name": "EPS 電流"
+      },
+      "eps_frequency": {
+        "name": "EPS 頻率"
+      },
+      "eps_power": {
+        "name": "EPS 功率"
+      },
+      "eps_reactive_power": {
+        "name": "EPS 無效功率"
+      },
+      "eps_energy_today": {
+        "name": "今日 EPS 電量"
+      },
+      "eps_energy_total": {
+        "name": "累計 EPS 電量"
+      },
+      "eps_phase_voltage": {
+        "name": "EPS 第 {number} 相電壓"
+      },
+      "eps_phase_current": {
+        "name": "EPS 第 {number} 相電流"
+      },
+      "eps_phase_power": {
+        "name": "EPS 第 {number} 相功率"
+      },
+      "eps_phase_reactive_power": {
+        "name": "EPS 第 {number} 相無效功率"
+      },
+      "energy_import_today": {
+        "name": "今日購電量"
+      },
+      "energy_export_today": {
+        "name": "今日饋網電量"
+      },
+      "energy_import_total": {
+        "name": "累計購電量"
+      },
+      "energy_export_total": {
+        "name": "累計饋網電量"
+      }
+    }
+  },
+  "exceptions": {
+    "identify_failed": {
+      "message": "無法識別 Solplanet Wi-Fi 通訊棒。"
+    },
+    "wrong_device": {
+      "message": "在已設定的位址找到的是另一支 Wi-Fi 通訊棒。"
+    },
+    "update_failed": {
+      "message": "無法讀取 Solplanet 裝置的數值。"
+    }
+  }
+}

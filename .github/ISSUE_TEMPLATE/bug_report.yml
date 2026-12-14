@@ -22,6 +22,11 @@ body:
       label: Inverter model
     validations:
       required: true
+  - type: input
+    id: devices
+    attributes:
+      label: Other devices
+      description: The Wi-Fi stick model and firmware, and whether there is a battery, an energy meter or a submeter.
   - type: textarea
     id: diagnostics
     attributes:

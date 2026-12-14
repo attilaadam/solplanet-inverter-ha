@@ -1,5 +1,9 @@
 {
+  "dongle": {"serial": "STICK-001", "wifi": {"ssid": "Example network", "signal": -62}},
   "inverters": [
-    {"serial": "INV-001", "model": "ASW5000-S"}
-  ]
+    {"serial": "INV-001", "model": "ASW5000-S"},
+    {"serial": "INV-002", "model": "ASW8K-H", "battery": true}
+  ],
+  "meter": true,
+  "submeter": false
 }

@@ -1,0 +1,316 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connessione a una chiavetta Wi-Fi Solplanet",
+        "description": "Inserisci l'indirizzo della chiavetta Wi-Fi (registratore di dati) del tuo impianto Solplanet nella rete locale. I suoi inverter, le batterie e i contatori di energia vengono aggiunti automaticamente.",
+        "data": {
+          "host": "Host",
+          "protocol": "Protocollo",
+          "port": "Porta",
+          "verify_ssl": "Verifica il certificato",
+          "interval": "Intervallo di interrogazione (secondi)"
+        },
+        "data_description": {
+          "host": "Nome host o indirizzo IP della chiavetta Wi-Fi.",
+          "protocol": "Le chiavette meno recenti rispondono tramite HTTP, quelle più recenti tramite HTTPS. Il rilevamento automatico prova entrambi.",
+          "port": "Porta dell'interfaccia locale della chiavetta. Lascia vuoto per usare la porta abituale: 8484 per HTTP, 443 per HTTPS.",
+          "verify_ssl": "Si applica solo a HTTPS. Le chiavette usano un certificato autofirmato, quindi lascia questa opzione disattivata a meno che tu non abbia installato un certificato tuo.",
+          "interval": "Frequenza con cui Home Assistant legge i nuovi valori dalla chiavetta."
+        }
+      },
+      "reconfigure": {
+        "title": "Riconfigura la chiavetta Wi-Fi Solplanet",
+        "description": "Modifica l'indirizzo della chiavetta Wi-Fi o l'intervallo di interrogazione. L'indirizzo deve portare alla stessa chiavetta.",
+        "data": {
+          "host": "Host",
+          "protocol": "Protocollo",
+          "port": "Porta",
+          "verify_ssl": "Verifica il certificato",
+          "interval": "Intervallo di interrogazione (secondi)"
+        },
+        "data_description": {
+          "host": "Nome host o indirizzo IP della chiavetta Wi-Fi.",
+          "protocol": "Le chiavette meno recenti rispondono tramite HTTP, quelle più recenti tramite HTTPS. Il rilevamento automatico prova entrambi.",
+          "port": "Porta dell'interfaccia locale della chiavetta. Lascia vuoto per usare la porta abituale: 8484 per HTTP, 443 per HTTPS.",
+          "verify_ssl": "Si applica solo a HTTPS. Le chiavette usano un certificato autofirmato, quindi lascia questa opzione disattivata a meno che tu non abbia installato un certificato tuo.",
+          "interval": "Frequenza con cui Home Assistant legge i nuovi valori dalla chiavetta."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossibile connettersi alla chiavetta Wi-Fi. Controlla l'host, il protocollo e la porta.",
+      "invalid_response": "Il dispositivo ha risposto, ma non come una chiavetta Wi-Fi Solplanet. Controlla l'host, il protocollo e la porta.",
+      "unknown": "Si è verificato un errore imprevisto. Consulta i registri per i dettagli."
+    },
+    "abort": {
+      "already_configured": "Questa chiavetta Wi-Fi è già configurata.",
+      "wrong_device": "A questo indirizzo è stata trovata una chiavetta Wi-Fi diversa. Per usare un'altra chiavetta, aggiungila come nuova voce.",
+      "reconfigure_successful": "La configurazione è stata aggiornata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni di Solplanet",
+        "data": {
+          "interval": "Intervallo di interrogazione (secondi)"
+        },
+        "data_description": {
+          "interval": "Frequenza con cui Home Assistant legge i nuovi valori dalla chiavetta."
+        }
+      }
+    }
+  },
+  "selector": {
+    "protocol": {
+      "options": {
+        "auto": "Rileva automaticamente",
+        "http": "HTTP",
+        "https": "HTTPS"
+      }
+    }
+  },
+  "device": {
+    "dongle": {
+      "name": "Chiavetta Wi-Fi Solplanet"
+    },
+    "inverter": {
+      "name": "Inverter Solplanet"
+    },
+    "inverter_model": {
+      "name": "Inverter {model}"
+    },
+    "battery": {
+      "name": "Batteria"
+    },
+    "meter": {
+      "name": "Contatore di energia"
+    },
+    "submeter": {
+      "name": "Contatore di energia secondario"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "protocol_version": {
+        "name": "Versione del protocollo"
+      },
+      "wifi_ssid": {
+        "name": "Rete Wi-Fi"
+      },
+      "wifi_signal": {
+        "name": "Intensità del segnale Wi-Fi"
+      },
+      "master_firmware": {
+        "name": "Firmware principale"
+      },
+      "slave_firmware": {
+        "name": "Firmware secondario"
+      },
+      "security_firmware": {
+        "name": "Firmware di sicurezza"
+      },
+      "status": {
+        "name": "Stato",
+        "state": {
+          "wait": "In attesa",
+          "normal": "Normale",
+          "fault": "Guasto",
+          "checking": "Verifica in corso"
+        }
+      },
+      "error_code": {
+        "name": "Codice di errore"
+      },
+      "warning_code": {
+        "name": "Codice di avviso"
+      },
+      "ac_power": {
+        "name": "Potenza CA"
+      },
+      "apparent_power": {
+        "name": "Potenza apparente"
+      },
+      "reactive_power": {
+        "name": "Potenza reattiva"
+      },
+      "energy_total": {
+        "name": "Energia totale prodotta"
+      },
+      "energy_today": {
+        "name": "Energia prodotta oggi"
+      },
+      "frequency": {
+        "name": "Frequenza di rete"
+      },
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "power_factor": {
+        "name": "Fattore di potenza"
+      },
+      "working_hours": {
+        "name": "Ore di funzionamento"
+      },
+      "phase_voltage": {
+        "name": "Tensione della fase {number}"
+      },
+      "phase_current": {
+        "name": "Corrente della fase {number}"
+      },
+      "phase_power": {
+        "name": "Potenza della fase {number}"
+      },
+      "phase_reactive_power": {
+        "name": "Potenza reattiva della fase {number}"
+      },
+      "mppt_voltage": {
+        "name": "Tensione MPPT {number}"
+      },
+      "mppt_current": {
+        "name": "Corrente MPPT {number}"
+      },
+      "mppt_power": {
+        "name": "Potenza MPPT {number}"
+      },
+      "work_mode": {
+        "name": "Modalità di funzionamento",
+        "state": {
+          "self_consumption": "Autoconsumo",
+          "reserve_power": "Riserva di energia",
+          "custom": "Personalizzata",
+          "time_of_use": "Fasce orarie",
+          "off_grid": "Scollegato dalla rete"
+        }
+      },
+      "charge_limit": {
+        "name": "Stato di carica massimo"
+      },
+      "discharge_limit": {
+        "name": "Stato di carica minimo"
+      },
+      "battery_status": {
+        "name": "Stato",
+        "state": {
+          "idle": "Inattivo",
+          "charging": "In carica",
+          "discharging": "In scarica",
+          "fault": "Guasto"
+        }
+      },
+      "communication_status": {
+        "name": "Stato della comunicazione",
+        "state": {
+          "normal": "Normale",
+          "virtual_battery": "Batteria virtuale",
+          "fault": "Guasto"
+        }
+      },
+      "state_of_charge": {
+        "name": "Stato di carica"
+      },
+      "state_of_health": {
+        "name": "Stato di salute"
+      },
+      "voltage": {
+        "name": "Tensione"
+      },
+      "current": {
+        "name": "Corrente"
+      },
+      "power": {
+        "name": "Potenza"
+      },
+      "charge_current_limit": {
+        "name": "Limite di corrente di carica"
+      },
+      "discharge_current_limit": {
+        "name": "Limite di corrente di scarica"
+      },
+      "energy_charged": {
+        "name": "Energia caricata"
+      },
+      "energy_discharged": {
+        "name": "Energia scaricata"
+      },
+      "ac_energy_charged": {
+        "name": "Energia CA per la carica"
+      },
+      "ac_energy_discharged": {
+        "name": "Energia CA per la scarica"
+      },
+      "ac_charge_today": {
+        "name": "Carica CA oggi"
+      },
+      "ac_charge_total": {
+        "name": "Carica CA totale"
+      },
+      "pv_power": {
+        "name": "Potenza FV"
+      },
+      "pv_energy_today": {
+        "name": "Energia FV oggi"
+      },
+      "pv_energy_total": {
+        "name": "Energia FV totale"
+      },
+      "eps_voltage": {
+        "name": "Tensione EPS"
+      },
+      "eps_current": {
+        "name": "Corrente EPS"
+      },
+      "eps_frequency": {
+        "name": "Frequenza EPS"
+      },
+      "eps_power": {
+        "name": "Potenza EPS"
+      },
+      "eps_reactive_power": {
+        "name": "Potenza reattiva EPS"
+      },
+      "eps_energy_today": {
+        "name": "Energia EPS oggi"
+      },
+      "eps_energy_total": {
+        "name": "Energia EPS totale"
+      },
+      "eps_phase_voltage": {
+        "name": "Tensione EPS della fase {number}"
+      },
+      "eps_phase_current": {
+        "name": "Corrente EPS della fase {number}"
+      },
+      "eps_phase_power": {
+        "name": "Potenza EPS della fase {number}"
+      },
+      "eps_phase_reactive_power": {
+        "name": "Potenza reattiva EPS della fase {number}"
+      },
+      "energy_import_today": {
+        "name": "Energia importata oggi"
+      },
+      "energy_export_today": {
+        "name": "Energia esportata oggi"
+      },
+      "energy_import_total": {
+        "name": "Energia totale importata"
+      },
+      "energy_export_total": {
+        "name": "Energia totale esportata"
+      }
+    }
+  },
+  "exceptions": {
+    "identify_failed": {
+      "message": "Impossibile identificare la chiavetta Wi-Fi Solplanet."
+    },
+    "wrong_device": {
+      "message": "All'indirizzo configurato è stata trovata una chiavetta Wi-Fi diversa."
+    },
+    "update_failed": {
+      "message": "Impossibile leggere i valori dei dispositivi Solplanet."
+    }
+  }
+}

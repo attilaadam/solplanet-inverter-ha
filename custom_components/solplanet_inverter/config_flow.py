@@ -1,4 +1,4 @@
-"""Config and options flows of the Solplanet inverter."""
+"""Config and options flows of a Solplanet Wi-Fi stick."""
 
 from __future__ import annotations
 
@@ -11,29 +11,32 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     OptionsFlowWithReload,
 )
-from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.const import CONF_HOST, CONF_PORT, CONF_PROTOCOL, CONF_VERIFY_SSL
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import AbortFlow
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-
-from .client import (
-    SolplanetClient,
-    SolplanetConnectionError,
-    SolplanetError,
-    SolplanetMultipleInvertersError,
-    SolplanetNoInverterError,
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
 )
+
+from .client import SolplanetConnectionError, SolplanetError
+from .connection import Connection
 from .const import (
     CONF_INTERVAL,
+    DEFAULT_HTTPS_PORT,
     DEFAULT_INTERVAL,
     DEFAULT_PORT,
     DOMAIN,
     LOGGER,
     MAX_INTERVAL,
     MIN_INTERVAL,
+    PROTOCOL_AUTO,
+    PROTOCOL_HTTP,
+    PROTOCOL_HTTPS,
 )
 from .coordinator import SolplanetConfigEntry
-from .models import InverterInfo
+from .models import DongleInfo
 
 _HOST: Final = probatio.All(
     probatio.Strip,
@@ -51,25 +54,59 @@ OPTIONS_SCHEMA: Final = probatio.Schema(
 CONNECTION_SCHEMA: Final = probatio.Schema(
     {
         probatio.Required(CONF_HOST): _HOST,
-        probatio.Required(CONF_PORT, default=DEFAULT_PORT): probatio.All(
+        probatio.Required(CONF_PROTOCOL, default=PROTOCOL_AUTO): SelectSelector(
+            SelectSelectorConfig(
+                options=[PROTOCOL_AUTO, PROTOCOL_HTTP, PROTOCOL_HTTPS],
+                mode=SelectSelectorMode.DROPDOWN,
+                translation_key="protocol",
+            )
+        ),
+        probatio.Optional(CONF_PORT): probatio.All(
             probatio.Coerce(int), probatio.Range(min=1, max=65535)
         ),
+        probatio.Required(CONF_VERIFY_SSL, default=False): BooleanSelector(),
     }
 ).extend(OPTIONS_SCHEMA.schema)
 
 
-def _title(inverter: InverterInfo) -> str:
-    return f"{inverter.model or 'Solplanet'} ({inverter.serial_number})"
+def _title(dongle: DongleInfo) -> str:
+    """Return the title of the entry, which carries no serial number because it is logged."""
+    return dongle.name or "Solplanet"
 
 
-def _split(user_input: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Split a submitted form into the entry's connection data and its options."""
-    data = {CONF_HOST: user_input[CONF_HOST], CONF_PORT: user_input[CONF_PORT]}
-    return data, {CONF_INTERVAL: user_input[CONF_INTERVAL]}
+def _connections(user_input: Mapping[str, Any]) -> list[Connection]:
+    """Return the connections to try for a submitted form, in order."""
+    port = user_input.get(CONF_PORT)
+    protocol = user_input[CONF_PROTOCOL]
+    return [
+        Connection(
+            host=user_input[CONF_HOST],
+            port=port or default_port,
+            use_https=use_https,
+            verify_certificate=use_https and user_input[CONF_VERIFY_SSL],
+        )
+        for candidate, use_https, default_port in (
+            (PROTOCOL_HTTP, False, DEFAULT_PORT),
+            (PROTOCOL_HTTPS, True, DEFAULT_HTTPS_PORT),
+        )
+        if protocol in (PROTOCOL_AUTO, candidate)
+    ]
+
+
+def _form_values(entry: SolplanetConfigEntry) -> dict[str, Any]:
+    """Return the settings of an entry as the connection form shows them."""
+    connection = Connection.from_entry_data(entry.data)
+    return {
+        CONF_HOST: connection.host,
+        CONF_PROTOCOL: PROTOCOL_HTTPS if connection.use_https else PROTOCOL_HTTP,
+        CONF_PORT: connection.port,
+        CONF_VERIFY_SSL: connection.verify_certificate,
+        **entry.options,
+    }
 
 
 class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Set up or reconfigure the connection to an inverter."""
+    """Set up or reconfigure the connection to a Wi-Fi stick."""
 
     VERSION = 1
 
@@ -82,15 +119,18 @@ class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @override
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask for the address of an inverter and add it."""
+        """Ask for the address of a Wi-Fi stick and add it."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            inverter, errors = await self._async_identify(user_input)
-            if inverter is not None:
-                await self.async_set_unique_id(inverter.serial_number)
+            dongle, data, errors = await self._async_identify(user_input)
+            if dongle is not None:
+                await self.async_set_unique_id(dongle.serial_number)
                 self._abort_if_unique_id_configured()
-                data, options = _split(user_input)
-                return self.async_create_entry(title=_title(inverter), data=data, options=options)
+                return self.async_create_entry(
+                    title=_title(dongle),
+                    data=data,
+                    options={CONF_INTERVAL: user_input[CONF_INTERVAL]},
+                )
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(CONNECTION_SCHEMA, user_input),
@@ -100,48 +140,43 @@ class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Change the address or polling interval of the configured inverter."""
+        """Change the address or polling interval of the configured Wi-Fi stick."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            inverter, errors = await self._async_identify(user_input)
-            if inverter is not None:
-                await self.async_set_unique_id(inverter.serial_number)
-                self._abort_if_unique_id_mismatch(reason="wrong_inverter")
-                data, options = _split(user_input)
-                return self.async_update_reload_and_abort(entry, data=data, options=options)
+            dongle, data, errors = await self._async_identify(user_input)
+            if dongle is not None:
+                await self.async_set_unique_id(dongle.serial_number)
+                self._abort_if_unique_id_mismatch(reason="wrong_device")
+                return self.async_update_reload_and_abort(
+                    entry, data=data, options={CONF_INTERVAL: user_input[CONF_INTERVAL]}
+                )
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
-                CONNECTION_SCHEMA, user_input or {**entry.data, **entry.options}
+                CONNECTION_SCHEMA, user_input or _form_values(entry)
             ),
             errors=errors,
         )
 
     async def _async_identify(
         self, user_input: Mapping[str, Any]
-    ) -> tuple[InverterInfo | None, dict[str, str]]:
-        """Return the inverter at the address, or the form errors of the attempt.
-
-        An address that reports more than one inverter is not supported: the
-        flow is aborted, and nothing is created or changed.
-        """
-        try:
-            client = SolplanetClient(
-                async_get_clientsession(self.hass), user_input[CONF_HOST], user_input[CONF_PORT]
-            )
-            return await client.get_inverter(), {}
-        except SolplanetMultipleInvertersError as err:
-            raise AbortFlow("multiple_inverters") from err
-        except SolplanetNoInverterError:
-            return None, {"base": "no_inverter"}
-        except SolplanetConnectionError:
-            return None, {"base": "cannot_connect"}
-        except SolplanetError:
-            return None, {"base": "invalid_response"}
-        except Exception:  # noqa: BLE001 - a flow must report, never crash on, a bug
-            LOGGER.exception("Unexpected error while connecting to the inverter")
-            return None, {"base": "unknown"}
+    ) -> tuple[DongleInfo | None, dict[str, Any], dict[str, str]]:
+        """Return the stick at the address with the connection settings that reach it."""
+        error = "cannot_connect"
+        for connection in _connections(user_input):
+            try:
+                dongle = await connection.create_client(self.hass).get_dongle()
+            except SolplanetConnectionError:
+                continue
+            except SolplanetError:
+                error = "invalid_response"
+            except Exception:  # noqa: BLE001 - a flow must report, never crash on, a bug
+                LOGGER.exception("Unexpected error while connecting to the Wi-Fi stick")
+                return None, {}, {"base": "unknown"}
+            else:
+                return dongle, connection.as_entry_data(), {}
+        return None, {}, {"base": error}
 
 
 class SolplanetOptionsFlow(OptionsFlowWithReload):

@@ -1,0 +1,316 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Opret forbindelse til en Solplanet Wi-Fi-dongle",
+        "description": "Indtast adressen på Wi-Fi-donglen (dataloggeren) til dit Solplanet-anlæg på dit lokale netværk. Dens vekselrettere, batterier og energimålere tilføjes automatisk.",
+        "data": {
+          "host": "Vært",
+          "protocol": "Protokol",
+          "port": "Port",
+          "verify_ssl": "Bekræft certifikatet",
+          "interval": "Opdateringsinterval (sekunder)"
+        },
+        "data_description": {
+          "host": "Wi-Fi-donglens værtsnavn eller IP-adresse.",
+          "protocol": "Ældre dongler svarer via HTTP, nyere via HTTPS. Automatisk registrering prøver begge.",
+          "port": "Porten til donglens lokale grænseflade. Lad feltet stå tomt for at bruge den sædvanlige port: 8484 for HTTP, 443 for HTTPS.",
+          "verify_ssl": "Gælder kun for HTTPS. Dongler bruger et selvsigneret certifikat, så lad dette være slået fra, medmindre du har installeret dit eget.",
+          "interval": "Hvor ofte Home Assistant læser nye værdier fra donglen."
+        }
+      },
+      "reconfigure": {
+        "title": "Konfigurer Solplanet Wi-Fi-donglen igen",
+        "description": "Skift Wi-Fi-donglens adresse eller opdateringsintervallet. Adressen skal føre til den samme dongle.",
+        "data": {
+          "host": "Vært",
+          "protocol": "Protokol",
+          "port": "Port",
+          "verify_ssl": "Bekræft certifikatet",
+          "interval": "Opdateringsinterval (sekunder)"
+        },
+        "data_description": {
+          "host": "Wi-Fi-donglens værtsnavn eller IP-adresse.",
+          "protocol": "Ældre dongler svarer via HTTP, nyere via HTTPS. Automatisk registrering prøver begge.",
+          "port": "Porten til donglens lokale grænseflade. Lad feltet stå tomt for at bruge den sædvanlige port: 8484 for HTTP, 443 for HTTPS.",
+          "verify_ssl": "Gælder kun for HTTPS. Dongler bruger et selvsigneret certifikat, så lad dette være slået fra, medmindre du har installeret dit eget.",
+          "interval": "Hvor ofte Home Assistant læser nye værdier fra donglen."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Der kunne ikke oprettes forbindelse til Wi-Fi-donglen. Kontrollér værten, protokollen og porten.",
+      "invalid_response": "Enheden svarede, men ikke som en Solplanet Wi-Fi-dongle. Kontrollér værten, protokollen og porten.",
+      "unknown": "Der opstod en uventet fejl. Se loggene for flere oplysninger."
+    },
+    "abort": {
+      "already_configured": "Denne Wi-Fi-dongle er allerede konfigureret.",
+      "wrong_device": "Der blev fundet en anden Wi-Fi-dongle på denne adresse. Hvis du vil bruge en anden dongle, skal du tilføje den som en ny post.",
+      "reconfigure_successful": "Konfigurationen blev opdateret."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Indstillinger for Solplanet",
+        "data": {
+          "interval": "Opdateringsinterval (sekunder)"
+        },
+        "data_description": {
+          "interval": "Hvor ofte Home Assistant læser nye værdier fra donglen."
+        }
+      }
+    }
+  },
+  "selector": {
+    "protocol": {
+      "options": {
+        "auto": "Registrer automatisk",
+        "http": "HTTP",
+        "https": "HTTPS"
+      }
+    }
+  },
+  "device": {
+    "dongle": {
+      "name": "Solplanet Wi-Fi-dongle"
+    },
+    "inverter": {
+      "name": "Solplanet-vekselretter"
+    },
+    "inverter_model": {
+      "name": "Vekselretter {model}"
+    },
+    "battery": {
+      "name": "Batteri"
+    },
+    "meter": {
+      "name": "Energimåler"
+    },
+    "submeter": {
+      "name": "Bimåler"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "protocol_version": {
+        "name": "Protokolversion"
+      },
+      "wifi_ssid": {
+        "name": "Wi-Fi-netværk"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi-signalstyrke"
+      },
+      "master_firmware": {
+        "name": "Hovedfirmware"
+      },
+      "slave_firmware": {
+        "name": "Slavefirmware"
+      },
+      "security_firmware": {
+        "name": "Sikkerhedsfirmware"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "wait": "Venter",
+          "normal": "Normal",
+          "fault": "Fejl",
+          "checking": "Kontrollerer"
+        }
+      },
+      "error_code": {
+        "name": "Fejlkode"
+      },
+      "warning_code": {
+        "name": "Advarselskode"
+      },
+      "ac_power": {
+        "name": "AC-effekt"
+      },
+      "apparent_power": {
+        "name": "Tilsyneladende effekt"
+      },
+      "reactive_power": {
+        "name": "Reaktiv effekt"
+      },
+      "energy_total": {
+        "name": "Produceret energi i alt"
+      },
+      "energy_today": {
+        "name": "Produceret energi i dag"
+      },
+      "frequency": {
+        "name": "Netfrekvens"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "power_factor": {
+        "name": "Effektfaktor"
+      },
+      "working_hours": {
+        "name": "Driftstimer"
+      },
+      "phase_voltage": {
+        "name": "Fase {number} spænding"
+      },
+      "phase_current": {
+        "name": "Fase {number} strøm"
+      },
+      "phase_power": {
+        "name": "Fase {number} effekt"
+      },
+      "phase_reactive_power": {
+        "name": "Fase {number} reaktiv effekt"
+      },
+      "mppt_voltage": {
+        "name": "MPPT {number} spænding"
+      },
+      "mppt_current": {
+        "name": "MPPT {number} strøm"
+      },
+      "mppt_power": {
+        "name": "MPPT {number} effekt"
+      },
+      "work_mode": {
+        "name": "Driftstilstand",
+        "state": {
+          "self_consumption": "Egetforbrug",
+          "reserve_power": "Reservestrøm",
+          "custom": "Brugerdefineret",
+          "time_of_use": "Tidsbaseret tarif",
+          "off_grid": "Ø-drift"
+        }
+      },
+      "charge_limit": {
+        "name": "Maksimal ladetilstand"
+      },
+      "discharge_limit": {
+        "name": "Minimal ladetilstand"
+      },
+      "battery_status": {
+        "name": "Status",
+        "state": {
+          "idle": "Inaktiv",
+          "charging": "Oplader",
+          "discharging": "Aflader",
+          "fault": "Fejl"
+        }
+      },
+      "communication_status": {
+        "name": "Kommunikationsstatus",
+        "state": {
+          "normal": "Normal",
+          "virtual_battery": "Virtuelt batteri",
+          "fault": "Fejl"
+        }
+      },
+      "state_of_charge": {
+        "name": "Ladetilstand"
+      },
+      "state_of_health": {
+        "name": "Sundhedstilstand"
+      },
+      "voltage": {
+        "name": "Spænding"
+      },
+      "current": {
+        "name": "Strøm"
+      },
+      "power": {
+        "name": "Effekt"
+      },
+      "charge_current_limit": {
+        "name": "Grænse for ladestrøm"
+      },
+      "discharge_current_limit": {
+        "name": "Grænse for afladestrøm"
+      },
+      "energy_charged": {
+        "name": "Opladet energi"
+      },
+      "energy_discharged": {
+        "name": "Afladet energi"
+      },
+      "ac_energy_charged": {
+        "name": "AC-energi til opladning"
+      },
+      "ac_energy_discharged": {
+        "name": "AC-energi til afladning"
+      },
+      "ac_charge_today": {
+        "name": "AC-opladning i dag"
+      },
+      "ac_charge_total": {
+        "name": "AC-opladning i alt"
+      },
+      "pv_power": {
+        "name": "Solcelleeffekt"
+      },
+      "pv_energy_today": {
+        "name": "Solcelleenergi i dag"
+      },
+      "pv_energy_total": {
+        "name": "Solcelleenergi i alt"
+      },
+      "eps_voltage": {
+        "name": "EPS-spænding"
+      },
+      "eps_current": {
+        "name": "EPS-strøm"
+      },
+      "eps_frequency": {
+        "name": "EPS-frekvens"
+      },
+      "eps_power": {
+        "name": "EPS-effekt"
+      },
+      "eps_reactive_power": {
+        "name": "Reaktiv EPS-effekt"
+      },
+      "eps_energy_today": {
+        "name": "EPS-energi i dag"
+      },
+      "eps_energy_total": {
+        "name": "EPS-energi i alt"
+      },
+      "eps_phase_voltage": {
+        "name": "EPS fase {number} spænding"
+      },
+      "eps_phase_current": {
+        "name": "EPS fase {number} strøm"
+      },
+      "eps_phase_power": {
+        "name": "EPS fase {number} effekt"
+      },
+      "eps_phase_reactive_power": {
+        "name": "EPS fase {number} reaktiv effekt"
+      },
+      "energy_import_today": {
+        "name": "Importeret energi i dag"
+      },
+      "energy_export_today": {
+        "name": "Eksporteret energi i dag"
+      },
+      "energy_import_total": {
+        "name": "Importeret energi i alt"
+      },
+      "energy_export_total": {
+        "name": "Eksporteret energi i alt"
+      }
+    }
+  },
+  "exceptions": {
+    "identify_failed": {
+      "message": "Solplanet Wi-Fi-donglen kunne ikke identificeres."
+    },
+    "wrong_device": {
+      "message": "Der blev fundet en anden Wi-Fi-dongle på den konfigurerede adresse."
+    },
+    "update_failed": {
+      "message": "Værdierne fra Solplanet-enhederne kunne ikke læses."
+    }
+  }
+}

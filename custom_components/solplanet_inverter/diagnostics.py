@@ -1,7 +1,4 @@
-"""Diagnostics that describe an entry's health without exposing site data.
-
-Only flags and counts are reported: no telemetry, serial numbers or addresses.
-"""
+"""Diagnostics that describe an entry's health without exposing site data."""
 
 from __future__ import annotations
 
@@ -16,6 +13,17 @@ from homeassistant.helpers.redact import async_redact_data
 from .coordinator import SolplanetConfigEntry
 
 TO_REDACT = {CONF_HOST}
+
+
+def _reported(source: Any) -> dict[str, bool | int] | None:
+    """Return which readings a part of a poll reports, and how long its series are."""
+    if source is None:
+        return None
+    return {
+        field.name: len(value) if isinstance(value, tuple) else value is not None
+        for field in fields(source)
+        for value in (getattr(source, field.name),)
+    }
 
 
 async def async_get_config_entry_diagnostics(
@@ -35,11 +43,17 @@ async def async_get_config_entry_diagnostics(
         **diagnostics,
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
-            "mppt_inputs": len(data.mppt_power),
-            "readings_reported": {
-                field.name: getattr(data, field.name) is not None
-                for field in fields(data)
-                if field.name != "mppt_power"
-            },
+            "dongle": _reported(coordinator.dongle),
+            "wlan": _reported(data.wlan),
+            "inverters": [
+                {"info": _reported(inverter.info), "data": _reported(inverter.data)}
+                for inverter in data.inverters.values()
+            ],
+            "batteries": [
+                {"info": _reported(battery.info), "data": _reported(battery.data)}
+                for battery in data.batteries.values()
+            ],
+            "meter": _reported(data.meter.data) if data.meter else None,
+            "submeter": _reported(data.submeter.data) if data.submeter else None,
         },
     }

@@ -12,6 +12,6 @@ coverage.xml
 htmlcov/
 
 .ha-config/*
-!.ha-config/.gitkeep
+!.ha-config/configuration.yaml
 
 .devcontainer/devcontainer-lock.json

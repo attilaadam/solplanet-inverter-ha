@@ -1,11 +1,9 @@
-"""Validate what the linters cannot: translations, versions and project identity.
-
-Run from anywhere; exits non-zero and lists every problem found.
-"""
+"""Validate what the linters cannot: translations, versions and project identity."""
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import tomllib
@@ -17,7 +15,26 @@ ROOT: Final = Path(__file__).resolve().parents[1]
 INTEGRATION: Final = ROOT / "custom_components" / "solplanet_inverter"
 TRANSLATIONS: Final = INTEGRATION / "translations"
 
-LOCALES: Final = frozenset({"en", "hu"})
+LOCALES: Final = frozenset(
+    {
+        "ar",
+        "da",
+        "de",
+        "en",
+        "es",
+        "fi",
+        "fr",
+        "hu",
+        "it",
+        "nb",
+        "nl",
+        "pl",
+        "sv",
+        "zh-Hans",
+        "zh-Hant",
+    }
+)
+MAX_UNTRANSLATED_SHARE: Final = 0.25
 
 FORBIDDEN_NAMES: Final = tuple(
     bytes.fromhex(encoded).decode()
@@ -45,6 +62,7 @@ _PLACEHOLDER: Final = re.compile(r"\{(\w+)\}")
 
 
 def _load_json(path: Path) -> Any:
+    """Return the parsed JSON file."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -77,12 +95,16 @@ def check_translations() -> Iterator[str]:
             yield f"{name}: missing {sorted(missing)}"
         if extra := translated.keys() - source.keys():
             yield f"{name}: unknown {sorted(extra)}"
-        for key in source.keys() & translated.keys():
+        shared = sorted(source.keys() & translated.keys())
+        for key in shared:
             text = translated[key]
             if not isinstance(text, str) or not text.strip():
                 yield f"{name}: {key} is empty"
             elif set(_PLACEHOLDER.findall(text)) != set(_PLACEHOLDER.findall(source[key])):
                 yield f"{name}: {key} must keep the placeholders of strings.json"
+        untranslated = sum(translated[key] == source[key] for key in shared)
+        if locale != "en" and untranslated > len(shared) * MAX_UNTRANSLATED_SHARE:
+            yield f"{name}: {untranslated} of {len(shared)} values are still in English"
 
 
 def check_versions() -> Iterator[str]:
@@ -100,19 +122,21 @@ def check_versions() -> Iterator[str]:
 
 def check_identity() -> Iterator[str]:
     """Check that no file mentions a forbidden name."""
-    for path in sorted(ROOT.rglob("*")):
-        if (
-            not path.is_file()
-            or SKIPPED_DIRECTORIES.intersection(path.parts)
-            or path.suffix in BINARY_SUFFIXES
-        ):
-            continue
-        try:
-            content = path.read_text(encoding="utf-8").lower()
-        except OSError, UnicodeDecodeError:
-            continue
-        if any(name in content for name in FORBIDDEN_NAMES):
-            yield f"{path.relative_to(ROOT)}: contains a forbidden name"
+    for directory, subdirectories, files in os.walk(ROOT):
+        subdirectories[:] = sorted(set(subdirectories) - SKIPPED_DIRECTORIES)
+        for file in sorted(files):
+            path = Path(directory, file)
+            if path.suffix not in BINARY_SUFFIXES and _mentions_forbidden_name(path):
+                yield f"{path.relative_to(ROOT)}: contains a forbidden name"
+
+
+def _mentions_forbidden_name(path: Path) -> bool:
+    """Tell whether the text names another integration, its author or its repository."""
+    try:
+        content = path.read_text(encoding="utf-8").lower()
+    except OSError, UnicodeDecodeError:
+        return False
+    return any(name in content for name in FORBIDDEN_NAMES)
 
 
 def main() -> int:

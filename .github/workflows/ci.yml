@@ -41,9 +41,11 @@ jobs:
       matrix:
         include:
           - home-assistant: minimum
-            install: pytest-homeassistant==2026.12.0
+            install: pytest-homeassistant==2026.12.2
           - home-assistant: pinned
             install: ""
+          - home-assistant: latest
+            install: --upgrade pytest-homeassistant
           - home-assistant: beta
             install: --pre --upgrade pytest-homeassistant
     continue-on-error: ${{ matrix.home-assistant == 'beta' }}
@@ -79,7 +81,6 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      # Home Assistant refuses to start outside a virtual environment or a container.
       - name: Create a virtual environment
         run: |
           python -m venv "$RUNNER_TEMP/venv"

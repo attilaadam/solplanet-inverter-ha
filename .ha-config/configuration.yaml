@@ -1,0 +1,9 @@
+homeassistant:
+  name: Solplanet Development
+  time_zone: UTC
+
+frontend:
+diagnostics:
+energy:
+history:
+logbook:

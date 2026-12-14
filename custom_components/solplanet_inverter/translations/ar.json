@@ -1,0 +1,316 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "الاتصال بوحدة Wi-Fi من Solplanet",
+        "description": "أدخل عنوان وحدة Wi-Fi (مسجّل البيانات) الخاصة بنظام Solplanet على شبكتك المحلية. ستُضاف العواكس والبطاريات وعدادات الطاقة التابعة لها تلقائيًا.",
+        "data": {
+          "host": "المضيف",
+          "protocol": "البروتوكول",
+          "port": "المنفذ",
+          "verify_ssl": "التحقق من الشهادة",
+          "interval": "الفاصل الزمني للاستطلاع (بالثواني)"
+        },
+        "data_description": {
+          "host": "اسم المضيف أو عنوان IP لوحدة Wi-Fi.",
+          "protocol": "الوحدات الأقدم تستجيب عبر HTTP والأحدث عبر HTTPS. الاكتشاف التلقائي يجرّب كليهما.",
+          "port": "منفذ الواجهة المحلية للوحدة. اتركه فارغًا لاستخدام المنفذ المعتاد: 8484 لبروتوكول HTTP و443 لبروتوكول HTTPS.",
+          "verify_ssl": "ينطبق على HTTPS فقط. تستخدم الوحدات شهادة موقّعة ذاتيًا، لذا اترك هذا الخيار معطّلًا ما لم تكن قد ثبّتّ شهادتك الخاصة.",
+          "interval": "عدد المرات التي يقرأ فيها Home Assistant القيم الجديدة من الوحدة."
+        }
+      },
+      "reconfigure": {
+        "title": "إعادة تهيئة وحدة Wi-Fi من Solplanet",
+        "description": "غيّر عنوان وحدة Wi-Fi أو الفاصل الزمني للاستطلاع. يجب أن يؤدي العنوان إلى الوحدة نفسها.",
+        "data": {
+          "host": "المضيف",
+          "protocol": "البروتوكول",
+          "port": "المنفذ",
+          "verify_ssl": "التحقق من الشهادة",
+          "interval": "الفاصل الزمني للاستطلاع (بالثواني)"
+        },
+        "data_description": {
+          "host": "اسم المضيف أو عنوان IP لوحدة Wi-Fi.",
+          "protocol": "الوحدات الأقدم تستجيب عبر HTTP والأحدث عبر HTTPS. الاكتشاف التلقائي يجرّب كليهما.",
+          "port": "منفذ الواجهة المحلية للوحدة. اتركه فارغًا لاستخدام المنفذ المعتاد: 8484 لبروتوكول HTTP و443 لبروتوكول HTTPS.",
+          "verify_ssl": "ينطبق على HTTPS فقط. تستخدم الوحدات شهادة موقّعة ذاتيًا، لذا اترك هذا الخيار معطّلًا ما لم تكن قد ثبّتّ شهادتك الخاصة.",
+          "interval": "عدد المرات التي يقرأ فيها Home Assistant القيم الجديدة من الوحدة."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "فشل الاتصال بوحدة Wi-Fi. تحقق من المضيف والبروتوكول والمنفذ.",
+      "invalid_response": "استجاب الجهاز، لكن ليس كما تستجيب وحدة Wi-Fi من Solplanet. تحقق من المضيف والبروتوكول والمنفذ.",
+      "unknown": "حدث خطأ غير متوقع. راجع السجلات لمعرفة التفاصيل."
+    },
+    "abort": {
+      "already_configured": "وحدة Wi-Fi هذه مهيأة مسبقًا.",
+      "wrong_device": "عُثر على وحدة Wi-Fi مختلفة في هذا العنوان. لاستخدام وحدة أخرى، أضفها كإدخال جديد.",
+      "reconfigure_successful": "تم تحديث التهيئة."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "خيارات Solplanet",
+        "data": {
+          "interval": "الفاصل الزمني للاستطلاع (بالثواني)"
+        },
+        "data_description": {
+          "interval": "عدد المرات التي يقرأ فيها Home Assistant القيم الجديدة من الوحدة."
+        }
+      }
+    }
+  },
+  "selector": {
+    "protocol": {
+      "options": {
+        "auto": "اكتشاف تلقائي",
+        "http": "HTTP",
+        "https": "HTTPS"
+      }
+    }
+  },
+  "device": {
+    "dongle": {
+      "name": "وحدة Wi-Fi من Solplanet"
+    },
+    "inverter": {
+      "name": "عاكس Solplanet"
+    },
+    "inverter_model": {
+      "name": "عاكس {model}"
+    },
+    "battery": {
+      "name": "البطارية"
+    },
+    "meter": {
+      "name": "عداد الطاقة"
+    },
+    "submeter": {
+      "name": "عداد الطاقة الفرعي"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "protocol_version": {
+        "name": "إصدار البروتوكول"
+      },
+      "wifi_ssid": {
+        "name": "شبكة Wi-Fi"
+      },
+      "wifi_signal": {
+        "name": "قوة إشارة Wi-Fi"
+      },
+      "master_firmware": {
+        "name": "البرنامج الثابت الرئيسي"
+      },
+      "slave_firmware": {
+        "name": "البرنامج الثابت التابع"
+      },
+      "security_firmware": {
+        "name": "البرنامج الثابت للأمان"
+      },
+      "status": {
+        "name": "الحالة",
+        "state": {
+          "wait": "في الانتظار",
+          "normal": "طبيعي",
+          "fault": "عطل",
+          "checking": "جارٍ الفحص"
+        }
+      },
+      "error_code": {
+        "name": "رمز الخطأ"
+      },
+      "warning_code": {
+        "name": "رمز التحذير"
+      },
+      "ac_power": {
+        "name": "قدرة التيار المتردد"
+      },
+      "apparent_power": {
+        "name": "القدرة الظاهرية"
+      },
+      "reactive_power": {
+        "name": "القدرة غير الفعالة"
+      },
+      "energy_total": {
+        "name": "إجمالي الطاقة المنتجة"
+      },
+      "energy_today": {
+        "name": "الطاقة المنتجة اليوم"
+      },
+      "frequency": {
+        "name": "تردد الشبكة"
+      },
+      "temperature": {
+        "name": "درجة الحرارة"
+      },
+      "power_factor": {
+        "name": "معامل القدرة"
+      },
+      "working_hours": {
+        "name": "ساعات التشغيل"
+      },
+      "phase_voltage": {
+        "name": "جهد الطور {number}"
+      },
+      "phase_current": {
+        "name": "تيار الطور {number}"
+      },
+      "phase_power": {
+        "name": "قدرة الطور {number}"
+      },
+      "phase_reactive_power": {
+        "name": "القدرة غير الفعالة للطور {number}"
+      },
+      "mppt_voltage": {
+        "name": "جهد MPPT {number}"
+      },
+      "mppt_current": {
+        "name": "تيار MPPT {number}"
+      },
+      "mppt_power": {
+        "name": "قدرة MPPT {number}"
+      },
+      "work_mode": {
+        "name": "وضع التشغيل",
+        "state": {
+          "self_consumption": "الاستهلاك الذاتي",
+          "reserve_power": "الطاقة الاحتياطية",
+          "custom": "مخصص",
+          "time_of_use": "حسب وقت الاستخدام",
+          "off_grid": "خارج الشبكة"
+        }
+      },
+      "charge_limit": {
+        "name": "الحد الأقصى لحالة الشحن"
+      },
+      "discharge_limit": {
+        "name": "الحد الأدنى لحالة الشحن"
+      },
+      "battery_status": {
+        "name": "الحالة",
+        "state": {
+          "idle": "خامل",
+          "charging": "قيد الشحن",
+          "discharging": "قيد التفريغ",
+          "fault": "عطل"
+        }
+      },
+      "communication_status": {
+        "name": "حالة الاتصال",
+        "state": {
+          "normal": "طبيعي",
+          "virtual_battery": "بطارية افتراضية",
+          "fault": "عطل"
+        }
+      },
+      "state_of_charge": {
+        "name": "حالة الشحن"
+      },
+      "state_of_health": {
+        "name": "الحالة الصحية"
+      },
+      "voltage": {
+        "name": "الجهد"
+      },
+      "current": {
+        "name": "التيار"
+      },
+      "power": {
+        "name": "القدرة"
+      },
+      "charge_current_limit": {
+        "name": "حد تيار الشحن"
+      },
+      "discharge_current_limit": {
+        "name": "حد تيار التفريغ"
+      },
+      "energy_charged": {
+        "name": "الطاقة المشحونة"
+      },
+      "energy_discharged": {
+        "name": "الطاقة المفرّغة"
+      },
+      "ac_energy_charged": {
+        "name": "طاقة التيار المتردد للشحن"
+      },
+      "ac_energy_discharged": {
+        "name": "طاقة التيار المتردد للتفريغ"
+      },
+      "ac_charge_today": {
+        "name": "الشحن بالتيار المتردد اليوم"
+      },
+      "ac_charge_total": {
+        "name": "إجمالي الشحن بالتيار المتردد"
+      },
+      "pv_power": {
+        "name": "القدرة الكهروضوئية"
+      },
+      "pv_energy_today": {
+        "name": "الطاقة الكهروضوئية اليوم"
+      },
+      "pv_energy_total": {
+        "name": "إجمالي الطاقة الكهروضوئية"
+      },
+      "eps_voltage": {
+        "name": "جهد EPS"
+      },
+      "eps_current": {
+        "name": "تيار EPS"
+      },
+      "eps_frequency": {
+        "name": "تردد EPS"
+      },
+      "eps_power": {
+        "name": "قدرة EPS"
+      },
+      "eps_reactive_power": {
+        "name": "القدرة غير الفعالة لـ EPS"
+      },
+      "eps_energy_today": {
+        "name": "طاقة EPS اليوم"
+      },
+      "eps_energy_total": {
+        "name": "إجمالي طاقة EPS"
+      },
+      "eps_phase_voltage": {
+        "name": "جهد الطور {number} لـ EPS"
+      },
+      "eps_phase_current": {
+        "name": "تيار الطور {number} لـ EPS"
+      },
+      "eps_phase_power": {
+        "name": "قدرة الطور {number} لـ EPS"
+      },
+      "eps_phase_reactive_power": {
+        "name": "القدرة غير الفعالة للطور {number} لـ EPS"
+      },
+      "energy_import_today": {
+        "name": "الطاقة المستوردة اليوم"
+      },
+      "energy_export_today": {
+        "name": "الطاقة المصدّرة اليوم"
+      },
+      "energy_import_total": {
+        "name": "إجمالي الطاقة المستوردة"
+      },
+      "energy_export_total": {
+        "name": "إجمالي الطاقة المصدّرة"
+      }
+    }
+  },
+  "exceptions": {
+    "identify_failed": {
+      "message": "فشل التعرّف على وحدة Wi-Fi من Solplanet."
+    },
+    "wrong_device": {
+      "message": "عُثر على وحدة Wi-Fi مختلفة في العنوان المهيأ."
+    },
+    "update_failed": {
+      "message": "فشلت قراءة قيم أجهزة Solplanet."
+    }
+  }
+}

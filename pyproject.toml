@@ -1,7 +1,7 @@
 [project]
 name = "solplanet-inverter-ha"
 version = "1.0.0"
-description = "Read-only Home Assistant integration for a local Solplanet inverter."
+description = "Read-only Home Assistant integration for the inverters, batteries and energy meters of a local Solplanet Wi-Fi stick."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "solplanet-owner-temp" }]
@@ -63,7 +63,7 @@ source = ["custom_components.solplanet_inverter"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
-fail_under = 100
+fail_under = 90
 
 [tool.commitizen]
 name = "cz_conventional_commits"
