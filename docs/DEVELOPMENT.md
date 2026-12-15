@@ -55,7 +55,7 @@ Things that must stay true:
 - **Only sensors that report.** A sensor is added once a value is reported for it, or right away if it is already registered.
 - **Secrets stay unread.** The fields `key`, `pdk`, `ser`, `host`, `port` and `status` of the stick identity are never read into a model, logged or exported.
 - **Stable identifiers.** The serial number of the inverter (`isn`) is the unique ID of the config entry and the identifier of its device. A unique ID of an entity is `<inverter serial>_<description key>`. Renaming a description key orphans users' entities.
-- **Config entries.** Version 1: the host in `data`, the polling interval in `options`. There is no migration yet: this is the first, alpha layout. Once a release is in use, a change of stored data or of identifiers needs `async_migrate_entry`, a higher `VERSION` and a test.
+- **Config entries.** The host in `data`, the polling interval in `options`.
 - **No guessing.** Field meanings and scale factors come from [PROTOCOL.md](PROTOCOL.md). Unknowns are listed there under "Still to be validated", not guessed in code.
 - **Translations.** `strings.json` is the source; `translations/en.json` is identical to it. The other languages are `ar`, `da`, `de`, `es`, `fi`, `fr`, `hu`, `it`, `nb`, `nl`, `pl`, `sv`, `zh-Hans` and `zh-Hant`: each has the same keys and placeholders and is written entirely in its own language.
 
@@ -145,7 +145,7 @@ scripts/develop
 
 This starts Home Assistant on <http://localhost:8123> with its configuration in `.ha-config`, where the integration of the working tree is linked. Its `configuration.yaml` is the only file of that directory in the repository; it enables `frontend:`, `diagnostics:`, `energy:`, `history:` and `logbook:`, so that the Energy dashboard is there. Everything else Home Assistant writes there is ignored by git. Restart Home Assistant after changing code. For a real stick, add the integration with its address instead of the simulator's.
 
-### Installing through the Marketplace (HACS)
+### Installing through the Marketplace
 
 To test what a user gets, install from GitHub instead of linking the working tree:
 
@@ -156,7 +156,7 @@ To test what a user gets, install from GitHub instead of linking the working tre
    python -m homeassistant -c /tmp/solplanet-marketplace
    ```
 
-3. In Home Assistant, open the Marketplace, connect it to GitHub, add the repository as a custom repository of type **Integration**, install it and restart Home Assistant.
+3. In Home Assistant, open **Settings → Marketplace**, select **Add from link**, enter the link of the repository on GitHub, connect GitHub when asked, install the integration and restart Home Assistant.
 4. Add the integration against the simulator or a real stick.
 
 Without a release the default branch is installed; with releases, the latest one.
@@ -168,7 +168,7 @@ Without a release the default branch is installed; with releases, the latest one
 | `ci.yml` | Pushes to `main`, pull requests | Lint and types; tests against the minimum, the pinned and the beta Home Assistant; end-to-end tests |
 | `validate.yml` | Pushes, pull requests, daily | Hassfest and HACS validation |
 | `codeql.yml` | Pushes, pull requests, weekly | Code scanning |
-| `release.yml` | Tags `v*.*.*` | Checks the tag against the version in `manifest.json` and in `pyproject.toml`, and publishes a GitHub release, the thing the Marketplace installs. A tag with a suffix, such as `v0.1.0-alpha.1`, becomes a pre-release |
+| `release.yml` | Tags `v*.*.*` | Checks the tag against the version in `manifest.json` and in `pyproject.toml`, and publishes a GitHub release, the thing the Marketplace installs. |
 
 Nothing updates the development tools automatically: the integration has no runtime dependencies, so `requirements-dev.txt` is raised by hand. Raise `pytest-homeassistant` when a new Home Assistant is released; that is a Home Assistant update, so read the release notes first. Until then the `beta` job of `ci.yml` and the daily Hassfest run show whether a newer Home Assistant breaks the integration.
 

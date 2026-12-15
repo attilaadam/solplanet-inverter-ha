@@ -1,25 +1,44 @@
 # Solplanet Inverter for Home Assistant
 
-A read-only Home Assistant integration that polls a Solplanet inverter through its Wi-Fi stick (data logger) over your local network and exposes it as a device with sensors. Nothing leaves your network and nothing is ever written to the stick or to the inverter.
+[![CI](https://github.com/attilaadam/solplanet-inverter-ha/actions/workflows/ci.yml/badge.svg)](https://github.com/attilaadam/solplanet-inverter-ha/actions/workflows/ci.yml)
+[![Validate](https://github.com/attilaadam/solplanet-inverter-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/attilaadam/solplanet-inverter-ha/actions/workflows/validate.yml)
+[![License](https://img.shields.io/github/license/attilaadam/solplanet-inverter-ha)](LICENSE)
 
-This is an alpha version.
+A read-only Home Assistant integration that polls a Solplanet inverter through its Wi-Fi stick (data logger) over your local network and exposes it as a device with sensors. Nothing leaves your network and nothing is ever written to the stick or to the inverter.
 
 Requires Home Assistant **2026.12** or newer.
 
+<img src="docs/images/device.png" alt="The device page of an inverter, with its device info, sensors and diagnostic sensors" width="720">
+
+The screenshots of the integration show a simulated inverter.
+
 ## Installation
 
-### Marketplace / HACS (recommended)
+### Marketplace (recommended)
 
-1. In Home Assistant, open the Marketplace (HACS) and add `https://github.com/attilaadam/solplanet-inverter-ha` as a custom repository of type **Integration**. Custom repositories need the Marketplace's GitHub connection.
-2. Install **Solplanet Inverter** and restart Home Assistant.
+The integration is not in the catalog of the Marketplace, so it is added from its link on GitHub:
+
+1. In Home Assistant, open **Settings → Marketplace** and select **Add from link** at the top right.
+2. Enter `https://github.com/attilaadam/solplanet-inverter-ha` as the **GitHub link** and select **Add**. If you are asked for a type, choose **Integration**. Adding from a link needs a GitHub connection: the Marketplace asks you to connect GitHub first if you have not done so yet.
+
+   <img src="docs/images/marketplace.png" alt="The Add from a GitHub link dialog of the Marketplace, with the link of this repository" width="720">
+
+3. Install **Solplanet Inverter** from its page in the Marketplace.
+4. Restart Home Assistant.
 
 ### Manual
 
-Copy `custom_components/solplanet_inverter` into the `custom_components` directory of your Home Assistant configuration and restart Home Assistant.
+1. Download the source code of the [latest release](https://github.com/attilaadam/solplanet-inverter-ha/releases).
+2. Copy its `custom_components/solplanet_inverter` directory into the `custom_components` directory of your Home Assistant configuration.
+3. Restart Home Assistant.
 
 ## Setup
 
 Go to **Settings → Devices & services → Add integration** and choose **Solplanet Inverter**. One entry is one inverter.
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=solplanet_inverter)
+
+<img src="docs/images/setup.png" alt="The setup dialog, asking for the host of the Wi-Fi stick and the polling interval" width="480">
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -28,10 +47,15 @@ Go to **Settings → Devices & services → Add integration** and choose **Solpl
 
 - The stick is reached over HTTP on port `8484`. Sticks that only answer over HTTPS are not supported.
 - If the stick lists one inverter, that inverter is added. If it lists several, you choose which one to add; add the integration again for each of the others. Inverters that are already added are not offered.
+
+<img src="docs/images/choose-inverter.png" alt="The dialog that asks which inverter of the Wi-Fi stick to add" width="480">
+
 - A stick that lists no inverter cannot be added: there is nothing to add yet. Try again when the inverter is switched on and connected to the stick.
 - An inverter can only be added once, whatever the address of its stick.
 
-Afterwards:
+Afterwards, on the page of the integration:
+
+<img src="docs/images/integration.png" alt="The page of the integration, with one inverter as its device" width="720">
 
 - **Configure** changes the polling interval.
 - **Reconfigure** changes the host and the polling interval, for instance after the stick got a new address from a new router. The stick at the new address must list the same inverter; otherwise nothing is changed, and the form says whether the stick lists no inverter at all or only other ones.
