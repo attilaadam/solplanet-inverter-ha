@@ -5,17 +5,16 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 
 import pytest
-from homeassistant.const import CONF_HOST, CONF_PORT, CONF_SSL, CONF_VERIFY_SSL
+from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.solplanet_inverter import coordinator
 from custom_components.solplanet_inverter.const import CONF_INTERVAL, DOMAIN
 
-from .common import DONGLE, HOST, PORT, TITLE, FakeDongle
+from .common import HOST, INVERTER, TITLE, FakeDongle
 
-ENTRY_DATA = {CONF_HOST: HOST, CONF_PORT: PORT, CONF_SSL: False, CONF_VERIFY_SSL: False}
+ENTRY_DATA = {CONF_HOST: HOST}
 
 
 @pytest.fixture
@@ -26,12 +25,12 @@ def dongle(aioclient_mock: AiohttpClientMocker) -> FakeDongle:
 
 @pytest.fixture
 def config_entry(hass: HomeAssistant) -> MockConfigEntry:
-    """Return a config entry for the fake stick, not yet set up."""
+    """Return a config entry for the inverter of the fake stick, not yet set up."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         version=1,
         title=TITLE,
-        unique_id=DONGLE,
+        unique_id=INVERTER,
         data=dict(ENTRY_DATA),
         options={CONF_INTERVAL: 60},
     )
@@ -58,9 +57,3 @@ def poll(hass: HomeAssistant, config_entry: MockConfigEntry) -> Callable[[], Awa
         await hass.async_block_till_done()
 
     return _poll
-
-
-@pytest.fixture
-def discover_always(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Look for batteries and meters in every poll, not only every ten minutes."""
-    monkeypatch.setattr(coordinator, "DISCOVERY_INTERVAL", coordinator.timedelta(0))

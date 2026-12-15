@@ -2,50 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "Połącz z modułem Wi-Fi Solplanet",
-        "description": "Wprowadź adres modułu Wi-Fi (rejestratora danych) instalacji Solplanet w sieci lokalnej. Podłączone do niego falowniki, akumulatory i liczniki energii zostaną dodane automatycznie.",
+        "title": "Połącz z falownikiem Solplanet",
+        "description": "Wprowadź adres modułu Wi-Fi (rejestratora danych) falownika Solplanet w sieci lokalnej.",
         "data": {
           "host": "Host",
-          "protocol": "Protokół",
-          "port": "Port",
-          "verify_ssl": "Weryfikuj certyfikat",
           "interval": "Interwał odpytywania (sekundy)"
         },
         "data_description": {
           "host": "Nazwa hosta lub adres IP modułu Wi-Fi.",
-          "protocol": "Starsze moduły odpowiadają przez HTTP, nowsze przez HTTPS. Automatyczne wykrywanie sprawdza oba protokoły.",
-          "port": "Port lokalnego interfejsu modułu. Pozostaw puste, aby użyć standardowego portu: 8484 dla HTTP, 443 dla HTTPS.",
-          "verify_ssl": "Dotyczy tylko HTTPS. Moduły używają certyfikatu z podpisem własnym, więc pozostaw tę opcję wyłączoną, chyba że zainstalowano własny certyfikat.",
           "interval": "Jak często Home Assistant odczytuje nowe wartości z modułu."
         }
       },
+      "inverter": {
+        "title": "Wybierz falownik",
+        "description": "Moduł Wi-Fi wyświetla więcej niż jeden falownik. Każdy falownik dodaje się osobno; wybierz ten, który chcesz dodać teraz.",
+        "data": {
+          "inverter": "Falownik"
+        }
+      },
       "reconfigure": {
-        "title": "Zmień konfigurację modułu Wi-Fi Solplanet",
-        "description": "Zmień adres modułu Wi-Fi lub interwał odpytywania. Adres musi prowadzić do tego samego modułu.",
+        "title": "Zmień konfigurację falownika Solplanet",
+        "description": "Zmień adres modułu Wi-Fi lub interwał odpytywania. Moduł pod tym adresem musi wyświetlać ten sam falownik.",
         "data": {
           "host": "Host",
-          "protocol": "Protokół",
-          "port": "Port",
-          "verify_ssl": "Weryfikuj certyfikat",
           "interval": "Interwał odpytywania (sekundy)"
         },
         "data_description": {
           "host": "Nazwa hosta lub adres IP modułu Wi-Fi.",
-          "protocol": "Starsze moduły odpowiadają przez HTTP, nowsze przez HTTPS. Automatyczne wykrywanie sprawdza oba protokoły.",
-          "port": "Port lokalnego interfejsu modułu. Pozostaw puste, aby użyć standardowego portu: 8484 dla HTTP, 443 dla HTTPS.",
-          "verify_ssl": "Dotyczy tylko HTTPS. Moduły używają certyfikatu z podpisem własnym, więc pozostaw tę opcję wyłączoną, chyba że zainstalowano własny certyfikat.",
           "interval": "Jak często Home Assistant odczytuje nowe wartości z modułu."
         }
       }
     },
     "error": {
-      "cannot_connect": "Nie udało się połączyć z modułem Wi-Fi. Sprawdź host, protokół i port.",
-      "invalid_response": "Urządzenie odpowiedziało, ale nie tak jak moduł Wi-Fi Solplanet. Sprawdź host, protokół i port.",
+      "cannot_connect": "Nie udało się połączyć z modułem Wi-Fi. Sprawdź host.",
+      "invalid_response": "Urządzenie odpowiedziało, ale nie tak jak moduł Wi-Fi Solplanet. Sprawdź host.",
+      "no_inverters": "Moduł Wi-Fi nie wyświetla żadnego falownika. Sprawdź, czy falownik jest włączony i połączony z modułem.",
+      "wrong_device": "Moduł Wi-Fi pod tym adresem wyświetla falowniki, ale nie ten skonfigurowany. Aby używać innego falownika, dodaj go jako nowy wpis.",
       "unknown": "Wystąpił nieoczekiwany błąd. Szczegóły znajdziesz w logach."
     },
     "abort": {
-      "already_configured": "Ten moduł Wi-Fi jest już skonfigurowany.",
-      "wrong_device": "Pod tym adresem znaleziono inny moduł Wi-Fi. Aby używać innego modułu, dodaj go jako nowy wpis.",
+      "already_configured": "Ten falownik jest już skonfigurowany.",
       "reconfigure_successful": "Konfiguracja została zaktualizowana."
     }
   },
@@ -62,37 +58,28 @@
       }
     }
   },
-  "selector": {
-    "protocol": {
-      "options": {
-        "auto": "Wykryj automatycznie",
-        "http": "HTTP",
-        "https": "HTTPS"
-      }
-    }
-  },
   "device": {
-    "dongle": {
-      "name": "Moduł Wi-Fi Solplanet"
-    },
     "inverter": {
       "name": "Falownik Solplanet"
     },
     "inverter_model": {
       "name": "Falownik {model}"
-    },
-    "battery": {
-      "name": "Akumulator"
-    },
-    "meter": {
-      "name": "Licznik energii"
-    },
-    "submeter": {
-      "name": "Podlicznik energii"
     }
   },
   "entity": {
     "sensor": {
+      "dongle_serial_number": {
+        "name": "Numer seryjny modułu Wi-Fi"
+      },
+      "dongle_model": {
+        "name": "Model modułu Wi-Fi"
+      },
+      "dongle_software_version": {
+        "name": "Oprogramowanie układowe modułu Wi-Fi"
+      },
+      "dongle_hardware_version": {
+        "name": "Wersja sprzętowa modułu Wi-Fi"
+      },
       "protocol_version": {
         "name": "Wersja protokołu"
       },
@@ -173,144 +160,18 @@
       },
       "mppt_power": {
         "name": "Moc MPPT {number}"
-      },
-      "work_mode": {
-        "name": "Tryb pracy",
-        "state": {
-          "self_consumption": "Autokonsumpcja",
-          "reserve_power": "Rezerwa mocy",
-          "custom": "Niestandardowy",
-          "time_of_use": "Taryfy czasowe",
-          "off_grid": "Praca wyspowa"
-        }
-      },
-      "charge_limit": {
-        "name": "Maksymalny stan naładowania"
-      },
-      "discharge_limit": {
-        "name": "Minimalny stan naładowania"
-      },
-      "battery_status": {
-        "name": "Status",
-        "state": {
-          "idle": "Bezczynny",
-          "charging": "Ładowanie",
-          "discharging": "Rozładowywanie",
-          "fault": "Awaria"
-        }
-      },
-      "communication_status": {
-        "name": "Status komunikacji",
-        "state": {
-          "normal": "Normalny",
-          "virtual_battery": "Akumulator wirtualny",
-          "fault": "Awaria"
-        }
-      },
-      "state_of_charge": {
-        "name": "Stan naładowania"
-      },
-      "state_of_health": {
-        "name": "Stan zdrowia"
-      },
-      "voltage": {
-        "name": "Napięcie"
-      },
-      "current": {
-        "name": "Prąd"
-      },
-      "power": {
-        "name": "Moc"
-      },
-      "charge_current_limit": {
-        "name": "Limit prądu ładowania"
-      },
-      "discharge_current_limit": {
-        "name": "Limit prądu rozładowania"
-      },
-      "energy_charged": {
-        "name": "Energia naładowana"
-      },
-      "energy_discharged": {
-        "name": "Energia rozładowana"
-      },
-      "ac_energy_charged": {
-        "name": "Energia AC pobrana na ładowanie"
-      },
-      "ac_energy_discharged": {
-        "name": "Energia AC oddana przy rozładowaniu"
-      },
-      "ac_charge_today": {
-        "name": "Ładowanie AC dzisiaj"
-      },
-      "ac_charge_total": {
-        "name": "Całkowite ładowanie AC"
-      },
-      "pv_power": {
-        "name": "Moc PV"
-      },
-      "pv_energy_today": {
-        "name": "Energia PV dzisiaj"
-      },
-      "pv_energy_total": {
-        "name": "Całkowita energia PV"
-      },
-      "eps_voltage": {
-        "name": "Napięcie EPS"
-      },
-      "eps_current": {
-        "name": "Prąd EPS"
-      },
-      "eps_frequency": {
-        "name": "Częstotliwość EPS"
-      },
-      "eps_power": {
-        "name": "Moc EPS"
-      },
-      "eps_reactive_power": {
-        "name": "Moc bierna EPS"
-      },
-      "eps_energy_today": {
-        "name": "Energia EPS dzisiaj"
-      },
-      "eps_energy_total": {
-        "name": "Całkowita energia EPS"
-      },
-      "eps_phase_voltage": {
-        "name": "Napięcie EPS fazy {number}"
-      },
-      "eps_phase_current": {
-        "name": "Prąd EPS fazy {number}"
-      },
-      "eps_phase_power": {
-        "name": "Moc EPS fazy {number}"
-      },
-      "eps_phase_reactive_power": {
-        "name": "Moc bierna EPS fazy {number}"
-      },
-      "energy_import_today": {
-        "name": "Energia pobrana dzisiaj"
-      },
-      "energy_export_today": {
-        "name": "Energia oddana dzisiaj"
-      },
-      "energy_import_total": {
-        "name": "Całkowita energia pobrana"
-      },
-      "energy_export_total": {
-        "name": "Całkowita energia oddana"
       }
     }
   },
   "exceptions": {
-    "identify_failed": {
-      "message": "Nie udało się zidentyfikować modułu Wi-Fi Solplanet."
-    },
-    "wrong_device": {
-      "message": "Pod skonfigurowanym adresem znaleziono inny moduł Wi-Fi."
-    },
     "update_failed": {
-      "message": "Nie udało się odczytać wartości z urządzeń Solplanet."
+      "message": "Nie udało się odczytać wartości z falownika Solplanet."
+    },
+    "no_inverters": {
+      "message": "Moduł Wi-Fi nie wyświetla żadnego falownika."
+    },
+    "inverter_not_listed": {
+      "message": "Moduł Wi-Fi nie wyświetla skonfigurowanego falownika."
     }
   }
 }

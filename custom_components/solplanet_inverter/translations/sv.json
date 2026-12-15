@@ -2,50 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "Anslut till en Solplanet Wi-Fi-dongel",
-        "description": "Ange adressen till Wi-Fi-dongeln (dataloggern) för din Solplanet-anläggning i ditt lokala nätverk. Dess växelriktare, batterier och energimätare läggs till automatiskt.",
+        "title": "Anslut till en Solplanet-växelriktare",
+        "description": "Ange adressen till Wi-Fi-dongeln (dataloggern) för din Solplanet-växelriktare i ditt lokala nätverk.",
         "data": {
           "host": "Värd",
-          "protocol": "Protokoll",
-          "port": "Port",
-          "verify_ssl": "Verifiera certifikatet",
           "interval": "Uppdateringsintervall (sekunder)"
         },
         "data_description": {
           "host": "Wi-Fi-dongelns värdnamn eller IP-adress.",
-          "protocol": "Äldre donglar svarar via HTTP, nyare via HTTPS. Automatisk identifiering provar båda.",
-          "port": "Porten för dongelns lokala gränssnitt. Lämna fältet tomt för att använda den vanliga porten: 8484 för HTTP, 443 för HTTPS.",
-          "verify_ssl": "Gäller endast HTTPS. Donglar använder ett självsignerat certifikat, så låt detta vara avstängt om du inte har installerat ett eget.",
           "interval": "Hur ofta Home Assistant läser nya värden från dongeln."
         }
       },
+      "inverter": {
+        "title": "Välj växelriktare",
+        "description": "Wi-Fi-dongeln visar mer än en växelriktare. Varje växelriktare läggs till för sig; välj den som ska läggas till nu.",
+        "data": {
+          "inverter": "Växelriktare"
+        }
+      },
       "reconfigure": {
-        "title": "Konfigurera om Solplanet Wi-Fi-dongeln",
-        "description": "Ändra Wi-Fi-dongelns adress eller uppdateringsintervallet. Adressen måste leda till samma dongel.",
+        "title": "Konfigurera om Solplanet-växelriktaren",
+        "description": "Ändra Wi-Fi-dongelns adress eller uppdateringsintervallet. Dongeln på adressen måste visa samma växelriktare.",
         "data": {
           "host": "Värd",
-          "protocol": "Protokoll",
-          "port": "Port",
-          "verify_ssl": "Verifiera certifikatet",
           "interval": "Uppdateringsintervall (sekunder)"
         },
         "data_description": {
           "host": "Wi-Fi-dongelns värdnamn eller IP-adress.",
-          "protocol": "Äldre donglar svarar via HTTP, nyare via HTTPS. Automatisk identifiering provar båda.",
-          "port": "Porten för dongelns lokala gränssnitt. Lämna fältet tomt för att använda den vanliga porten: 8484 för HTTP, 443 för HTTPS.",
-          "verify_ssl": "Gäller endast HTTPS. Donglar använder ett självsignerat certifikat, så låt detta vara avstängt om du inte har installerat ett eget.",
           "interval": "Hur ofta Home Assistant läser nya värden från dongeln."
         }
       }
     },
     "error": {
-      "cannot_connect": "Det gick inte att ansluta till Wi-Fi-dongeln. Kontrollera värden, protokollet och porten.",
-      "invalid_response": "Enheten svarade, men inte som en Solplanet Wi-Fi-dongel. Kontrollera värden, protokollet och porten.",
+      "cannot_connect": "Det gick inte att ansluta till Wi-Fi-dongeln. Kontrollera värden.",
+      "invalid_response": "Enheten svarade, men inte som en Solplanet Wi-Fi-dongel. Kontrollera värden.",
+      "no_inverters": "Wi-Fi-dongeln visar ingen växelriktare. Kontrollera att växelriktaren är påslagen och ansluten till dongeln.",
+      "wrong_device": "Wi-Fi-dongeln på den här adressen visar växelriktare, men inte den konfigurerade. Om du vill använda en annan växelriktare lägger du till den som en ny post.",
       "unknown": "Ett oväntat fel inträffade. Se loggarna för mer information."
     },
     "abort": {
-      "already_configured": "Den här Wi-Fi-dongeln är redan konfigurerad.",
-      "wrong_device": "En annan Wi-Fi-dongel hittades på den här adressen. Om du vill använda en annan dongel lägger du till den som en ny post.",
+      "already_configured": "Den här växelriktaren är redan konfigurerad.",
       "reconfigure_successful": "Konfigurationen har uppdaterats."
     }
   },
@@ -62,37 +58,28 @@
       }
     }
   },
-  "selector": {
-    "protocol": {
-      "options": {
-        "auto": "Identifiera automatiskt",
-        "http": "HTTP",
-        "https": "HTTPS"
-      }
-    }
-  },
   "device": {
-    "dongle": {
-      "name": "Solplanet Wi-Fi-dongel"
-    },
     "inverter": {
       "name": "Solplanet-växelriktare"
     },
     "inverter_model": {
       "name": "Växelriktare {model}"
-    },
-    "battery": {
-      "name": "Batteri"
-    },
-    "meter": {
-      "name": "Energimätare"
-    },
-    "submeter": {
-      "name": "Undermätare"
     }
   },
   "entity": {
     "sensor": {
+      "dongle_serial_number": {
+        "name": "Wi-Fi-dongelns serienummer"
+      },
+      "dongle_model": {
+        "name": "Wi-Fi-dongelns modell"
+      },
+      "dongle_software_version": {
+        "name": "Wi-Fi-dongelns firmware"
+      },
+      "dongle_hardware_version": {
+        "name": "Wi-Fi-dongelns hårdvaruversion"
+      },
       "protocol_version": {
         "name": "Protokollversion"
       },
@@ -173,144 +160,18 @@
       },
       "mppt_power": {
         "name": "MPPT {number} effekt"
-      },
-      "work_mode": {
-        "name": "Driftläge",
-        "state": {
-          "self_consumption": "Egenförbrukning",
-          "reserve_power": "Reservkraft",
-          "custom": "Anpassad",
-          "time_of_use": "Tidsbaserad taxa",
-          "off_grid": "Ö-drift"
-        }
-      },
-      "charge_limit": {
-        "name": "Högsta laddningsnivå"
-      },
-      "discharge_limit": {
-        "name": "Lägsta laddningsnivå"
-      },
-      "battery_status": {
-        "name": "Status",
-        "state": {
-          "idle": "Inaktiv",
-          "charging": "Laddar",
-          "discharging": "Laddar ur",
-          "fault": "Fel"
-        }
-      },
-      "communication_status": {
-        "name": "Kommunikationsstatus",
-        "state": {
-          "normal": "Normal",
-          "virtual_battery": "Virtuellt batteri",
-          "fault": "Fel"
-        }
-      },
-      "state_of_charge": {
-        "name": "Laddningsnivå"
-      },
-      "state_of_health": {
-        "name": "Hälsotillstånd"
-      },
-      "voltage": {
-        "name": "Spänning"
-      },
-      "current": {
-        "name": "Ström"
-      },
-      "power": {
-        "name": "Effekt"
-      },
-      "charge_current_limit": {
-        "name": "Gräns för laddström"
-      },
-      "discharge_current_limit": {
-        "name": "Gräns för urladdningsström"
-      },
-      "energy_charged": {
-        "name": "Laddad energi"
-      },
-      "energy_discharged": {
-        "name": "Urladdad energi"
-      },
-      "ac_energy_charged": {
-        "name": "AC-energi för laddning"
-      },
-      "ac_energy_discharged": {
-        "name": "AC-energi för urladdning"
-      },
-      "ac_charge_today": {
-        "name": "AC-laddning i dag"
-      },
-      "ac_charge_total": {
-        "name": "AC-laddning totalt"
-      },
-      "pv_power": {
-        "name": "Solcellseffekt"
-      },
-      "pv_energy_today": {
-        "name": "Solcellsenergi i dag"
-      },
-      "pv_energy_total": {
-        "name": "Solcellsenergi totalt"
-      },
-      "eps_voltage": {
-        "name": "EPS-spänning"
-      },
-      "eps_current": {
-        "name": "EPS-ström"
-      },
-      "eps_frequency": {
-        "name": "EPS-frekvens"
-      },
-      "eps_power": {
-        "name": "EPS-effekt"
-      },
-      "eps_reactive_power": {
-        "name": "Reaktiv EPS-effekt"
-      },
-      "eps_energy_today": {
-        "name": "EPS-energi i dag"
-      },
-      "eps_energy_total": {
-        "name": "EPS-energi totalt"
-      },
-      "eps_phase_voltage": {
-        "name": "EPS fas {number} spänning"
-      },
-      "eps_phase_current": {
-        "name": "EPS fas {number} ström"
-      },
-      "eps_phase_power": {
-        "name": "EPS fas {number} effekt"
-      },
-      "eps_phase_reactive_power": {
-        "name": "EPS fas {number} reaktiv effekt"
-      },
-      "energy_import_today": {
-        "name": "Importerad energi i dag"
-      },
-      "energy_export_today": {
-        "name": "Exporterad energi i dag"
-      },
-      "energy_import_total": {
-        "name": "Importerad energi totalt"
-      },
-      "energy_export_total": {
-        "name": "Exporterad energi totalt"
       }
     }
   },
   "exceptions": {
-    "identify_failed": {
-      "message": "Det gick inte att identifiera Solplanet Wi-Fi-dongeln."
-    },
-    "wrong_device": {
-      "message": "En annan Wi-Fi-dongel hittades på den konfigurerade adressen."
-    },
     "update_failed": {
-      "message": "Det gick inte att läsa värdena från Solplanet-enheterna."
+      "message": "Det gick inte att läsa värdena från Solplanet-växelriktaren."
+    },
+    "no_inverters": {
+      "message": "Wi-Fi-dongeln visar ingen växelriktare."
+    },
+    "inverter_not_listed": {
+      "message": "Wi-Fi-dongeln visar inte den konfigurerade växelriktaren."
     }
   }
 }

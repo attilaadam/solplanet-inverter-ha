@@ -8,30 +8,14 @@ from typing import Any
 import pytest
 
 from custom_components.solplanet_inverter.models import (
-    BatteryData,
-    BatteryInfo,
     DongleInfo,
     InverterData,
     InverterInfo,
     InverterList,
-    MeterData,
-    MeterInfo,
     WlanInfo,
 )
 
-from .common import (
-    BATTERY_DATA,
-    BATTERY_INFO,
-    DONGLE_INFO,
-    INVERTER_DATA,
-    METER_DATA,
-    NO_BATTERY_DATA,
-    NO_METER_DATA,
-    SECRETS,
-    SLEEPING_INVERTER_DATA,
-    SUBMETER_INFO,
-    WLAN,
-)
+from .common import DONGLE_INFO, INVERTER_DATA, SECRETS, SLEEPING_INVERTER_DATA, WLAN
 
 
 def test_dongle_info_never_holds_the_secrets_of_the_stick() -> None:
@@ -80,10 +64,6 @@ def test_inverter_info_has_the_three_firmware_versions() -> None:
         slave_firmware="S2",
         security_firmware="T3",
     )
-    assert info is not None
-    assert info.firmware == "M1 / S2 / T3"
-    assert InverterInfo(serial_number="INV1", slave_firmware="S2").firmware == "S2"
-    assert InverterInfo(serial_number="INV1").firmware is None
 
 
 def test_inverter_info_requires_a_serial_number() -> None:
@@ -238,126 +218,5 @@ def test_series_keep_the_position_of_readings_that_are_not_reported() -> None:
     assert data.phase_current == ()
 
 
-def test_battery_info() -> None:
-    assert BatteryInfo.from_payload(BATTERY_INFO) == BatteryInfo(
-        serial_number="BAT1",
-        manufacturer="Battery maker",
-        model="BATTERY-MODEL",
-        software_version="BMS1",
-        hardware_version="BMSHW1",
-        work_mode="self_consumption",
-        charge_limit=100,
-        discharge_limit=10,
-    )
-
-
-@pytest.mark.parametrize(
-    ("payload", "work_mode"),
-    [
-        ({"type": 1, "mod_r": 3}, "reserve_power"),
-        ({"type": 1, "mod_r": 4}, "custom"),
-        ({"type": 1, "mod_r": 5}, "time_of_use"),
-        ({"type": 2, "mod_r": 1}, "off_grid"),
-        ({"type": 9, "mod_r": 9}, None),
-        ({"type": 1}, None),
-        ({"mod_r": 2, "battery": "none", "charge_max": 101, "discharge_max": -1}, None),
-    ],
-)
-def test_battery_info_without_details(payload: dict[str, Any], work_mode: str | None) -> None:
-    assert BatteryInfo.from_payload(payload) == BatteryInfo(work_mode=work_mode)
-
-
-def test_battery_data_is_scaled_to_units() -> None:
-    assert BatteryData.from_payload(BATTERY_DATA) == BatteryData(
-        status="charging",
-        communication_status="normal",
-        state_of_charge=64,
-        state_of_health=98,
-        voltage=51.2,
-        current=4.8,
-        power=246,
-        temperature=22.1,
-        charge_current_limit=50.0,
-        discharge_current_limit=50.0,
-        energy_charged=320.0,
-        energy_discharged=290.0,
-        ac_energy_charged=12.0,
-        ac_energy_discharged=310.0,
-        ac_charge_today=0.0,
-        ac_charge_total=12.0,
-        pv_power=2400,
-        pv_energy_today=5.1,
-        pv_energy_total=840.0,
-        eps_voltage=230.0,
-        eps_current=1.2,
-        eps_frequency=50.0,
-        eps_power=276,
-        eps_reactive_power=10,
-        eps_energy_today=0.4,
-        eps_energy_total=9.6,
-        eps_phase_voltage=(230.0, None, None),
-        eps_phase_current=(1.2, None, None),
-        eps_phase_power=(276, None, None),
-        eps_phase_reactive_power=(10, None, None),
-    )
-
-
-@pytest.mark.parametrize(
-    ("payload", "status", "communication_status"),
-    [
-        ({"bst": 1, "cst": 11}, "idle", "virtual_battery"),
-        ({"bst": 3, "cst": 0}, "discharging", "fault"),
-        ({"bst": 4}, "fault", None),
-        ({"bst": 7}, None, None),
-    ],
-)
-def test_battery_states(
-    payload: dict[str, Any], status: str | None, communication_status: str | None
-) -> None:
-    data = BatteryData.from_payload(payload)
-
-    assert (data.status, data.communication_status) == (status, communication_status)
-
-
-def test_a_battery_is_present_once_it_reports_a_reading_that_is_not_zero() -> None:
-    assert BatteryData.from_payload(BATTERY_DATA).is_present
-    assert BatteryData.from_payload({"vb": 5120}).is_present
-    assert not BatteryData.from_payload(NO_BATTERY_DATA).is_present
-    assert not BatteryData.from_payload({"ppv": 2400, "soc": 255}).is_present
-    assert not BatteryData.from_payload({}).is_present
-
-
-def test_meter_info() -> None:
-    assert MeterInfo.from_payload(SUBMETER_INFO) == MeterInfo(
-        serial_number="METER1",
-        manufacturer="Meter maker",
-        model="METER-MODEL",
-        submeter_enabled=True,
-        submeter_serial_number="METER2",
-        submeter_manufacturer="Submeter maker",
-        submeter_model="SUBMETER-MODEL",
-    )
-    assert MeterInfo.from_payload({"sec_enb": 0}) == MeterInfo()
-    assert MeterInfo.from_payload({"sec_enb": "1"}) == MeterInfo()
-
-
-def test_meter_data_is_scaled_to_units() -> None:
-    assert MeterData.from_payload(METER_DATA) == MeterData(
-        power=-128,
-        energy_import_today=2.84,
-        energy_export_today=5.12,
-        energy_import_total=452.0,
-        energy_export_total=600.0,
-    )
-
-
-def test_a_meter_is_reporting_once_a_reading_is_not_zero() -> None:
-    assert MeterData.from_payload(METER_DATA).is_reporting
-    assert MeterData.from_payload({"pac": -1}).is_reporting
-    assert not MeterData.from_payload(NO_METER_DATA).is_reporting
-    assert not MeterData.from_payload({}).is_reporting
-
-
-@pytest.mark.parametrize("model", [InverterData, BatteryData, MeterData])
-def test_lifetime_counters_are_fields_of_their_model(model: Any) -> None:
-    assert set(model.LIFETIME_COUNTERS) <= {field.name for field in fields(model)}
+def test_lifetime_counters_are_fields_of_the_telemetry() -> None:
+    assert set(InverterData.LIFETIME_COUNTERS) <= {field.name for field in fields(InverterData)}

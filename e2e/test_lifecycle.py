@@ -18,28 +18,20 @@ FLOW_API = "/api/config/config_entries/flow"
 STICK = "PW-STICK-1"
 DONGLE = {"serial": STICK}
 INVERTER = {"serial": "PW-INV-1", "model": "Playwright inverter"}
-HYBRID = {"serial": "PW-INV-2", "model": "Playwright hybrid", "battery": True}
-NO_DEVICES = {"dongle": DONGLE}
+SECOND = {"serial": "PW-INV-2", "model": "Playwright second"}
+NO_INVERTER = {"dongle": DONGLE}
 ONE_INVERTER = {"dongle": DONGLE, "inverters": [INVERTER]}
-SLEEPING_HYBRID = {
-    "dongle": DONGLE,
-    "inverters": [INVERTER, HYBRID | {"sleeping": True}],
-    "meter": True,
-}
-EVERYTHING = {"dongle": DONGLE, "inverters": [INVERTER, HYBRID], "meter": True}
-ANOTHER_STICK = {"dongle": {"serial": "PW-STICK-2"}, "inverters": [INVERTER]}
+SLEEPING_SECOND = {"dongle": DONGLE, "inverters": [INVERTER, SECOND | {"sleeping": True}]}
+TWO_INVERTERS = {"dongle": DONGLE, "inverters": [INVERTER, SECOND]}
+ONLY_THE_SECOND = {"dongle": DONGLE, "inverters": [SECOND]}
 
-TITLE = "Wi-Fi Stick"
+TITLE = "Playwright inverter"
 EXPECTED_READINGS = {
     "PW-INV-1_ac_power": 2040,
     "PW-INV-1_energy_total": 1256,
     "PW-INV-1_energy_today": 24.3,
 }
-HYBRID_READINGS = {
-    "PW-INV-2_ac_power": 2240,
-    "PW-INV-2_battery_state_of_charge": 64,
-    f"{STICK}_meter_energy_import_total": 452,
-}
+SECOND_READINGS = {"PW-INV-2_ac_power": 2240}
 NO_READING = (None, "unknown", "unavailable")
 
 
@@ -66,28 +58,19 @@ def _entries(home_assistant: HomeAssistant) -> list[dict[str, Any]]:
 
 
 def _loaded_entry(
-    home_assistant: HomeAssistant, *, modified_after: float = 0
+    home_assistant: HomeAssistant, *, title: str = TITLE, modified_after: float = 0
 ) -> dict[str, Any] | None:
-    """Return the loaded config entry of the stick, once it was modified."""
+    """Return the loaded config entry of an inverter, once it was modified."""
     return next(
         (
             entry
             for entry in _entries(home_assistant)
             if entry["state"] == "loaded"
-            and entry["title"] == TITLE
+            and entry["title"] == title
             and entry["modified_at"] > modified_after
         ),
         None,
     )
-
-
-def _delete_device(home_assistant: HomeAssistant, device_id: str) -> bool:
-    """Delete a device, and tell whether Home Assistant allowed it."""
-    try:
-        home_assistant.command("config/device_registry/remove", device_id=device_id)
-    except AssertionError:
-        return False
-    return True
 
 
 def _sensors(home_assistant: HomeAssistant, entry_id: str) -> dict[str, str]:
@@ -131,7 +114,7 @@ def _readings(
 
 def _poll(home_assistant: HomeAssistant, entry_id: str) -> None:
     """Make the integration poll the stick now instead of at its next interval."""
-    sensor = _sensors(home_assistant, entry_id)[f"{STICK}_protocol_version"]
+    sensor = next(iter(_sensors(home_assistant, entry_id).values()))
     home_assistant.post("/api/services/homeassistant/update_entity", {"entity_id": sensor})
 
 
@@ -152,11 +135,7 @@ def _registered_diagnostics(home_assistant: HomeAssistant, entry_id: str) -> dic
 
 
 def _submit_address(
-    home_assistant: HomeAssistant,
-    simulator: Simulator,
-    *,
-    entry_id: str | None = None,
-    **settings: Any,
+    home_assistant: HomeAssistant, *, entry_id: str | None = None
 ) -> dict[str, Any]:
     """Submit the address of the simulator to the setup or the reconfigure flow."""
     form = home_assistant.post(
@@ -164,8 +143,7 @@ def _submit_address(
     )
     assert form["step_id"] == ("reconfigure" if entry_id else "user")
     result: dict[str, Any] = home_assistant.post(
-        f"{FLOW_API}/{form['flow_id']}",
-        {"host": "127.0.0.1", "port": simulator.port, "interval": 30} | settings,
+        f"{FLOW_API}/{form['flow_id']}", {"host": "127.0.0.1", "interval": 30}
     )
     return result
 
@@ -208,19 +186,31 @@ def test_address_that_does_not_answer_is_refused(
 ) -> None:
     simulator.stop()
 
-    result = _submit_address(home_assistant, simulator)
+    result = _submit_address(home_assistant)
 
     assert result["type"] == "form"
     assert result["errors"] == {"base": "cannot_connect"}
     assert not _entries(home_assistant)
 
 
-def test_stick_is_set_up_before_it_lists_an_inverter(
+def test_stick_that_lists_no_inverter_is_refused(
+    home_assistant: HomeAssistant, simulator: Simulator
+) -> None:
+    simulator.restart(NO_INVERTER)
+
+    result = _submit_address(home_assistant)
+
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "no_inverters"}
+    assert not _entries(home_assistant)
+
+
+def test_only_inverter_of_a_stick_is_set_up_without_asking(
     home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
-    simulator.restart(NO_DEVICES)
+    simulator.update(ONE_INVERTER)
 
-    result = _submit_address(home_assistant, simulator)
+    result = _submit_address(home_assistant)
 
     assert result["type"] == "create_entry"
     assert result["title"] == TITLE
@@ -229,136 +219,105 @@ def test_stick_is_set_up_before_it_lists_an_inverter(
     )
     scenario.entry_id = entry["entry_id"]
     scenario.modified_at = entry["modified_at"]
-    devices = _devices(home_assistant, scenario.entry_id)
-    assert {identifier: device["name"] for identifier, device in devices.items()} == {
-        STICK: "Solplanet Wi-Fi stick"
-    }
-    assert _state(home_assistant, scenario.entry_id, f"{STICK}_ssid") == "Simulated network"
-    assert _state(home_assistant, scenario.entry_id, f"{STICK}_signal_strength") == "-62"
+    readings = wait_for(
+        lambda: _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS),
+        timeout=60,
+        what="the sensors of the inverter to report",
+    )
+    assert readings == EXPECTED_READINGS
+    (device,) = _devices(home_assistant, scenario.entry_id).values()
+    assert device["identifiers"] == [[DOMAIN, "PW-INV-1"]]
+    assert device["name"] == "Inverter Playwright inverter"
+    assert device["serial_number"] == "PW-INV-1"
+    assert device["via_device_id"] is None
+    assert device["sw_version"] == (
+        "Master: SIM-MASTER-1.0 / Slave: SIM-SLAVE-2.0 / Security: SIM-SECURITY-3.0"
+    )
+    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_dongle_serial_number") == STICK
+    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_ssid") == "Simulated network"
+    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_signal_strength") == "-62"
     diagnostics = wait_for(
         lambda: _registered_diagnostics(home_assistant, scenario.entry_id),
         what="the diagnostics of the integration to be registered",
     )
     assert diagnostics["coordinator"]["last_update_success"]
-    assert diagnostics["entry"] == {
-        "host": "**REDACTED**",
-        "port": simulator.port,
-        "ssl": False,
-        "verify_ssl": False,
-    }
+    assert diagnostics["entry"] == {"host": "**REDACTED**"}
 
 
-def test_same_stick_cannot_be_added_twice(
-    home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
+def test_same_inverter_cannot_be_added_twice(
+    home_assistant: HomeAssistant, scenario: Scenario
 ) -> None:
-    result = _submit_address(home_assistant, simulator)
+    result = _submit_address(home_assistant)
 
     assert result["type"] == "abort"
     assert result["reason"] == "already_configured"
     assert [entry["entry_id"] for entry in _entries(home_assistant)] == [scenario.entry_id]
 
 
-def test_inverter_that_appears_is_added_without_a_reload(
+def test_inverter_is_chosen_when_the_stick_lists_several(
     home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
-    simulator.update(ONE_INVERTER)
-    _poll(home_assistant, scenario.entry_id)
+    simulator.update(SLEEPING_SECOND)
+
+    form = _submit_address(home_assistant)
+
+    assert form["type"] == "form"
+    assert form["step_id"] == "inverter"
+    (field,) = form["data_schema"]
+    assert field["selector"]["select"]["options"] == [
+        {"value": "PW-INV-2", "label": "Playwright second (PW-INV-2)"}
+    ]
+    result = home_assistant.post(f"{FLOW_API}/{form['flow_id']}", {"inverter": "PW-INV-2"})
+    assert result["type"] == "create_entry"
+    assert result["title"] == "Playwright second"
+    second = wait_for(
+        lambda: _loaded_entry(home_assistant, title="Playwright second"),
+        timeout=60,
+        what="the entry of the second inverter to load",
+    )["entry_id"]
+    assert set(_devices(home_assistant, second)) == {"PW-INV-2"}
+    assert set(_devices(home_assistant, scenario.entry_id)) == {"PW-INV-1"}
+    assert _state(home_assistant, second, "PW-INV-2_master_firmware") == "SIM-MASTER-1.0"
+    assert "PW-INV-2_ac_power" not in _sensors(home_assistant, second)
+
+    simulator.update(TWO_INVERTERS)
+    _poll(home_assistant, second)
 
     readings = wait_for(
-        lambda: _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS),
-        timeout=60,
-        what="the sensors of the new inverter to report",
-    )
-
-    assert readings == EXPECTED_READINGS
-    devices = _devices(home_assistant, scenario.entry_id)
-    assert set(devices) == {STICK, "PW-INV-1"}
-    assert devices["PW-INV-1"]["via_device_id"] == devices[STICK]["id"]
-    assert devices["PW-INV-1"]["sw_version"] == "SIM-MASTER-1.0 / SIM-SLAVE-2.0 / SIM-SECURITY-3.0"
-    sensors = _sensors(home_assistant, scenario.entry_id)
-    assert not any("battery" in unique_id or "meter" in unique_id for unique_id in sensors)
-
-
-def test_sleeping_inverter_gets_its_sensors_when_it_wakes_up(
-    home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
-) -> None:
-    simulator.update(SLEEPING_HYBRID)
-    _poll(home_assistant, scenario.entry_id)
-
-    wait_for(
-        lambda: _state(home_assistant, scenario.entry_id, "PW-INV-2_master_firmware"),
-        timeout=60,
-        what="the sleeping inverter to be added",
-    )
-    assert "PW-INV-2_ac_power" not in _sensors(home_assistant, scenario.entry_id)
-
-    simulator.update(EVERYTHING)
-    _poll(home_assistant, scenario.entry_id)
-
-    readings = wait_for(
-        lambda: _readings(home_assistant, scenario.entry_id, HYBRID_READINGS),
+        lambda: _readings(home_assistant, second, SECOND_READINGS),
         timeout=60,
         what="the sensors of the inverter that woke up to report",
     )
-    assert readings == HYBRID_READINGS
+    assert readings == SECOND_READINGS
+    assert _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS) == EXPECTED_READINGS
+
+    home_assistant.delete(f"/api/config/config_entries/entry/{second}")
+    assert [entry["entry_id"] for entry in _entries(home_assistant)] == [scenario.entry_id]
 
 
-def test_battery_and_meter_are_devices_of_their_own(
-    home_assistant: HomeAssistant, scenario: Scenario
-) -> None:
-    devices = _devices(home_assistant, scenario.entry_id)
-
-    assert {identifier: device["name"] for identifier, device in devices.items()} == {
-        STICK: "Solplanet Wi-Fi stick",
-        "PW-INV-1": "Inverter Playwright inverter",
-        "PW-INV-2": "Inverter Playwright hybrid",
-        "PW-INV-2_battery": "Battery",
-        f"{STICK}_meter": "Energy meter",
-    }
-    assert devices["PW-INV-2_battery"]["via_device_id"] == devices["PW-INV-2"]["id"]
-    assert devices[f"{STICK}_meter"]["via_device_id"] == devices[STICK]["id"]
-    assert _state(home_assistant, scenario.entry_id, "PW-INV-2_battery_work_mode") == (
-        "self_consumption"
-    )
-
-
-def test_device_that_is_gone_can_be_deleted(
+def test_sensors_become_unavailable_while_the_stick_does_not_list_the_inverter(
     home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
-    devices = _devices(home_assistant, scenario.entry_id)
-    with pytest.raises(AssertionError, match="'success': False"):
-        home_assistant.command("config/device_registry/remove", device_id=devices["PW-INV-2"]["id"])
+    sensors = _sensors(home_assistant, scenario.entry_id)
+    simulator.update(ONLY_THE_SECOND)
+    _poll(home_assistant, scenario.entry_id)
+
+    def all_unavailable() -> bool:
+        states = _states(home_assistant)
+        return all(states.get(sensor) == "unavailable" for sensor in sensors.values())
+
+    wait_for(all_unavailable, timeout=60, what="the sensors to become unavailable")
+    assert not _diagnostics(home_assistant, scenario.entry_id)["coordinator"]["last_update_success"]
 
     simulator.update(ONE_INVERTER)
     _poll(home_assistant, scenario.entry_id)
-    wait_for(
-        lambda: (
-            _state(home_assistant, scenario.entry_id, "PW-INV-2_ac_power") == "unavailable"
-            and _state(home_assistant, scenario.entry_id, f"{STICK}_meter_power") == "0"
-        ),
+    readings = wait_for(
+        lambda: _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS),
         timeout=60,
-        what="the sensors of the removed inverter to become unavailable",
+        what="the sensors of the inverter to report again",
     )
-    assert _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS) == EXPECTED_READINGS
-
-    for identifier in ("PW-INV-2_battery", "PW-INV-2", f"{STICK}_meter"):
-        wait_for(
-            lambda device_id=devices[identifier]["id"]: _delete_device(home_assistant, device_id),
-            timeout=60,
-            what=f"the device {identifier} to be deleted",
-        )
-
-    wait_for(
-        lambda: (
-            _loaded_entry(home_assistant) is not None
-            and _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS)
-        ),
-        timeout=60,
-        what="the entry to reload without the deleted devices",
-    )
-    assert set(_devices(home_assistant, scenario.entry_id)) == {STICK, "PW-INV-1"}
-    sensors = _sensors(home_assistant, scenario.entry_id)
-    assert not any(unique_id.startswith(("PW-INV-2", f"{STICK}_meter")) for unique_id in sensors)
+    assert readings == EXPECTED_READINGS
+    assert _sensors(home_assistant, scenario.entry_id) == sensors
 
 
 def test_sensors_become_unavailable_while_the_stick_is_unreachable(
@@ -419,22 +378,28 @@ def _reconfigure(page: Page, home_assistant: HomeAssistant, entry_id: str, inter
     _open_entry_page(page, home_assistant, entry_id)
     _open_entry_menu(page)
     page.get_by_role("menuitem", name=re.compile("reconfigure", re.IGNORECASE)).click()
-    page.get_by_text("Reconfigure the Solplanet Wi-Fi stick", exact=True).wait_for()
+    page.get_by_text("Reconfigure the Solplanet inverter", exact=True).wait_for()
     page.get_by_role("textbox", name="Host").fill("localhost")
     page.get_by_role("spinbutton", name=re.compile("Polling interval")).fill(interval)
     _submit(page)
 
 
-def test_reconfiguration_is_refused_for_another_stick(
+def test_reconfiguration_is_refused_while_the_address_does_not_list_the_inverter(
     page: Page, home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
-    simulator.update(ANOTHER_STICK)
+    simulator.update(ONLY_THE_SECOND)
 
     _reconfigure(page, home_assistant, scenario.entry_id, "30")
 
-    page.get_by_text("A different Wi-Fi stick was found at this address.").wait_for()
+    page.get_by_text("lists inverters, but not the configured one").wait_for()
     assert _diagnostics(home_assistant, scenario.entry_id)["options"] == {"interval": 86400}
     assert _loaded_entry(home_assistant) is not None
+
+    simulator.update(NO_INVERTER)
+    refused = _submit_address(home_assistant, entry_id=scenario.entry_id)
+
+    assert refused["type"] == "form"
+    assert refused["errors"] == {"base": "no_inverters"}
 
 
 def test_entry_is_reconfigured_in_the_frontend(
@@ -453,53 +418,6 @@ def test_entry_is_reconfigured_in_the_frontend(
     assert _diagnostics(home_assistant, scenario.entry_id)["options"] == {"interval": 30}
     assert _sensors(home_assistant, scenario.entry_id) == sensors
     assert _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS) == EXPECTED_READINGS
-
-
-def test_stick_that_switched_to_https_is_found_by_reconfiguring(
-    home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
-) -> None:
-    simulator.restart(ONE_INVERTER, https=True)
-
-    refused = _submit_address(
-        home_assistant, simulator, entry_id=scenario.entry_id, protocol="http"
-    )
-    assert refused["type"] == "form"
-    assert refused["errors"] == {"base": "cannot_connect"}
-
-    result: dict[str, Any] = home_assistant.post(
-        f"{FLOW_API}/{refused['flow_id']}",
-        {"host": "127.0.0.1", "port": simulator.port, "protocol": "auto", "interval": 30},
-    )
-
-    assert result["type"] == "abort"
-    assert result["reason"] == "reconfigure_successful"
-    wait_for(
-        lambda: _loaded_entry(home_assistant, modified_after=scenario.modified_at),
-        what="the entry to reload over HTTPS",
-    )
-    assert _diagnostics(home_assistant, scenario.entry_id)["entry"] == {
-        "host": "**REDACTED**",
-        "port": simulator.port,
-        "ssl": True,
-        "verify_ssl": False,
-    }
-    readings = wait_for(
-        lambda: _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS),
-        what="the inverter to report over HTTPS",
-    )
-    assert readings == EXPECTED_READINGS
-
-
-def test_certificate_of_the_stick_is_only_verified_on_request(
-    home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
-) -> None:
-    result = _submit_address(
-        home_assistant, simulator, entry_id=scenario.entry_id, protocol="https", verify_ssl=True
-    )
-
-    assert result["type"] == "form"
-    assert result["errors"] == {"base": "cannot_connect"}
-    assert not _diagnostics(home_assistant, scenario.entry_id)["entry"]["verify_ssl"]
 
 
 def test_entry_is_deleted_in_the_frontend(

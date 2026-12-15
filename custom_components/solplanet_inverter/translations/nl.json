@@ -2,50 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "Verbinden met een Solplanet-wifi-stick",
-        "description": "Voer het adres in van de wifi-stick (datalogger) van je Solplanet-systeem in je lokale netwerk. De bijbehorende omvormers, batterijen en energiemeters worden automatisch toegevoegd.",
+        "title": "Verbinden met een Solplanet-omvormer",
+        "description": "Voer het adres in van de wifi-stick (datalogger) van je Solplanet-omvormer in je lokale netwerk.",
         "data": {
           "host": "Host",
-          "protocol": "Protocol",
-          "port": "Poort",
-          "verify_ssl": "Certificaat controleren",
           "interval": "Polling-interval (seconden)"
         },
         "data_description": {
           "host": "Hostnaam of IP-adres van de wifi-stick.",
-          "protocol": "Oudere sticks antwoorden via HTTP, nieuwere via HTTPS. De automatische detectie probeert beide.",
-          "port": "Poort van de lokale interface van de stick. Laat leeg voor de gebruikelijke poort: 8484 voor HTTP, 443 voor HTTPS.",
-          "verify_ssl": "Geldt alleen voor HTTPS. De sticks gebruiken een zelfondertekend certificaat, dus laat dit uitgeschakeld, tenzij je een eigen certificaat hebt geïnstalleerd.",
           "interval": "Hoe vaak Home Assistant nieuwe waarden van de stick uitleest."
         }
       },
+      "inverter": {
+        "title": "Kies de omvormer",
+        "description": "De wifi-stick toont meer dan één omvormer. Elke omvormer wordt afzonderlijk toegevoegd; kies welke je nu wilt toevoegen.",
+        "data": {
+          "inverter": "Omvormer"
+        }
+      },
       "reconfigure": {
-        "title": "De Solplanet-wifi-stick opnieuw configureren",
-        "description": "Wijzig het adres van de wifi-stick of het polling-interval. Het adres moet naar dezelfde stick leiden.",
+        "title": "De Solplanet-omvormer opnieuw configureren",
+        "description": "Wijzig het adres van de wifi-stick of het polling-interval. De stick op het adres moet dezelfde omvormer tonen.",
         "data": {
           "host": "Host",
-          "protocol": "Protocol",
-          "port": "Poort",
-          "verify_ssl": "Certificaat controleren",
           "interval": "Polling-interval (seconden)"
         },
         "data_description": {
           "host": "Hostnaam of IP-adres van de wifi-stick.",
-          "protocol": "Oudere sticks antwoorden via HTTP, nieuwere via HTTPS. De automatische detectie probeert beide.",
-          "port": "Poort van de lokale interface van de stick. Laat leeg voor de gebruikelijke poort: 8484 voor HTTP, 443 voor HTTPS.",
-          "verify_ssl": "Geldt alleen voor HTTPS. De sticks gebruiken een zelfondertekend certificaat, dus laat dit uitgeschakeld, tenzij je een eigen certificaat hebt geïnstalleerd.",
           "interval": "Hoe vaak Home Assistant nieuwe waarden van de stick uitleest."
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbinden met de wifi-stick is mislukt. Controleer de host, het protocol en de poort.",
-      "invalid_response": "Het apparaat reageerde, maar niet zoals een Solplanet-wifi-stick. Controleer de host, het protocol en de poort.",
+      "cannot_connect": "Verbinden met de wifi-stick is mislukt. Controleer de host.",
+      "invalid_response": "Het apparaat reageerde, maar niet zoals een Solplanet-wifi-stick. Controleer de host.",
+      "no_inverters": "De wifi-stick toont geen enkele omvormer. Controleer of de omvormer is ingeschakeld en met de stick is verbonden.",
+      "wrong_device": "De wifi-stick op dit adres toont omvormers, maar niet de geconfigureerde. Voeg een andere omvormer toe als nieuw item om die te gebruiken.",
       "unknown": "Er is een onverwachte fout opgetreden. Bekijk de logboeken voor details."
     },
     "abort": {
-      "already_configured": "Deze wifi-stick is al geconfigureerd.",
-      "wrong_device": "Op dit adres is een andere wifi-stick gevonden. Voeg een andere stick toe als nieuw item om die te gebruiken.",
+      "already_configured": "Deze omvormer is al geconfigureerd.",
       "reconfigure_successful": "De configuratie is bijgewerkt."
     }
   },
@@ -62,37 +58,28 @@
       }
     }
   },
-  "selector": {
-    "protocol": {
-      "options": {
-        "auto": "Automatisch detecteren",
-        "http": "HTTP",
-        "https": "HTTPS"
-      }
-    }
-  },
   "device": {
-    "dongle": {
-      "name": "Solplanet-wifi-stick"
-    },
     "inverter": {
       "name": "Solplanet-omvormer"
     },
     "inverter_model": {
       "name": "Omvormer {model}"
-    },
-    "battery": {
-      "name": "Batterij"
-    },
-    "meter": {
-      "name": "Energiemeter"
-    },
-    "submeter": {
-      "name": "Tussenmeter"
     }
   },
   "entity": {
     "sensor": {
+      "dongle_serial_number": {
+        "name": "Serienummer van de wifi-stick"
+      },
+      "dongle_model": {
+        "name": "Model van de wifi-stick"
+      },
+      "dongle_software_version": {
+        "name": "Firmware van de wifi-stick"
+      },
+      "dongle_hardware_version": {
+        "name": "Hardwareversie van de wifi-stick"
+      },
       "protocol_version": {
         "name": "Protocolversie"
       },
@@ -173,144 +160,18 @@
       },
       "mppt_power": {
         "name": "Vermogen MPPT {number}"
-      },
-      "work_mode": {
-        "name": "Bedrijfsmodus",
-        "state": {
-          "self_consumption": "Eigen verbruik",
-          "reserve_power": "Reservevermogen",
-          "custom": "Aangepast",
-          "time_of_use": "Tijdsafhankelijk",
-          "off_grid": "Eilandbedrijf"
-        }
-      },
-      "charge_limit": {
-        "name": "Maximale laadtoestand"
-      },
-      "discharge_limit": {
-        "name": "Minimale laadtoestand"
-      },
-      "battery_status": {
-        "name": "Status",
-        "state": {
-          "idle": "Inactief",
-          "charging": "Opladen",
-          "discharging": "Ontladen",
-          "fault": "Storing"
-        }
-      },
-      "communication_status": {
-        "name": "Communicatiestatus",
-        "state": {
-          "normal": "Normaal",
-          "virtual_battery": "Virtuele batterij",
-          "fault": "Storing"
-        }
-      },
-      "state_of_charge": {
-        "name": "Laadtoestand"
-      },
-      "state_of_health": {
-        "name": "Gezondheidstoestand"
-      },
-      "voltage": {
-        "name": "Spanning"
-      },
-      "current": {
-        "name": "Stroom"
-      },
-      "power": {
-        "name": "Vermogen"
-      },
-      "charge_current_limit": {
-        "name": "Laadstroomlimiet"
-      },
-      "discharge_current_limit": {
-        "name": "Ontlaadstroomlimiet"
-      },
-      "energy_charged": {
-        "name": "Geladen energie"
-      },
-      "energy_discharged": {
-        "name": "Ontladen energie"
-      },
-      "ac_energy_charged": {
-        "name": "AC-energie voor opladen"
-      },
-      "ac_energy_discharged": {
-        "name": "AC-energie bij ontladen"
-      },
-      "ac_charge_today": {
-        "name": "AC-lading vandaag"
-      },
-      "ac_charge_total": {
-        "name": "Totale AC-lading"
-      },
-      "pv_power": {
-        "name": "PV-vermogen"
-      },
-      "pv_energy_today": {
-        "name": "PV-energie vandaag"
-      },
-      "pv_energy_total": {
-        "name": "Totale PV-energie"
-      },
-      "eps_voltage": {
-        "name": "EPS-spanning"
-      },
-      "eps_current": {
-        "name": "EPS-stroom"
-      },
-      "eps_frequency": {
-        "name": "EPS-frequentie"
-      },
-      "eps_power": {
-        "name": "EPS-vermogen"
-      },
-      "eps_reactive_power": {
-        "name": "EPS-blindvermogen"
-      },
-      "eps_energy_today": {
-        "name": "EPS-energie vandaag"
-      },
-      "eps_energy_total": {
-        "name": "Totale EPS-energie"
-      },
-      "eps_phase_voltage": {
-        "name": "EPS-spanning fase {number}"
-      },
-      "eps_phase_current": {
-        "name": "EPS-stroom fase {number}"
-      },
-      "eps_phase_power": {
-        "name": "EPS-vermogen fase {number}"
-      },
-      "eps_phase_reactive_power": {
-        "name": "EPS-blindvermogen fase {number}"
-      },
-      "energy_import_today": {
-        "name": "Vandaag afgenomen energie"
-      },
-      "energy_export_today": {
-        "name": "Vandaag teruggeleverde energie"
-      },
-      "energy_import_total": {
-        "name": "Totaal afgenomen energie"
-      },
-      "energy_export_total": {
-        "name": "Totaal teruggeleverde energie"
       }
     }
   },
   "exceptions": {
-    "identify_failed": {
-      "message": "De Solplanet-wifi-stick kon niet worden geïdentificeerd."
-    },
-    "wrong_device": {
-      "message": "Op het geconfigureerde adres is een andere wifi-stick gevonden."
-    },
     "update_failed": {
-      "message": "De waarden van de Solplanet-apparaten konden niet worden uitgelezen."
+      "message": "De waarden van de Solplanet-omvormer konden niet worden uitgelezen."
+    },
+    "no_inverters": {
+      "message": "De wifi-stick toont geen enkele omvormer."
+    },
+    "inverter_not_listed": {
+      "message": "De wifi-stick toont de geconfigureerde omvormer niet."
     }
   }
 }

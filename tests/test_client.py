@@ -16,63 +16,45 @@ from custom_components.solplanet_inverter.client import (
     SolplanetResponseError,
 )
 
-from .common import DONGLE, HOST, INVERTER, MODEL, PORT, FakeDongle, inverter_item
+from .common import DONGLE, HOST, INVERTER, MODEL, ORIGIN, FakeDongle, inverter_item
 
 
 @pytest.fixture
 def client(hass: HomeAssistant, dongle: FakeDongle) -> SolplanetClient:
     """Return a client that talks to the fake stick."""
-    return SolplanetClient(async_get_clientsession(hass), HOST, PORT)
+    return SolplanetClient(async_get_clientsession(hass), HOST)
 
 
 async def test_every_endpoint_is_requested_with_its_query(
     client: SolplanetClient, dongle: FakeDongle
 ) -> None:
-    dongle.add_battery()
-    dongle.add_meter(submeter=True)
-
     assert (await client.get_dongle()).serial_number == DONGLE
     assert (await client.get_wlan()).signal_strength == -62
     inverters = await client.get_inverters()
     assert (inverters[INVERTER].model, inverters[INVERTER].master_firmware) == (MODEL, "V610-M")
     assert (await client.get_inverter_data(INVERTER)).ac_power == 2040
-    assert (await client.get_battery_info(INVERTER)).serial_number == "BAT1"
-    assert (await client.get_battery_data(INVERTER)).state_of_charge == 64
-    assert (await client.get_meter_info()).submeter_enabled
-    assert (await client.get_meter_data()).power == -128
-    assert (await client.get_submeter_data()).power == 350
-    assert (await client.get_meter_data(INVERTER)).power == -128
-    assert (await client.get_submeter_data(INVERTER)).power == 350
 
-    assert {str(url.origin()) for url in dongle.requests} == {f"http://{HOST}:8484"}
+    assert {str(url.origin()) for url in dongle.requests} == {ORIGIN}
     assert dongle.paths() == [
         "/getdev.cgi",
         "/wlanget.cgi?info=2",
         "/getdev.cgi?device=2",
         f"/getdevdata.cgi?device=2&sn={INVERTER}",
-        f"/getdev.cgi?device=4&sn={INVERTER}",
-        f"/getdevdata.cgi?device=4&sn={INVERTER}",
-        "/getdev.cgi?device=3",
-        "/getdevdata.cgi?device=3",
-        "/getdevdata.cgi?device=3&submeter=1",
-        f"/getdevdata.cgi?device=3&sn={INVERTER}",
-        f"/getdevdata.cgi?device=3&submeter=1&sn={INVERTER}",
     ]
 
 
 @pytest.mark.parametrize(
-    ("host", "port", "use_https", "expected"),
+    ("host", "expected"),
     [
-        ("stick.local", 8485, False, "http://stick.local:8485/getdev.cgi"),
-        ("stick.local", 443, True, "https://stick.local/getdev.cgi"),
-        ("2001:db8::1", 8484, False, "http://[2001:db8::1]:8484/getdev.cgi"),
-        ("[2001:db8::1]", 8443, True, "https://[2001:db8::1]:8443/getdev.cgi"),
+        ("stick.local", "http://stick.local:8484/getdev.cgi"),
+        ("2001:db8::1", "http://[2001:db8::1]:8484/getdev.cgi"),
+        ("[2001:db8::1]", "http://[2001:db8::1]:8484/getdev.cgi"),
     ],
 )
-async def test_base_url(
-    hass: HomeAssistant, dongle: FakeDongle, host: str, port: int, use_https: bool, expected: str
+async def test_the_stick_is_reached_over_http_at_its_port(
+    hass: HomeAssistant, dongle: FakeDongle, host: str, expected: str
 ) -> None:
-    client = SolplanetClient(async_get_clientsession(hass), host, port, use_https=use_https)
+    client = SolplanetClient(async_get_clientsession(hass), host)
 
     await client.get_dongle()
 
@@ -162,4 +144,4 @@ async def test_an_inverter_list_is_required(
 
 async def test_invalid_host_raises_connection_error(hass: HomeAssistant) -> None:
     with pytest.raises(SolplanetConnectionError):
-        SolplanetClient(async_get_clientsession(hass), "host:with:port%", PORT)
+        SolplanetClient(async_get_clientsession(hass), "host:with:port%")

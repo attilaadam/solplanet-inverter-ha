@@ -2,50 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "连接 Solplanet Wi-Fi 采集棒",
-        "description": "请输入 Solplanet 系统的 Wi-Fi 采集棒（数据采集器）在本地网络中的地址。其下的逆变器、电池和电表会自动添加。",
+        "title": "连接 Solplanet 逆变器",
+        "description": "请输入 Solplanet 逆变器的 Wi-Fi 采集棒（数据采集器）在本地网络中的地址。",
         "data": {
           "host": "主机",
-          "protocol": "协议",
-          "port": "端口",
-          "verify_ssl": "验证证书",
           "interval": "轮询间隔（秒）"
         },
         "data_description": {
           "host": "Wi-Fi 采集棒的主机名或 IP 地址。",
-          "protocol": "较旧的采集棒通过 HTTP 响应，较新的通过 HTTPS 响应。自动检测会依次尝试两者。",
-          "port": "采集棒本地接口的端口。留空则使用常用端口：HTTP 为 8484，HTTPS 为 443。",
-          "verify_ssl": "仅适用于 HTTPS。采集棒使用自签名证书，除非您安装了自己的证书，否则请保持关闭。",
           "interval": "Home Assistant 从采集棒读取新数值的频率。"
         }
       },
+      "inverter": {
+        "title": "选择逆变器",
+        "description": "Wi-Fi 采集棒列出了多台逆变器。每台逆变器需单独添加，请选择现在要添加的一台。",
+        "data": {
+          "inverter": "逆变器"
+        }
+      },
       "reconfigure": {
-        "title": "重新配置 Solplanet Wi-Fi 采集棒",
-        "description": "更改 Wi-Fi 采集棒的地址或轮询间隔。该地址必须指向同一个采集棒。",
+        "title": "重新配置 Solplanet 逆变器",
+        "description": "更改 Wi-Fi 采集棒的地址或轮询间隔。该地址上的采集棒必须列出同一台逆变器。",
         "data": {
           "host": "主机",
-          "protocol": "协议",
-          "port": "端口",
-          "verify_ssl": "验证证书",
           "interval": "轮询间隔（秒）"
         },
         "data_description": {
           "host": "Wi-Fi 采集棒的主机名或 IP 地址。",
-          "protocol": "较旧的采集棒通过 HTTP 响应，较新的通过 HTTPS 响应。自动检测会依次尝试两者。",
-          "port": "采集棒本地接口的端口。留空则使用常用端口：HTTP 为 8484，HTTPS 为 443。",
-          "verify_ssl": "仅适用于 HTTPS。采集棒使用自签名证书，除非您安装了自己的证书，否则请保持关闭。",
           "interval": "Home Assistant 从采集棒读取新数值的频率。"
         }
       }
     },
     "error": {
-      "cannot_connect": "无法连接到 Wi-Fi 采集棒。请检查主机、协议和端口。",
-      "invalid_response": "设备有响应，但不像是 Solplanet Wi-Fi 采集棒。请检查主机、协议和端口。",
+      "cannot_connect": "无法连接到 Wi-Fi 采集棒。请检查主机。",
+      "invalid_response": "设备有响应，但不像是 Solplanet Wi-Fi 采集棒。请检查主机。",
+      "no_inverters": "Wi-Fi 采集棒未列出任何逆变器。请检查逆变器是否已开机并已连接到采集棒。",
+      "wrong_device": "此地址上的 Wi-Fi 采集棒列出了逆变器，但其中没有已配置的那一台。如需使用其他逆变器，请将其添加为新条目。",
       "unknown": "发生意外错误。详情请查看日志。"
     },
     "abort": {
-      "already_configured": "此 Wi-Fi 采集棒已配置。",
-      "wrong_device": "在此地址发现了另一个 Wi-Fi 采集棒。如需使用其他采集棒，请将其添加为新条目。",
+      "already_configured": "此逆变器已配置。",
       "reconfigure_successful": "配置已更新。"
     }
   },
@@ -62,37 +58,28 @@
       }
     }
   },
-  "selector": {
-    "protocol": {
-      "options": {
-        "auto": "自动检测",
-        "http": "HTTP",
-        "https": "HTTPS"
-      }
-    }
-  },
   "device": {
-    "dongle": {
-      "name": "Solplanet Wi-Fi 采集棒"
-    },
     "inverter": {
       "name": "Solplanet 逆变器"
     },
     "inverter_model": {
       "name": "逆变器 {model}"
-    },
-    "battery": {
-      "name": "电池"
-    },
-    "meter": {
-      "name": "电表"
-    },
-    "submeter": {
-      "name": "分电表"
     }
   },
   "entity": {
     "sensor": {
+      "dongle_serial_number": {
+        "name": "Wi-Fi 采集棒序列号"
+      },
+      "dongle_model": {
+        "name": "Wi-Fi 采集棒型号"
+      },
+      "dongle_software_version": {
+        "name": "Wi-Fi 采集棒固件"
+      },
+      "dongle_hardware_version": {
+        "name": "Wi-Fi 采集棒硬件版本"
+      },
       "protocol_version": {
         "name": "协议版本"
       },
@@ -173,144 +160,18 @@
       },
       "mppt_power": {
         "name": "MPPT {number} 功率"
-      },
-      "work_mode": {
-        "name": "工作模式",
-        "state": {
-          "self_consumption": "自发自用",
-          "reserve_power": "备用电源",
-          "custom": "自定义",
-          "time_of_use": "分时用电",
-          "off_grid": "离网"
-        }
-      },
-      "charge_limit": {
-        "name": "最高荷电状态"
-      },
-      "discharge_limit": {
-        "name": "最低荷电状态"
-      },
-      "battery_status": {
-        "name": "状态",
-        "state": {
-          "idle": "空闲",
-          "charging": "充电中",
-          "discharging": "放电中",
-          "fault": "故障"
-        }
-      },
-      "communication_status": {
-        "name": "通信状态",
-        "state": {
-          "normal": "正常",
-          "virtual_battery": "虚拟电池",
-          "fault": "故障"
-        }
-      },
-      "state_of_charge": {
-        "name": "荷电状态"
-      },
-      "state_of_health": {
-        "name": "健康状态"
-      },
-      "voltage": {
-        "name": "电压"
-      },
-      "current": {
-        "name": "电流"
-      },
-      "power": {
-        "name": "功率"
-      },
-      "charge_current_limit": {
-        "name": "充电电流限值"
-      },
-      "discharge_current_limit": {
-        "name": "放电电流限值"
-      },
-      "energy_charged": {
-        "name": "充电电量"
-      },
-      "energy_discharged": {
-        "name": "放电电量"
-      },
-      "ac_energy_charged": {
-        "name": "交流充电电量"
-      },
-      "ac_energy_discharged": {
-        "name": "交流放电电量"
-      },
-      "ac_charge_today": {
-        "name": "今日交流充电量"
-      },
-      "ac_charge_total": {
-        "name": "累计交流充电量"
-      },
-      "pv_power": {
-        "name": "光伏功率"
-      },
-      "pv_energy_today": {
-        "name": "今日光伏发电量"
-      },
-      "pv_energy_total": {
-        "name": "累计光伏发电量"
-      },
-      "eps_voltage": {
-        "name": "EPS 电压"
-      },
-      "eps_current": {
-        "name": "EPS 电流"
-      },
-      "eps_frequency": {
-        "name": "EPS 频率"
-      },
-      "eps_power": {
-        "name": "EPS 功率"
-      },
-      "eps_reactive_power": {
-        "name": "EPS 无功功率"
-      },
-      "eps_energy_today": {
-        "name": "今日 EPS 电量"
-      },
-      "eps_energy_total": {
-        "name": "累计 EPS 电量"
-      },
-      "eps_phase_voltage": {
-        "name": "EPS 第 {number} 相电压"
-      },
-      "eps_phase_current": {
-        "name": "EPS 第 {number} 相电流"
-      },
-      "eps_phase_power": {
-        "name": "EPS 第 {number} 相功率"
-      },
-      "eps_phase_reactive_power": {
-        "name": "EPS 第 {number} 相无功功率"
-      },
-      "energy_import_today": {
-        "name": "今日购电量"
-      },
-      "energy_export_today": {
-        "name": "今日上网电量"
-      },
-      "energy_import_total": {
-        "name": "累计购电量"
-      },
-      "energy_export_total": {
-        "name": "累计上网电量"
       }
     }
   },
   "exceptions": {
-    "identify_failed": {
-      "message": "无法识别 Solplanet Wi-Fi 采集棒。"
-    },
-    "wrong_device": {
-      "message": "在已配置的地址发现了另一个 Wi-Fi 采集棒。"
-    },
     "update_failed": {
-      "message": "无法读取 Solplanet 设备的数值。"
+      "message": "无法读取 Solplanet 逆变器的数值。"
+    },
+    "no_inverters": {
+      "message": "Wi-Fi 采集棒未列出任何逆变器。"
+    },
+    "inverter_not_listed": {
+      "message": "Wi-Fi 采集棒未列出已配置的逆变器。"
     }
   }
 }

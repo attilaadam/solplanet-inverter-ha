@@ -8,27 +8,17 @@ from typing import Any, Final
 from aiohttp import ClientError, ClientResponseError, ClientSession, ClientTimeout
 from yarl import URL
 
-from .models import (
-    BatteryData,
-    BatteryInfo,
-    DongleInfo,
-    InverterData,
-    InverterInfo,
-    InverterList,
-    MeterData,
-    MeterInfo,
-    WlanInfo,
-)
+from .models import DongleInfo, InverterData, InverterInfo, InverterList, WlanInfo
 
 _TIMEOUT: Final = ClientTimeout(total=10)
+
+_PORT: Final = 8484
 
 _INFO_PATH: Final = "/getdev.cgi"
 _DATA_PATH: Final = "/getdevdata.cgi"
 _WLAN_PATH: Final = "/wlanget.cgi"
 
 _DEVICE_INVERTER: Final = 2
-_DEVICE_METER: Final = 3
-_DEVICE_BATTERY: Final = 4
 
 _WLAN_INFO_CONNECTION: Final = 2
 
@@ -49,25 +39,16 @@ class SolplanetProtocolError(SolplanetError):
     """The address answered with a payload the client does not understand."""
 
 
-def _serial(serial_number: str | None) -> dict[str, str]:
-    """Return the query parameter that names an inverter, if one is given."""
-    return {} if serial_number is None else {"sn": serial_number}
-
-
 class SolplanetClient:
     """Typed access to the Wi-Fi stick served at one address."""
 
-    def __init__(
-        self, session: ClientSession, host: str, port: int, *, use_https: bool = False
-    ) -> None:
-        """Initialize the client for one address."""
+    def __init__(self, session: ClientSession, host: str) -> None:
+        """Initialize the client for the stick at one host."""
         self._session = session
         try:
-            self._base_url = URL.build(
-                scheme="https" if use_https else "http", host=host.strip("[]"), port=port
-            )
+            self._base_url = URL.build(scheme="http", host=host.strip("[]"), port=_PORT)
         except ValueError as err:
-            raise SolplanetConnectionError("Invalid host or port") from err
+            raise SolplanetConnectionError("Invalid host") from err
 
     async def get_dongle(self) -> DongleInfo:
         """Return the identity of the Wi-Fi stick."""
@@ -93,34 +74,6 @@ class SolplanetClient:
         """Return live telemetry of an inverter."""
         return InverterData.from_payload(
             await self._get(_DATA_PATH, device=_DEVICE_INVERTER, sn=serial_number)
-        )
-
-    async def get_battery_info(self, serial_number: str) -> BatteryInfo:
-        """Return the identity of the battery of an inverter."""
-        return BatteryInfo.from_payload(
-            await self._get(_INFO_PATH, device=_DEVICE_BATTERY, sn=serial_number)
-        )
-
-    async def get_battery_data(self, serial_number: str) -> BatteryData:
-        """Return live telemetry of the battery of an inverter."""
-        return BatteryData.from_payload(
-            await self._get(_DATA_PATH, device=_DEVICE_BATTERY, sn=serial_number)
-        )
-
-    async def get_meter_info(self) -> MeterInfo:
-        """Return the identity of the energy meter and of the submeter."""
-        return MeterInfo.from_payload(await self._get(_INFO_PATH, device=_DEVICE_METER))
-
-    async def get_meter_data(self, serial_number: str | None = None) -> MeterData:
-        """Return live telemetry of the energy meter."""
-        return MeterData.from_payload(
-            await self._get(_DATA_PATH, device=_DEVICE_METER, **_serial(serial_number))
-        )
-
-    async def get_submeter_data(self, serial_number: str | None = None) -> MeterData:
-        """Return live telemetry of the submeter."""
-        return MeterData.from_payload(
-            await self._get(_DATA_PATH, device=_DEVICE_METER, submeter=1, **_serial(serial_number))
         )
 
     async def _get(self, path: str, **query: str | int) -> dict[str, Any]:

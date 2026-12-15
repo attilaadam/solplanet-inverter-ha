@@ -2,50 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "Koble til en Solplanet Wi-Fi-dongle",
-        "description": "Oppgi adressen til Wi-Fi-dongelen (dataloggeren) for Solplanet-anlegget ditt på det lokale nettverket. Vekselretterne, batteriene og energimålerne legges til automatisk.",
+        "title": "Koble til en Solplanet-vekselretter",
+        "description": "Oppgi adressen til Wi-Fi-dongelen (dataloggeren) for Solplanet-vekselretteren din på det lokale nettverket.",
         "data": {
           "host": "Vert",
-          "protocol": "Protokoll",
-          "port": "Port",
-          "verify_ssl": "Verifiser sertifikatet",
           "interval": "Oppdateringsintervall (sekunder)"
         },
         "data_description": {
           "host": "Vertsnavnet eller IP-adressen til Wi-Fi-dongelen.",
-          "protocol": "Eldre dongler svarer over HTTP, nyere over HTTPS. Automatisk gjenkjenning prøver begge.",
-          "port": "Porten til dongelens lokale grensesnitt. La feltet stå tomt for å bruke den vanlige porten: 8484 for HTTP, 443 for HTTPS.",
-          "verify_ssl": "Gjelder bare for HTTPS. Dongler bruker et selvsignert sertifikat, så la dette være av med mindre du har installert ditt eget.",
           "interval": "Hvor ofte Home Assistant leser nye verdier fra dongelen."
         }
       },
+      "inverter": {
+        "title": "Velg vekselretteren",
+        "description": "Wi-Fi-dongelen viser mer enn én vekselretter. Hver vekselretter legges til for seg; velg den som skal legges til nå.",
+        "data": {
+          "inverter": "Vekselretter"
+        }
+      },
       "reconfigure": {
-        "title": "Konfigurer Solplanet Wi-Fi-dongelen på nytt",
-        "description": "Endre adressen til Wi-Fi-dongelen eller oppdateringsintervallet. Adressen må føre til den samme dongelen.",
+        "title": "Konfigurer Solplanet-vekselretteren på nytt",
+        "description": "Endre adressen til Wi-Fi-dongelen eller oppdateringsintervallet. Dongelen på adressen må vise den samme vekselretteren.",
         "data": {
           "host": "Vert",
-          "protocol": "Protokoll",
-          "port": "Port",
-          "verify_ssl": "Verifiser sertifikatet",
           "interval": "Oppdateringsintervall (sekunder)"
         },
         "data_description": {
           "host": "Vertsnavnet eller IP-adressen til Wi-Fi-dongelen.",
-          "protocol": "Eldre dongler svarer over HTTP, nyere over HTTPS. Automatisk gjenkjenning prøver begge.",
-          "port": "Porten til dongelens lokale grensesnitt. La feltet stå tomt for å bruke den vanlige porten: 8484 for HTTP, 443 for HTTPS.",
-          "verify_ssl": "Gjelder bare for HTTPS. Dongler bruker et selvsignert sertifikat, så la dette være av med mindre du har installert ditt eget.",
           "interval": "Hvor ofte Home Assistant leser nye verdier fra dongelen."
         }
       }
     },
     "error": {
-      "cannot_connect": "Kunne ikke koble til Wi-Fi-dongelen. Kontroller verten, protokollen og porten.",
-      "invalid_response": "Enheten svarte, men ikke som en Solplanet Wi-Fi-dongle. Kontroller verten, protokollen og porten.",
+      "cannot_connect": "Kunne ikke koble til Wi-Fi-dongelen. Kontroller verten.",
+      "invalid_response": "Enheten svarte, men ikke som en Solplanet Wi-Fi-dongle. Kontroller verten.",
+      "no_inverters": "Wi-Fi-dongelen viser ingen vekselretter. Kontroller at vekselretteren er slått på og koblet til dongelen.",
+      "wrong_device": "Wi-Fi-dongelen på denne adressen viser vekselrettere, men ikke den konfigurerte. Hvis du vil bruke en annen vekselretter, legger du den til som en ny oppføring.",
       "unknown": "Det oppstod en uventet feil. Se loggene for detaljer."
     },
     "abort": {
-      "already_configured": "Denne Wi-Fi-dongelen er allerede konfigurert.",
-      "wrong_device": "En annen Wi-Fi-dongle ble funnet på denne adressen. Hvis du vil bruke en annen dongle, legger du den til som en ny oppføring.",
+      "already_configured": "Denne vekselretteren er allerede konfigurert.",
       "reconfigure_successful": "Konfigurasjonen ble oppdatert."
     }
   },
@@ -62,37 +58,28 @@
       }
     }
   },
-  "selector": {
-    "protocol": {
-      "options": {
-        "auto": "Gjenkjenn automatisk",
-        "http": "HTTP",
-        "https": "HTTPS"
-      }
-    }
-  },
   "device": {
-    "dongle": {
-      "name": "Solplanet Wi-Fi-dongle"
-    },
     "inverter": {
       "name": "Solplanet-vekselretter"
     },
     "inverter_model": {
       "name": "Vekselretter {model}"
-    },
-    "battery": {
-      "name": "Batteri"
-    },
-    "meter": {
-      "name": "Energimåler"
-    },
-    "submeter": {
-      "name": "Undermåler"
     }
   },
   "entity": {
     "sensor": {
+      "dongle_serial_number": {
+        "name": "Serienummeret til Wi-Fi-dongelen"
+      },
+      "dongle_model": {
+        "name": "Modellen til Wi-Fi-dongelen"
+      },
+      "dongle_software_version": {
+        "name": "Fastvaren til Wi-Fi-dongelen"
+      },
+      "dongle_hardware_version": {
+        "name": "Maskinvareversjonen til Wi-Fi-dongelen"
+      },
       "protocol_version": {
         "name": "Protokollversjon"
       },
@@ -173,144 +160,18 @@
       },
       "mppt_power": {
         "name": "MPPT {number} effekt"
-      },
-      "work_mode": {
-        "name": "Driftsmodus",
-        "state": {
-          "self_consumption": "Egenforbruk",
-          "reserve_power": "Reservestrøm",
-          "custom": "Egendefinert",
-          "time_of_use": "Tidsbasert tariff",
-          "off_grid": "Øydrift"
-        }
-      },
-      "charge_limit": {
-        "name": "Maksimal ladetilstand"
-      },
-      "discharge_limit": {
-        "name": "Minimal ladetilstand"
-      },
-      "battery_status": {
-        "name": "Status",
-        "state": {
-          "idle": "Inaktiv",
-          "charging": "Lader",
-          "discharging": "Lader ut",
-          "fault": "Feil"
-        }
-      },
-      "communication_status": {
-        "name": "Kommunikasjonsstatus",
-        "state": {
-          "normal": "Normal",
-          "virtual_battery": "Virtuelt batteri",
-          "fault": "Feil"
-        }
-      },
-      "state_of_charge": {
-        "name": "Ladetilstand"
-      },
-      "state_of_health": {
-        "name": "Helsetilstand"
-      },
-      "voltage": {
-        "name": "Spenning"
-      },
-      "current": {
-        "name": "Strøm"
-      },
-      "power": {
-        "name": "Effekt"
-      },
-      "charge_current_limit": {
-        "name": "Grense for ladestrøm"
-      },
-      "discharge_current_limit": {
-        "name": "Grense for utladestrøm"
-      },
-      "energy_charged": {
-        "name": "Ladet energi"
-      },
-      "energy_discharged": {
-        "name": "Utladet energi"
-      },
-      "ac_energy_charged": {
-        "name": "AC-energi til lading"
-      },
-      "ac_energy_discharged": {
-        "name": "AC-energi til utlading"
-      },
-      "ac_charge_today": {
-        "name": "AC-lading i dag"
-      },
-      "ac_charge_total": {
-        "name": "AC-lading totalt"
-      },
-      "pv_power": {
-        "name": "Solcelleeffekt"
-      },
-      "pv_energy_today": {
-        "name": "Solcelleenergi i dag"
-      },
-      "pv_energy_total": {
-        "name": "Solcelleenergi totalt"
-      },
-      "eps_voltage": {
-        "name": "EPS-spenning"
-      },
-      "eps_current": {
-        "name": "EPS-strøm"
-      },
-      "eps_frequency": {
-        "name": "EPS-frekvens"
-      },
-      "eps_power": {
-        "name": "EPS-effekt"
-      },
-      "eps_reactive_power": {
-        "name": "Reaktiv EPS-effekt"
-      },
-      "eps_energy_today": {
-        "name": "EPS-energi i dag"
-      },
-      "eps_energy_total": {
-        "name": "EPS-energi totalt"
-      },
-      "eps_phase_voltage": {
-        "name": "EPS fase {number} spenning"
-      },
-      "eps_phase_current": {
-        "name": "EPS fase {number} strøm"
-      },
-      "eps_phase_power": {
-        "name": "EPS fase {number} effekt"
-      },
-      "eps_phase_reactive_power": {
-        "name": "EPS fase {number} reaktiv effekt"
-      },
-      "energy_import_today": {
-        "name": "Importert energi i dag"
-      },
-      "energy_export_today": {
-        "name": "Eksportert energi i dag"
-      },
-      "energy_import_total": {
-        "name": "Importert energi totalt"
-      },
-      "energy_export_total": {
-        "name": "Eksportert energi totalt"
       }
     }
   },
   "exceptions": {
-    "identify_failed": {
-      "message": "Kunne ikke identifisere Solplanet Wi-Fi-dongelen."
-    },
-    "wrong_device": {
-      "message": "En annen Wi-Fi-dongle ble funnet på den konfigurerte adressen."
-    },
     "update_failed": {
-      "message": "Kunne ikke lese verdiene fra Solplanet-enhetene."
+      "message": "Kunne ikke lese verdiene fra Solplanet-vekselretteren."
+    },
+    "no_inverters": {
+      "message": "Wi-Fi-dongelen viser ingen vekselretter."
+    },
+    "inverter_not_listed": {
+      "message": "Wi-Fi-dongelen viser ikke den konfigurerte vekselretteren."
     }
   }
 }

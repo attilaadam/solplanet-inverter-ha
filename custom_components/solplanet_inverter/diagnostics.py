@@ -43,17 +43,9 @@ async def async_get_config_entry_diagnostics(
         **diagnostics,
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
-            "dongle": _reported(coordinator.dongle),
+            "inverter": _reported(data.inverter),
+            "telemetry": _reported(data.telemetry),
+            "dongle": _reported(data.dongle),
             "wlan": _reported(data.wlan),
-            "inverters": [
-                {"info": _reported(inverter.info), "data": _reported(inverter.data)}
-                for inverter in data.inverters.values()
-            ],
-            "batteries": [
-                {"info": _reported(battery.info), "data": _reported(battery.data)}
-                for battery in data.batteries.values()
-            ],
-            "meter": _reported(data.meter.data) if data.meter else None,
-            "submeter": _reported(data.submeter.data) if data.submeter else None,
         },
     }

@@ -2,50 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to a Solplanet Wi-Fi stick",
-        "description": "Enter the address of the Wi-Fi stick (data logger) of your Solplanet system on your local network. Its inverters, batteries and energy meters are added automatically.",
+        "title": "Connect to a Solplanet inverter",
+        "description": "Enter the address of the Wi-Fi stick (data logger) of your Solplanet inverter on your local network.",
         "data": {
           "host": "Host",
-          "protocol": "Protocol",
-          "port": "Port",
-          "verify_ssl": "Verify the certificate",
           "interval": "Polling interval (seconds)"
         },
         "data_description": {
           "host": "Hostname or IP address of the Wi-Fi stick.",
-          "protocol": "Older sticks answer over HTTP, newer ones over HTTPS. Automatic detection tries both.",
-          "port": "Port of the stick's local interface. Leave empty for the usual port: 8484 for HTTP, 443 for HTTPS.",
-          "verify_ssl": "Only applies to HTTPS. Sticks use a self-signed certificate, so leave this off unless you installed your own.",
           "interval": "How often Home Assistant reads new values from the stick."
         }
       },
+      "inverter": {
+        "title": "Choose the inverter",
+        "description": "The Wi-Fi stick lists more than one inverter. Each inverter is added on its own; choose the one to add now.",
+        "data": {
+          "inverter": "Inverter"
+        }
+      },
       "reconfigure": {
-        "title": "Reconfigure the Solplanet Wi-Fi stick",
-        "description": "Change the address of the Wi-Fi stick or the polling interval. The address must lead to the same stick.",
+        "title": "Reconfigure the Solplanet inverter",
+        "description": "Change the address of the Wi-Fi stick or the polling interval. The stick at the address must list the same inverter.",
         "data": {
           "host": "Host",
-          "protocol": "Protocol",
-          "port": "Port",
-          "verify_ssl": "Verify the certificate",
           "interval": "Polling interval (seconds)"
         },
         "data_description": {
           "host": "Hostname or IP address of the Wi-Fi stick.",
-          "protocol": "Older sticks answer over HTTP, newer ones over HTTPS. Automatic detection tries both.",
-          "port": "Port of the stick's local interface. Leave empty for the usual port: 8484 for HTTP, 443 for HTTPS.",
-          "verify_ssl": "Only applies to HTTPS. Sticks use a self-signed certificate, so leave this off unless you installed your own.",
           "interval": "How often Home Assistant reads new values from the stick."
         }
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect to the Wi-Fi stick. Check the host, the protocol and the port.",
-      "invalid_response": "The device responded, but not like a Solplanet Wi-Fi stick. Check the host, the protocol and the port.",
+      "cannot_connect": "Failed to connect to the Wi-Fi stick. Check the host.",
+      "invalid_response": "The device responded, but not like a Solplanet Wi-Fi stick. Check the host.",
+      "no_inverters": "The Wi-Fi stick does not list any inverter. Check that the inverter is switched on and connected to the stick.",
+      "wrong_device": "The Wi-Fi stick at this address lists inverters, but not the configured one. To use another inverter, add it as a new entry.",
       "unknown": "An unexpected error occurred. Check the logs for details."
     },
     "abort": {
-      "already_configured": "This Wi-Fi stick is already configured.",
-      "wrong_device": "A different Wi-Fi stick was found at this address. To use another stick, add it as a new entry.",
+      "already_configured": "This inverter is already configured.",
       "reconfigure_successful": "The configuration was updated."
     }
   },
@@ -62,37 +58,28 @@
       }
     }
   },
-  "selector": {
-    "protocol": {
-      "options": {
-        "auto": "Detect automatically",
-        "http": "HTTP",
-        "https": "HTTPS"
-      }
-    }
-  },
   "device": {
-    "dongle": {
-      "name": "Solplanet Wi-Fi stick"
-    },
     "inverter": {
       "name": "Solplanet inverter"
     },
     "inverter_model": {
       "name": "Inverter {model}"
-    },
-    "battery": {
-      "name": "Battery"
-    },
-    "meter": {
-      "name": "Energy meter"
-    },
-    "submeter": {
-      "name": "Energy submeter"
     }
   },
   "entity": {
     "sensor": {
+      "dongle_serial_number": {
+        "name": "Wi-Fi stick serial number"
+      },
+      "dongle_model": {
+        "name": "Wi-Fi stick model"
+      },
+      "dongle_software_version": {
+        "name": "Wi-Fi stick firmware"
+      },
+      "dongle_hardware_version": {
+        "name": "Wi-Fi stick hardware version"
+      },
       "protocol_version": {
         "name": "Protocol version"
       },
@@ -173,144 +160,18 @@
       },
       "mppt_power": {
         "name": "MPPT {number} power"
-      },
-      "work_mode": {
-        "name": "Work mode",
-        "state": {
-          "self_consumption": "Self-consumption",
-          "reserve_power": "Reserve power",
-          "custom": "Custom",
-          "time_of_use": "Time of use",
-          "off_grid": "Off-grid"
-        }
-      },
-      "charge_limit": {
-        "name": "Maximum state of charge"
-      },
-      "discharge_limit": {
-        "name": "Minimum state of charge"
-      },
-      "battery_status": {
-        "name": "Status",
-        "state": {
-          "idle": "Idle",
-          "charging": "Charging",
-          "discharging": "Discharging",
-          "fault": "Fault"
-        }
-      },
-      "communication_status": {
-        "name": "Communication status",
-        "state": {
-          "normal": "Normal",
-          "virtual_battery": "Virtual battery",
-          "fault": "Fault"
-        }
-      },
-      "state_of_charge": {
-        "name": "State of charge"
-      },
-      "state_of_health": {
-        "name": "State of health"
-      },
-      "voltage": {
-        "name": "Voltage"
-      },
-      "current": {
-        "name": "Current"
-      },
-      "power": {
-        "name": "Power"
-      },
-      "charge_current_limit": {
-        "name": "Charge current limit"
-      },
-      "discharge_current_limit": {
-        "name": "Discharge current limit"
-      },
-      "energy_charged": {
-        "name": "Energy charged"
-      },
-      "energy_discharged": {
-        "name": "Energy discharged"
-      },
-      "ac_energy_charged": {
-        "name": "AC energy for charging"
-      },
-      "ac_energy_discharged": {
-        "name": "AC energy for discharging"
-      },
-      "ac_charge_today": {
-        "name": "AC charge today"
-      },
-      "ac_charge_total": {
-        "name": "Total AC charge"
-      },
-      "pv_power": {
-        "name": "PV power"
-      },
-      "pv_energy_today": {
-        "name": "PV energy today"
-      },
-      "pv_energy_total": {
-        "name": "Total PV energy"
-      },
-      "eps_voltage": {
-        "name": "EPS voltage"
-      },
-      "eps_current": {
-        "name": "EPS current"
-      },
-      "eps_frequency": {
-        "name": "EPS frequency"
-      },
-      "eps_power": {
-        "name": "EPS power"
-      },
-      "eps_reactive_power": {
-        "name": "EPS reactive power"
-      },
-      "eps_energy_today": {
-        "name": "EPS energy today"
-      },
-      "eps_energy_total": {
-        "name": "Total EPS energy"
-      },
-      "eps_phase_voltage": {
-        "name": "EPS phase {number} voltage"
-      },
-      "eps_phase_current": {
-        "name": "EPS phase {number} current"
-      },
-      "eps_phase_power": {
-        "name": "EPS phase {number} power"
-      },
-      "eps_phase_reactive_power": {
-        "name": "EPS phase {number} reactive power"
-      },
-      "energy_import_today": {
-        "name": "Energy imported today"
-      },
-      "energy_export_today": {
-        "name": "Energy exported today"
-      },
-      "energy_import_total": {
-        "name": "Total energy imported"
-      },
-      "energy_export_total": {
-        "name": "Total energy exported"
       }
     }
   },
   "exceptions": {
-    "identify_failed": {
-      "message": "Failed to identify the Solplanet Wi-Fi stick."
-    },
-    "wrong_device": {
-      "message": "A different Wi-Fi stick was found at the configured address."
-    },
     "update_failed": {
-      "message": "Failed to read the values of the Solplanet devices."
+      "message": "Failed to read the values of the Solplanet inverter."
+    },
+    "no_inverters": {
+      "message": "The Wi-Fi stick does not list any inverter."
+    },
+    "inverter_not_listed": {
+      "message": "The Wi-Fi stick does not list the configured inverter."
     }
   }
 }

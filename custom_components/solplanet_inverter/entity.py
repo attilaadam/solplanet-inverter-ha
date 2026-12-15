@@ -1,4 +1,4 @@
-"""Base entity of the devices of a Solplanet Wi-Fi stick."""
+"""Base entity of a Solplanet inverter."""
 
 from __future__ import annotations
 
@@ -14,29 +14,28 @@ from .coordinator import SolplanetCoordinator
 from .data import SolplanetData
 
 
-def entity_unique_id(device_identifier: str, description: EntityDescription) -> str:
-    """Return the unique ID of an entity of a device."""
-    return f"{device_identifier}_{description.key}"
+def entity_unique_id(serial_number: str, description: EntityDescription) -> str:
+    """Return the unique ID of an entity of the inverter with the serial number."""
+    return f"{serial_number}_{description.key}"
 
 
 class SolplanetEntity[SourceT](CoordinatorEntity[SolplanetCoordinator]):
-    """An entity that reads one part of the coordinator's latest poll."""
+    """An entity of the inverter that reads one part of the coordinator's latest poll."""
 
     _attr_has_entity_name = True
 
     def __init__(
         self,
         coordinator: SolplanetCoordinator,
-        device_identifier: str,
         description: EntityDescription,
         source_fn: Callable[[SolplanetData], SourceT | None],
     ) -> None:
-        """Initialize the entity of a device."""
+        """Initialize the entity."""
         super().__init__(coordinator)
         self.entity_description = description
         self._source_fn = source_fn
-        self._attr_unique_id = entity_unique_id(device_identifier, description)
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, device_identifier)})
+        self._attr_unique_id = entity_unique_id(coordinator.serial_number, description)
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, coordinator.serial_number)})
 
     @property
     def source(self) -> SourceT | None:

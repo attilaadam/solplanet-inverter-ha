@@ -2,50 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "Mit einem Solplanet-WLAN-Stick verbinden",
-        "description": "Gib die Adresse des WLAN-Sticks (Datenloggers) deiner Solplanet-Anlage in deinem lokalen Netzwerk ein. Die zugehörigen Wechselrichter, Batterien und Energiezähler werden automatisch hinzugefügt.",
+        "title": "Mit einem Solplanet-Wechselrichter verbinden",
+        "description": "Gib die Adresse des WLAN-Sticks (Datenloggers) deines Solplanet-Wechselrichters in deinem lokalen Netzwerk ein.",
         "data": {
           "host": "Host",
-          "protocol": "Protokoll",
-          "port": "Port",
-          "verify_ssl": "Zertifikat überprüfen",
           "interval": "Abfrageintervall (Sekunden)"
         },
         "data_description": {
           "host": "Hostname oder IP-Adresse des WLAN-Sticks.",
-          "protocol": "Ältere Sticks antworten über HTTP, neuere über HTTPS. Die automatische Erkennung probiert beides aus.",
-          "port": "Port der lokalen Schnittstelle des Sticks. Leer lassen, um den üblichen Port zu verwenden: 8484 für HTTP, 443 für HTTPS.",
-          "verify_ssl": "Gilt nur für HTTPS. Die Sticks verwenden ein selbstsigniertes Zertifikat, lass dies also ausgeschaltet, sofern du kein eigenes installiert hast.",
           "interval": "Wie oft Home Assistant neue Werte vom Stick abruft."
         }
       },
+      "inverter": {
+        "title": "Wechselrichter auswählen",
+        "description": "Der WLAN-Stick führt mehr als einen Wechselrichter auf. Jeder Wechselrichter wird einzeln hinzugefügt; wähle den aus, der jetzt hinzugefügt werden soll.",
+        "data": {
+          "inverter": "Wechselrichter"
+        }
+      },
       "reconfigure": {
-        "title": "Solplanet-WLAN-Stick neu konfigurieren",
-        "description": "Ändere die Adresse des WLAN-Sticks oder das Abfrageintervall. Die Adresse muss zum selben Stick führen.",
+        "title": "Solplanet-Wechselrichter neu konfigurieren",
+        "description": "Ändere die Adresse des WLAN-Sticks oder das Abfrageintervall. Der Stick unter der Adresse muss denselben Wechselrichter aufführen.",
         "data": {
           "host": "Host",
-          "protocol": "Protokoll",
-          "port": "Port",
-          "verify_ssl": "Zertifikat überprüfen",
           "interval": "Abfrageintervall (Sekunden)"
         },
         "data_description": {
           "host": "Hostname oder IP-Adresse des WLAN-Sticks.",
-          "protocol": "Ältere Sticks antworten über HTTP, neuere über HTTPS. Die automatische Erkennung probiert beides aus.",
-          "port": "Port der lokalen Schnittstelle des Sticks. Leer lassen, um den üblichen Port zu verwenden: 8484 für HTTP, 443 für HTTPS.",
-          "verify_ssl": "Gilt nur für HTTPS. Die Sticks verwenden ein selbstsigniertes Zertifikat, lass dies also ausgeschaltet, sofern du kein eigenes installiert hast.",
           "interval": "Wie oft Home Assistant neue Werte vom Stick abruft."
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zum WLAN-Stick fehlgeschlagen. Überprüfe den Host, das Protokoll und den Port.",
-      "invalid_response": "Das Gerät hat geantwortet, aber nicht wie ein Solplanet-WLAN-Stick. Überprüfe den Host, das Protokoll und den Port.",
+      "cannot_connect": "Verbindung zum WLAN-Stick fehlgeschlagen. Überprüfe den Host.",
+      "invalid_response": "Das Gerät hat geantwortet, aber nicht wie ein Solplanet-WLAN-Stick. Überprüfe den Host.",
+      "no_inverters": "Der WLAN-Stick führt keinen Wechselrichter auf. Prüfe, ob der Wechselrichter eingeschaltet und mit dem Stick verbunden ist.",
+      "wrong_device": "Der WLAN-Stick unter dieser Adresse führt Wechselrichter auf, aber nicht den konfigurierten. Um einen anderen Wechselrichter zu verwenden, füge ihn als neuen Eintrag hinzu.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten. Details findest du in den Protokollen."
     },
     "abort": {
-      "already_configured": "Dieser WLAN-Stick ist bereits konfiguriert.",
-      "wrong_device": "Unter dieser Adresse wurde ein anderer WLAN-Stick gefunden. Um einen anderen Stick zu verwenden, füge ihn als neuen Eintrag hinzu.",
+      "already_configured": "Dieser Wechselrichter ist bereits konfiguriert.",
       "reconfigure_successful": "Die Konfiguration wurde aktualisiert."
     }
   },
@@ -62,37 +58,28 @@
       }
     }
   },
-  "selector": {
-    "protocol": {
-      "options": {
-        "auto": "Automatisch erkennen",
-        "http": "HTTP",
-        "https": "HTTPS"
-      }
-    }
-  },
   "device": {
-    "dongle": {
-      "name": "Solplanet-WLAN-Stick"
-    },
     "inverter": {
       "name": "Solplanet-Wechselrichter"
     },
     "inverter_model": {
       "name": "Wechselrichter {model}"
-    },
-    "battery": {
-      "name": "Batterie"
-    },
-    "meter": {
-      "name": "Energiezähler"
-    },
-    "submeter": {
-      "name": "Unterzähler"
     }
   },
   "entity": {
     "sensor": {
+      "dongle_serial_number": {
+        "name": "Seriennummer des WLAN-Sticks"
+      },
+      "dongle_model": {
+        "name": "Modell des WLAN-Sticks"
+      },
+      "dongle_software_version": {
+        "name": "Firmware des WLAN-Sticks"
+      },
+      "dongle_hardware_version": {
+        "name": "Hardwareversion des WLAN-Sticks"
+      },
       "protocol_version": {
         "name": "Protokollversion"
       },
@@ -173,144 +160,18 @@
       },
       "mppt_power": {
         "name": "Leistung MPPT {number}"
-      },
-      "work_mode": {
-        "name": "Betriebsmodus",
-        "state": {
-          "self_consumption": "Eigenverbrauch",
-          "reserve_power": "Notstromreserve",
-          "custom": "Benutzerdefiniert",
-          "time_of_use": "Zeitgesteuert",
-          "off_grid": "Inselbetrieb"
-        }
-      },
-      "charge_limit": {
-        "name": "Maximaler Ladezustand"
-      },
-      "discharge_limit": {
-        "name": "Minimaler Ladezustand"
-      },
-      "battery_status": {
-        "name": "Status",
-        "state": {
-          "idle": "Leerlauf",
-          "charging": "Lädt",
-          "discharging": "Entlädt",
-          "fault": "Störung"
-        }
-      },
-      "communication_status": {
-        "name": "Kommunikationsstatus",
-        "state": {
-          "normal": "Normal",
-          "virtual_battery": "Virtuelle Batterie",
-          "fault": "Störung"
-        }
-      },
-      "state_of_charge": {
-        "name": "Ladezustand"
-      },
-      "state_of_health": {
-        "name": "Gesundheitszustand"
-      },
-      "voltage": {
-        "name": "Spannung"
-      },
-      "current": {
-        "name": "Strom"
-      },
-      "power": {
-        "name": "Leistung"
-      },
-      "charge_current_limit": {
-        "name": "Ladestrombegrenzung"
-      },
-      "discharge_current_limit": {
-        "name": "Entladestrombegrenzung"
-      },
-      "energy_charged": {
-        "name": "Geladene Energie"
-      },
-      "energy_discharged": {
-        "name": "Entladene Energie"
-      },
-      "ac_energy_charged": {
-        "name": "AC-Energie zum Laden"
-      },
-      "ac_energy_discharged": {
-        "name": "AC-Energie beim Entladen"
-      },
-      "ac_charge_today": {
-        "name": "AC-Ladung heute"
-      },
-      "ac_charge_total": {
-        "name": "AC-Ladung gesamt"
-      },
-      "pv_power": {
-        "name": "PV-Leistung"
-      },
-      "pv_energy_today": {
-        "name": "PV-Energie heute"
-      },
-      "pv_energy_total": {
-        "name": "PV-Energie gesamt"
-      },
-      "eps_voltage": {
-        "name": "EPS-Spannung"
-      },
-      "eps_current": {
-        "name": "EPS-Strom"
-      },
-      "eps_frequency": {
-        "name": "EPS-Frequenz"
-      },
-      "eps_power": {
-        "name": "EPS-Leistung"
-      },
-      "eps_reactive_power": {
-        "name": "EPS-Blindleistung"
-      },
-      "eps_energy_today": {
-        "name": "EPS-Energie heute"
-      },
-      "eps_energy_total": {
-        "name": "EPS-Energie gesamt"
-      },
-      "eps_phase_voltage": {
-        "name": "EPS-Spannung Phase {number}"
-      },
-      "eps_phase_current": {
-        "name": "EPS-Strom Phase {number}"
-      },
-      "eps_phase_power": {
-        "name": "EPS-Leistung Phase {number}"
-      },
-      "eps_phase_reactive_power": {
-        "name": "EPS-Blindleistung Phase {number}"
-      },
-      "energy_import_today": {
-        "name": "Heute bezogene Energie"
-      },
-      "energy_export_today": {
-        "name": "Heute eingespeiste Energie"
-      },
-      "energy_import_total": {
-        "name": "Insgesamt bezogene Energie"
-      },
-      "energy_export_total": {
-        "name": "Insgesamt eingespeiste Energie"
       }
     }
   },
   "exceptions": {
-    "identify_failed": {
-      "message": "Der Solplanet-WLAN-Stick konnte nicht identifiziert werden."
-    },
-    "wrong_device": {
-      "message": "Unter der konfigurierten Adresse wurde ein anderer WLAN-Stick gefunden."
-    },
     "update_failed": {
-      "message": "Die Werte der Solplanet-Geräte konnten nicht gelesen werden."
+      "message": "Die Werte des Solplanet-Wechselrichters konnten nicht gelesen werden."
+    },
+    "no_inverters": {
+      "message": "Der WLAN-Stick führt keinen Wechselrichter auf."
+    },
+    "inverter_not_listed": {
+      "message": "Der WLAN-Stick führt den konfigurierten Wechselrichter nicht auf."
     }
   }
 }

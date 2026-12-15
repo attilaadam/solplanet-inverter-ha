@@ -23,7 +23,7 @@ pre-commit install     # optional
 | `scripts/setup` | Installs the development environment |
 | `scripts/check` | Runs every check that CI runs |
 | `scripts/develop` | Runs a local Home Assistant |
-| `scripts/inverter_simulator.py` | Simulates the local API of a Wi-Fi stick and its devices |
+| `scripts/inverter_simulator.py` | Simulates the local API of a Wi-Fi stick and the devices behind it |
 | `scripts/validate_project.py` | Checks what the linters cannot |
 | `docs/` | This guide and the protocol notes |
 | `.github/` | Workflows, issue and pull request templates |
@@ -35,28 +35,27 @@ All integration code is in `custom_components/solplanet_inverter/`. Each module 
 | Module | Responsibility |
 | --- | --- |
 | `const.py` | Domain, defaults and limits |
-| `models.py` | Decodes the stick's JSON into frozen dataclasses. The only place with field names, scale factors, state codes and "not reported" values. Also decides from telemetry whether a battery or a meter exists |
-| `client.py` | The protocol boundary: all HTTP requests, read-only. Returns models, raises `SolplanetError` subclasses |
-| `connection.py` | `Connection`: the address of a stick as a config entry stores it. Builds the client for it |
-| `data.py` | `SolplanetData`: what one poll returns, per device |
+| `models.py` | Decodes the stick's JSON into frozen dataclasses. The only place with field names, scale factors, state codes and "not reported" values |
+| `client.py` | The protocol boundary: all HTTP requests, read-only, over HTTP on the stick's port. Returns models, raises `SolplanetError` subclasses |
+| `data.py` | `SolplanetData`: what one poll returns about the inverter and its stick |
 | `lifetime_counters.py` | Remembers lifetime counters across polls, to drop one that fell back to zero |
-| `devices.py` | Device identifiers, and `SolplanetDevices`: registers the devices of a stick, knows which were found to exist and which a poll reports |
-| `coordinator.py` | Identifies the stick at setup, then polls it: decides what is requested when, finds the devices and publishes a `SolplanetData` |
+| `device.py` | Registers the inverter as the device of the entry, with its firmware versions named by their role |
+| `coordinator.py` | Polls the stick for the inverter of the entry: fails while the stick does not list it, publishes a `SolplanetData` and registers the device |
 | `entity.py` | Base entity: unique ID, device, and availability from its part of the poll |
-| `sensor.py` | Sensor descriptions per device type; adds a sensor once its device reports a value for it |
-| `config_flow.py` | Setup with protocol detection, reconfiguration and options. Schemas use `probatio` |
+| `sensor.py` | Sensor descriptions for the inverter and for its stick; adds a sensor once a value is reported for it |
+| `config_flow.py` | Setup with the choice of an inverter, reconfiguration and options. Schemas use `probatio` |
 | `diagnostics.py` | Health of the last poll as flags and counts, without telemetry or identifiers |
-| `__init__.py` | Sets up and unloads a config entry; decides whether a device may be deleted |
+| `__init__.py` | Sets up and unloads a config entry |
 
 Things that must stay true:
 
 - **Read-only.** The client only sends `GET` requests to `getdev.cgi`, `getdevdata.cgi` and `wlanget.cgi`.
-- **A hub.** The integration is of type `hub`: a config entry is one Wi-Fi stick. Its devices are the stick, every inverter the stick lists (via the stick), the battery of an inverter (via the inverter), and the energy meter and the submeter (via the stick).
-- **Only devices that exist.** A battery, the meter and the submeter get a device and entities only once their telemetry shows them; see "Which devices exist" in [PROTOCOL.md](PROTOCOL.md). A sensor is added once its device reports a value for it, or right away if it is already registered. Nothing is added just because the stick answers a request.
-- **Devices come and go.** New devices are added by a poll, without a reload. A device that is no longer reported is never removed automatically, because it may be asleep; its entities are unavailable, and the user can delete it once it is not reported, after which the entry reloads.
+- **One inverter, one device.** The integration is of type `device`: a config entry is one inverter, and the inverter is its only device. The Wi-Fi stick is how the inverter is reached, not a device: what it reports about itself is shown as diagnostic sensors of the inverter. Batteries, energy meters and submeters are not supported, and neither are HTTPS or another port than the stick's.
+- **The inverter has to be listed.** Setup refuses a stick that lists no inverter and asks which inverter to add when it lists several. Reconfiguration only accepts an address whose stick lists the inverter of the entry. A poll fails while the stick does not list it. A stick that lists no inverter and one that lists only other inverters are always reported as different errors.
+- **Only sensors that report.** A sensor is added once a value is reported for it, or right away if it is already registered.
 - **Secrets stay unread.** The fields `key`, `pdk`, `ser`, `host`, `port` and `status` of the stick identity are never read into a model, logged or exported.
-- **Stable identifiers.** The serial number of the stick (`psn`) is the unique ID of the config entry. Device identifiers are `<psn>` for the stick, `<inverter serial>` for an inverter, `<inverter serial>_battery` for its battery, `<psn>_meter` and `<psn>_submeter`. A unique ID of an entity is `<device identifier>_<description key>`. Reconfiguration to another stick is refused. Renaming a description key orphans users' entities.
-- **Config entries.** Version 1: host, port, `ssl` and `verify_ssl` in `data`, the polling interval in `options`. There is no migration yet: this is the first, alpha layout. Once a release is in use, a change of stored data or of identifiers needs `async_migrate_entry`, a higher `VERSION` and a test.
+- **Stable identifiers.** The serial number of the inverter (`isn`) is the unique ID of the config entry and the identifier of its device. A unique ID of an entity is `<inverter serial>_<description key>`. Renaming a description key orphans users' entities.
+- **Config entries.** Version 1: the host in `data`, the polling interval in `options`. There is no migration yet: this is the first, alpha layout. Once a release is in use, a change of stored data or of identifiers needs `async_migrate_entry`, a higher `VERSION` and a test.
 - **No guessing.** Field meanings and scale factors come from [PROTOCOL.md](PROTOCOL.md). Unknowns are listed there under "Still to be validated", not guessed in code.
 - **Translations.** `strings.json` is the source; `translations/en.json` is identical to it. The other languages are `ar`, `da`, `de`, `es`, `fi`, `fr`, `hu`, `it`, `nb`, `nl`, `pl`, `sv`, `zh-Hans` and `zh-Hant`: each has the same keys and placeholders and is written entirely in its own language.
 
@@ -85,9 +84,9 @@ docker run --rm -v "$PWD":/github/workspace ghcr.io/home-assistant/hassfest
 
 ### Tests
 
-`tests/` runs against an in-process Home Assistant from `pytest-homeassistant`. `tests/common.py` has `FakeDongle`, which answers the client's requests with synthetic payloads for a stick, its inverters, batteries and meters, and helpers to read sensor states. Tests set up a config entry and assert on states, registries and flows rather than on internals.
+`tests/` runs against an in-process Home Assistant from `pytest-homeassistant`. `tests/common.py` has `FakeDongle`, which answers the client's requests with synthetic payloads for a stick and its inverters, and helpers to read sensor states. Tests set up a config entry and assert on states, registries and flows rather than on internals.
 
-`e2e/` starts the simulator and a real Home Assistant as subprocesses and drives the frontend with Playwright: onboarding and the Energy panel, adding a stick that lists no inverter yet, inverters, a battery and meters that appear while Home Assistant runs, a sleeping inverter, a device that disappears and is deleted, a stick that stops answering, options, diagnostics, reconfiguration to HTTPS, an address that leads to another stick, and removal. The suite is ordered and takes a few minutes. It needs real sockets, which the Home Assistant test plugin blocks, hence `-p no:pytest_homeassistant`.
+`e2e/` starts the simulator and a real Home Assistant as subprocesses and drives the frontend with Playwright: onboarding and the Energy panel, a stick that lists no inverter, the only inverter of a stick, the choice among several inverters, a sleeping inverter, an inverter the stick stops listing, a stick that stops answering, options, diagnostics, reconfiguration, an address that does not list the inverter, and removal. The suite is ordered and takes about a minute. The simulator listens on port 8484, the only port the integration uses, so that port has to be free. It needs real sockets, which the Home Assistant test plugin blocks, hence `-p no:pytest_homeassistant`.
 
 ## Running Home Assistant with the integration
 
@@ -98,7 +97,7 @@ python scripts/inverter_simulator.py --port 8484 --config scripts/inverter_simul
 scripts/develop    # in a second terminal
 ```
 
-Then open <http://localhost:8123>, create the user on the first start, and add **Solplanet Inverter** under **Settings → Devices & services** with host `127.0.0.1`. The sections below explain each part.
+Then open <http://localhost:8123>, create the user on the first start, and add **Solplanet Inverter** under **Settings → Devices & services** with host `127.0.0.1`. The simulator has to listen on port 8484, the only port the integration uses. The example lists two inverters, so the setup asks which one to add. The sections below explain each part.
 
 ### The simulator
 
@@ -128,11 +127,11 @@ It listens on `127.0.0.1` unless `--host` says otherwise. The JSON file describe
 | `inverters` | The inverters the stick lists, each with a unique `serial` and a `model`. `battery` gives an inverter a battery; while `sleeping`, it is listed but reports nothing |
 | `meter`, `submeter` | Whether an energy meter and a submeter are installed. A submeter needs a meter |
 
-Devices that are not installed answer like a stick without them: with zeros. The example file has two inverters, one of them with a battery, and a meter.
+Devices that are not installed answer like a stick without them: with zeros. The example file has two inverters, one of them with a battery, and a meter. The integration only reads the inverters; the batteries and the meters are simulated for the requests the integration does not send.
 
 The file is read again whenever it changes, so devices can be added, put to sleep or removed while the simulator runs; a file that became invalid is reported and ignored.
 
-`--https` serves HTTPS, as sticks with newer firmware do, with a new self-signed certificate; `--cert` and `--key` name another certificate and its key. Use `--port 443`, or enter the port in the setup form:
+`--https` serves HTTPS, as sticks with newer firmware do, with a new self-signed certificate; `--cert` and `--key` name another certificate and its key. The integration does not support such a stick, so this only serves to see how it fails:
 
 ```bash
 python scripts/inverter_simulator.py --https --port 8443 --config scripts/inverter_simulator.example.json

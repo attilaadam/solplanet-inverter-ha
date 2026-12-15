@@ -6,7 +6,6 @@ import asyncio
 import json
 import secrets
 import socket
-import ssl
 import subprocess
 import sys
 import time
@@ -24,6 +23,7 @@ from aiohttp import ClientSession
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 REQUEST_TIMEOUT = 30
+STICK_PORT = 8484
 
 
 def free_port() -> int:
@@ -52,7 +52,7 @@ def request_json(
     token: str | None = None,
 ) -> Any:
     """Send an HTTP request and return the JSON it answers."""
-    if not url.startswith(("http://127.0.0.1:", "https://127.0.0.1:")):
+    if not url.startswith("http://127.0.0.1:"):
         raise ValueError("End-to-end requests must stay on the loopback interface")
     headers = {}
     body = None
@@ -65,8 +65,7 @@ def request_json(
     if token:
         headers["Authorization"] = f"Bearer {token}"
     request = Request(url, data=body, method=method, headers=headers)
-    context = ssl._create_unverified_context() if url.startswith("https://") else None  # noqa: S323
-    with urlopen(request, timeout=REQUEST_TIMEOUT, context=context) as response:
+    with urlopen(request, timeout=REQUEST_TIMEOUT) as response:
         return json.loads(response.read())
 
 
@@ -86,10 +85,8 @@ class Simulator:
     """The inverter simulator, run as a subprocess."""
 
     def __init__(self, config_dir: Path) -> None:
-        """Reserve a port and a configuration file for the simulator."""
-        self.port = free_port()
+        """Reserve a configuration file for the simulator, which serves the port of a stick."""
         self._path = config_dir / "simulation.json"
-        self._scheme = "http"
         self._process: subprocess.Popen[bytes] | None = None
 
     def update(self, config: dict[str, Any]) -> None:
@@ -98,20 +95,18 @@ class Simulator:
         temporary.write_text(json.dumps(config), encoding="utf-8")
         temporary.replace(self._path)
 
-    def restart(self, config: dict[str, Any], *, https: bool = False) -> None:
-        """Serve the given configuration on the same port as before."""
+    def restart(self, config: dict[str, Any]) -> None:
+        """Serve the given configuration."""
         self.stop()
         self.update(config)
-        self._scheme = "https" if https else "http"
         self._process = subprocess.Popen(
             [
                 sys.executable,
                 str(REPOSITORY / "scripts" / "inverter_simulator.py"),
                 "--port",
-                str(self.port),
+                str(STICK_PORT),
                 "--config",
                 str(self._path),
-                *(["--https"] if https else []),
             ]
         )
         wait_for(self._is_serving, timeout=10, what="the simulator to start")
@@ -127,7 +122,7 @@ class Simulator:
         if self._process is None or self._process.poll() is not None:
             raise AssertionError("The simulator exited during startup")
         try:
-            request_json(f"{self._scheme}://127.0.0.1:{self.port}/getdev.cgi")
+            request_json(f"http://127.0.0.1:{STICK_PORT}/getdev.cgi")
         except OSError, HTTPException:
             return False
         return True
@@ -251,6 +246,12 @@ class HomeAssistant:
     def get(self, path: str) -> Any:
         """Call a REST endpoint as the owner."""
         return request_json(self.base_url + path, token=self.tokens["access_token"])
+
+    def delete(self, path: str) -> Any:
+        """Delete what a REST endpoint names as the owner."""
+        return request_json(
+            self.base_url + path, method="DELETE", token=self.tokens["access_token"]
+        )
 
     def post(self, path: str, data: dict[str, Any]) -> Any:
         """Post JSON to a REST endpoint as the owner."""

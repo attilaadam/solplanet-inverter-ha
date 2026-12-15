@@ -8,31 +8,20 @@ import probatio
 import pytest
 from aiohttp import ClientConnectionError
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState, ConfigFlowResult
-from homeassistant.const import CONF_HOST, CONF_PORT, CONF_PROTOCOL, CONF_SSL, CONF_VERIFY_SSL
+from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.solplanet_inverter.config_flow import CONNECTION_SCHEMA
-from custom_components.solplanet_inverter.const import CONF_INTERVAL, DOMAIN
+from custom_components.solplanet_inverter.const import CONF_INTERVAL, CONF_INVERTER, DOMAIN
 
-from .common import DONGLE, DONGLE_INFO, HOST, PORT, TITLE, FakeDongle
+from .common import HOST, INVERTER, ORIGIN, TITLE, FakeDongle, inverter_item
 from .conftest import ENTRY_DATA
 
 USER_INPUT = {CONF_HOST: HOST, CONF_INTERVAL: 120}
-NEW_ADDRESS = {
-    CONF_HOST: "192.0.2.20",
-    CONF_PROTOCOL: "https",
-    CONF_PORT: 8443,
-    CONF_VERIFY_SSL: True,
-    CONF_INTERVAL: 30,
-}
-NEW_ENTRY_DATA = {
-    CONF_HOST: "192.0.2.20",
-    CONF_PORT: 8443,
-    CONF_SSL: True,
-    CONF_VERIFY_SSL: True,
-}
+NEW_HOST = "192.0.2.20"
+NEW_ADDRESS = {CONF_HOST: NEW_HOST, CONF_INTERVAL: 30}
 
 
 async def _submit_user_step(hass: HomeAssistant, user_input: dict[str, Any]) -> ConfigFlowResult:
@@ -55,7 +44,14 @@ async def _submit_reconfigure_step(
     return result
 
 
-async def test_user_flow_creates_an_entry_for_the_stick(
+def _choices(result: ConfigFlowResult) -> dict[str, str]:
+    """Return the label of every inverter the selection form offers, by serial number."""
+    assert result["data_schema"] is not None
+    (selector,) = result["data_schema"].schema.values()
+    return {option["value"]: option["label"] for option in selector.config["options"]}
+
+
+async def test_user_flow_adds_the_only_inverter_of_the_stick_without_asking(
     hass: HomeAssistant, dongle: FakeDongle
 ) -> None:
     result = await _submit_user_step(hass, USER_INPUT)
@@ -64,14 +60,14 @@ async def test_user_flow_creates_an_entry_for_the_stick(
     assert result["title"] == TITLE
     assert result["data"] == ENTRY_DATA
     assert result["options"] == {CONF_INTERVAL: 120}
-    assert result["result"].unique_id == DONGLE
-    assert dongle.paths()[0] == "/getdev.cgi"
+    assert result["result"].unique_id == INVERTER
+    assert str(dongle.requests[0]) == f"{ORIGIN}/getdev.cgi?device=2"
 
 
-async def test_user_flow_titles_a_stick_without_name(
+async def test_user_flow_titles_an_inverter_without_model(
     hass: HomeAssistant, dongle: FakeDongle
 ) -> None:
-    dongle.dongle = {"psn": DONGLE}
+    dongle.inverters = {"inv": [{"isn": INVERTER}]}
 
     result = await _submit_user_step(hass, USER_INPUT)
 
@@ -87,70 +83,59 @@ async def test_user_flow_applies_defaults_and_strips_the_host(
     assert result["options"] == {CONF_INTERVAL: 60}
 
 
-async def test_user_flow_adds_a_stick_that_lists_no_inverter_yet(
+async def test_user_flow_asks_which_inverter_to_add_when_the_stick_lists_several(
     hass: HomeAssistant, dongle: FakeDongle
 ) -> None:
-    dongle.inverters = {"inv": []}
+    dongle.add_inverter("INV2", "ASW8000")
+    dongle.add_inverter("INV3", None)
 
     result = await _submit_user_step(hass, USER_INPUT)
 
-    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "inverter"
+    assert _choices(result) == {
+        INVERTER: f"{TITLE} ({INVERTER})",
+        "INV2": "ASW8000 (INV2)",
+        "INV3": "INV3",
+    }
 
-
-@pytest.mark.parametrize(
-    ("user_input", "attempts", "data"),
-    [
-        (
-            {},
-            [f"http://{HOST}:8484", f"https://{HOST}"],
-            {CONF_PORT: 443, CONF_SSL: True, CONF_VERIFY_SSL: False},
-        ),
-        (
-            {CONF_PORT: 8443, CONF_VERIFY_SSL: True},
-            [f"http://{HOST}:8443", f"https://{HOST}:8443"],
-            {CONF_PORT: 8443, CONF_SSL: True, CONF_VERIFY_SSL: True},
-        ),
-        (
-            {CONF_PROTOCOL: "https"},
-            [f"https://{HOST}"],
-            {CONF_PORT: 443, CONF_SSL: True, CONF_VERIFY_SSL: False},
-        ),
-    ],
-)
-async def test_user_flow_finds_a_stick_that_only_answers_over_https(
-    hass: HomeAssistant,
-    dongle: FakeDongle,
-    user_input: dict[str, Any],
-    attempts: list[str],
-    data: dict[str, Any],
-) -> None:
-    dongle.schemes = {"https"}
-
-    result = await _submit_user_step(hass, USER_INPUT | user_input)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_INVERTER: "INV2"}
+    )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {CONF_HOST: HOST} | data
-    assert [str(url.origin()) for url in dongle.requests[: len(attempts)]] == attempts
-
-
-async def test_user_flow_keeps_to_the_chosen_protocol(
-    hass: HomeAssistant, dongle: FakeDongle
-) -> None:
-    result = await _submit_user_step(hass, USER_INPUT | {CONF_PROTOCOL: "http", CONF_PORT: 80})
-
-    assert result["data"] == ENTRY_DATA | {CONF_PORT: 80}
-    assert {str(url.origin()) for url in dongle.requests} == {f"http://{HOST}"}
-
-
-async def test_user_flow_only_verifies_certificates_of_https(
-    hass: HomeAssistant, dongle: FakeDongle
-) -> None:
-    result = await _submit_user_step(hass, USER_INPUT | {CONF_VERIFY_SSL: True})
-
+    assert result["title"] == "ASW8000"
     assert result["data"] == ENTRY_DATA
+    assert result["options"] == {CONF_INTERVAL: 120}
+    assert result["result"].unique_id == "INV2"
 
 
-async def test_user_flow_aborts_for_a_configured_stick_at_any_address(
+async def test_user_flow_only_offers_inverters_that_are_not_configured(
+    hass: HomeAssistant, dongle: FakeDongle, config_entry: MockConfigEntry
+) -> None:
+    dongle.add_inverter("INV2")
+    dongle.add_inverter("INV3")
+
+    result = await _submit_user_step(hass, USER_INPUT)
+
+    assert set(_choices(result)) == {"INV2", "INV3"}
+    with pytest.raises(InvalidData):
+        await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_INVERTER: INVERTER})
+
+
+async def test_user_flow_aborts_when_every_listed_inverter_is_configured(
+    hass: HomeAssistant, dongle: FakeDongle, config_entry: MockConfigEntry
+) -> None:
+    dongle.add_inverter("INV2")
+    MockConfigEntry(domain=DOMAIN, unique_id="INV2", data=ENTRY_DATA).add_to_hass(hass)
+
+    result = await _submit_user_step(hass, USER_INPUT)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+
+
+async def test_user_flow_aborts_for_a_configured_inverter_at_any_address(
     hass: HomeAssistant, dongle: FakeDongle, config_entry: MockConfigEntry
 ) -> None:
     result = await _submit_user_step(hass, NEW_ADDRESS)
@@ -161,27 +146,40 @@ async def test_user_flow_aborts_for_a_configured_stick_at_any_address(
 
 
 @pytest.mark.parametrize(
-    ("identity", "error"),
+    ("inverters", "error"),
     [
         (ClientConnectionError(), "cannot_connect"),
         (TimeoutError(), "cannot_connect"),
         (None, "invalid_response"),
         ({"unexpected": "payload"}, "invalid_response"),
         ("not json", "invalid_response"),
+        ({"inv": []}, "no_inverters"),
+        ({"inv": [{"model": "no serial"}]}, "no_inverters"),
         (RuntimeError("bug"), "unknown"),
     ],
 )
 async def test_user_flow_reports_errors_and_recovers(
-    hass: HomeAssistant, dongle: FakeDongle, identity: Any, error: str
+    hass: HomeAssistant, dongle: FakeDongle, inverters: Any, error: str
 ) -> None:
-    dongle.dongle = identity
+    dongle.inverters = inverters
     result = await _submit_user_step(hass, USER_INPUT)
 
     assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
     assert result["errors"] == {"base": error}
 
-    dongle.dongle = dict(DONGLE_INFO)
+    dongle.inverters = {"inv": [inverter_item()]}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_user_flow_does_not_need_the_identity_of_the_stick(
+    hass: HomeAssistant, dongle: FakeDongle
+) -> None:
+    dongle.dongle = dongle.wlan = None
+
+    result = await _submit_user_step(hass, USER_INPUT)
+
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
@@ -193,9 +191,9 @@ async def test_user_flow_reports_errors_and_recovers(
         {CONF_HOST: "stick/path"},
         {CONF_HOST: "user@stick"},
         {CONF_HOST: "x" * 254},
-        {CONF_HOST: HOST, CONF_PORT: 0},
-        {CONF_HOST: HOST, CONF_PORT: 65536},
-        {CONF_HOST: HOST, CONF_PROTOCOL: "ftp"},
+        {CONF_HOST: HOST, "port": 8484},
+        {CONF_HOST: HOST, "protocol": "https"},
+        {CONF_HOST: HOST, "verify_ssl": True},
         {CONF_HOST: HOST, CONF_INTERVAL: 29},
         {CONF_HOST: HOST, CONF_INTERVAL: 86401},
     ],
@@ -235,13 +233,7 @@ async def test_reconfigure_shows_the_settings_of_the_entry(
         for key in result["data_schema"].schema
         if key.description
     }
-    assert suggested == {
-        CONF_HOST: HOST,
-        CONF_PROTOCOL: "http",
-        CONF_PORT: PORT,
-        CONF_VERIFY_SSL: False,
-        CONF_INTERVAL: 60,
-    }
+    assert suggested == {CONF_HOST: HOST, CONF_INTERVAL: 60}
 
 
 async def test_reconfigure_moves_the_entry_to_a_new_address(
@@ -251,11 +243,11 @@ async def test_reconfigure_moves_the_entry_to_a_new_address(
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
-    assert loaded_entry.data == NEW_ENTRY_DATA
+    assert loaded_entry.data == {CONF_HOST: NEW_HOST}
     assert loaded_entry.options == {CONF_INTERVAL: 30}
-    assert (loaded_entry.unique_id, loaded_entry.title) == (DONGLE, TITLE)
+    assert (loaded_entry.unique_id, loaded_entry.title) == (INVERTER, TITLE)
     assert loaded_entry.state is ConfigEntryState.LOADED
-    assert str(dongle.requests[-1].origin()) == "https://192.0.2.20:8443"
+    assert str(dongle.requests[-1].origin()) == f"http://{NEW_HOST}:8484"
     assert loaded_entry.runtime_data.update_interval.total_seconds() == 30
 
 
@@ -263,9 +255,7 @@ async def test_reconfigure_keeps_the_address_when_only_the_interval_changes(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
     result = await _submit_reconfigure_step(
-        hass,
-        loaded_entry,
-        {CONF_HOST: HOST, CONF_PROTOCOL: "http", CONF_PORT: PORT, CONF_INTERVAL: 300},
+        hass, loaded_entry, {CONF_HOST: HOST, CONF_INTERVAL: 300}
     )
 
     assert result["reason"] == "reconfigure_successful"
@@ -273,38 +263,49 @@ async def test_reconfigure_keeps_the_address_when_only_the_interval_changes(
     assert loaded_entry.options == {CONF_INTERVAL: 300}
 
 
-async def test_reconfigure_refuses_the_address_of_another_stick(
+async def test_reconfigure_finds_the_inverter_among_several_without_asking(
     hass: HomeAssistant, dongle: FakeDongle, loaded_entry: MockConfigEntry
 ) -> None:
-    dongle.dongle = DONGLE_INFO | {"psn": "STICK2"}
+    dongle.inverters = {"inv": [inverter_item("INV2"), inverter_item()]}
+    dongle.inverter_data["INV2"] = {"pac": 1}
 
     result = await _submit_reconfigure_step(hass, loaded_entry, NEW_ADDRESS)
 
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "wrong_device"
-    assert loaded_entry.data == ENTRY_DATA
-    assert loaded_entry.unique_id == DONGLE
+    assert result["reason"] == "reconfigure_successful"
+    assert loaded_entry.unique_id == INVERTER
 
 
 @pytest.mark.parametrize(
-    ("identity", "error"),
-    [(ClientConnectionError(), "cannot_connect"), ({"nam": "no serial"}, "invalid_response")],
+    ("inverters", "error"),
+    [
+        (ClientConnectionError(), "cannot_connect"),
+        ({"no": "list"}, "invalid_response"),
+        ({"inv": []}, "no_inverters"),
+        ({"inv": [inverter_item("INV2")]}, "wrong_device"),
+        ({"inv": [inverter_item("INV2"), inverter_item("INV3")]}, "wrong_device"),
+    ],
 )
 async def test_reconfigure_reports_errors_and_changes_nothing(
     hass: HomeAssistant,
     dongle: FakeDongle,
     loaded_entry: MockConfigEntry,
-    identity: Any,
+    inverters: Any,
     error: str,
 ) -> None:
-    dongle.dongle = identity
+    dongle.inverters = inverters
 
     result = await _submit_reconfigure_step(hass, loaded_entry, NEW_ADDRESS)
 
     assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
     assert result["errors"] == {"base": error}
     assert loaded_entry.data == ENTRY_DATA
     assert loaded_entry.options == {CONF_INTERVAL: 60}
+    assert loaded_entry.unique_id == INVERTER
+
+    dongle.inverters = {"inv": [inverter_item()]}
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], NEW_ADDRESS)
+    assert result["reason"] == "reconfigure_successful"
 
 
 async def test_options_flow_changes_the_polling_interval(
