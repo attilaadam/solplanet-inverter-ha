@@ -1,6 +1,6 @@
 # Instructions for AI coding agents
 
-This repository is a Home Assistant custom integration (domain `solplanet_inverter`) that reads the telemetry of a Solplanet inverter over the local network, from the Wi-Fi stick (data logger) that serves it. It is an alpha version. It targets Home Assistant 2026.12+ and Python 3.14.
+This repository is a Home Assistant custom integration (domain `solplanet_inverter`) that reads the telemetry of a Solplanet inverter over the local network, from the Wi-Fi stick (data logger) that serves it. It targets Home Assistant 2026.12+ and Python 3.14.
 
 Read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the architecture and [docs/PROTOCOL.md](docs/PROTOCOL.md) before touching anything that parses or requests data.
 
@@ -10,7 +10,7 @@ Read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the architecture and [docs/P
 2. **Read-only.** Do not add services, entities or requests that write to the stick or its devices until the feature has protocol documentation, a confirmation flow, safety limits and tests against real hardware. The client sends `GET` requests to `getdev.cgi`, `getdevdata.cgi` and `wlanget.cgi` only, over HTTP on the stick's port.
 3. **Never invent protocol facts.** No guessed register addresses, field names, scale factors, state codes, history parameters or device capabilities. If the evidence is missing, record the question under "Still to be validated" in `docs/PROTOCOL.md` and stop there.
 4. **Never read the stick's secrets, never log or commit device data.** The fields `key`, `pdk` and `ser` of the stick identity, and its cloud fields `host`, `port` and `status`, are never read into a model. No raw responses, serial numbers, credentials, addresses, network names or user payloads in logs, diagnostics, tests or documentation; serial numbers only appear where Home Assistant shows a device its own identity: the device registry, the choice of an inverter and the diagnostic sensor of the stick. Test payloads are synthetic.
-5. **Keep identifiers stable.** The serial number of the inverter identifies the config entry and its device, and prefixes the unique IDs of its entities: `<inverter serial>_<description key>`. There is no migration yet, because no release is in use. Once one is, a change of a description key, of an identifier or of stored entry data needs a migration and a test for it.
+5. **Keep identifiers stable.** The serial number of the inverter identifies the config entry and its device, and prefixes the unique IDs of its entities: `<inverter serial>_<description key>`.
 6. **Do not lower the bar.** Coverage stays above 90%; do not remove tests, add `noqa` or `type: ignore` without a stated reason, or loosen a check to make it pass.
 7. **One-line docstrings, no comments.** Every module, class, function and method has a one-line docstring that says what it is for; test functions are named after what they check and have none. There are no multi-line docstrings and no comments, apart from the stated reason of a `noqa` or `type: ignore`. Whatever else needs explaining is expressed through names and small functions.
 

@@ -10,7 +10,7 @@ The full instructions are in [AGENTS.md](../AGENTS.md); the architecture is in [
 - Never invent field names, scale factors, state codes or device capabilities; they come from `docs/PROTOCOL.md`.
 - Never read the stick's secrets (`key`, `pdk`, `ser`) or its cloud fields (`host`, `port`, `status`). Never log raw responses, credentials, serial numbers, network names or user-provided payloads.
 - Energy entities need the correct device class, unit and state class. Confirm counter reset semantics from protocol evidence before changing them.
-- Keep unique IDs stable: `<inverter serial>_<description key>`. There is no migration yet; once a release is in use, change identifiers or stored data only through an explicit, tested migration.
+- Keep unique IDs stable: `<inverter serial>_<description key>`.
 - Keep setup, the choice of an inverter, reconfiguration and options covered by tests, and coverage above 90%. Never lower the threshold.
 - Keep `strings.json`, `translations/en.json` and every other file of `translations/` (`ar`, `da`, `de`, `es`, `fi`, `fr`, `hu`, `it`, `nb`, `nl`, `pl`, `sv`, `zh-Hans`, `zh-Hant`) structurally consistent; each is written entirely in its own language, never in English.
 - Run `scripts/check` before submitting; Hassfest runs in CI.
