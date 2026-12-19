@@ -13,4 +13,4 @@ Thank you for helping. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) explains the e
    - `pre-commit install --hook-type commit-msg` makes git refuse a commit whose message is not.
    - `cz bump` derives the next version from the commits since the last tag, writes it to `pyproject.toml` and `manifest.json`, updates `CHANGELOG.md` and creates the tag `v<version>`.
 
-Never submit credentials, public IP addresses, serial numbers, raw diagnostics or unredacted captures.
+Never submit credentials, public IP addresses, serial numbers or unredacted captures.

@@ -107,10 +107,6 @@ Scale factors, signs and counter resets were derived from a limited set of devic
 
 The integration is available in Arabic, Chinese (Simplified and Traditional), Danish, Dutch, English, Finnish, French, German, Hungarian, Italian, Norwegian Bokmål, Polish, Spanish and Swedish. Home Assistant shows the English texts in every other language.
 
-## Diagnostics
-
-**Download diagnostics** on the integration page reports the state of the entry and the last poll: whether it succeeded, the model of the inverter and the readings it reported. The host is redacted, and the serial number is not included.
-
 ## Troubleshooting
 
 - **Failed to connect**: check the host and that Home Assistant can reach the inverter. `http://<host>:8484/getdev.cgi?device=2` answers with JSON in a browser.

@@ -27,8 +27,3 @@ body:
     attributes:
       label: Inverter firmware
       description: The firmware versions of the inverter, and how many inverters are reported at its address.
-  - type: textarea
-    id: diagnostics
-    attributes:
-      label: Redacted diagnostics
-      description: Attach diagnostics after checking that local network details are safe to share.

@@ -147,7 +147,7 @@ class HomeAssistant:
         )
         (config_dir / "configuration.yaml").write_text(
             "homeassistant:\n  name: Solplanet E2E\n  time_zone: UTC\n"
-            "frontend:\ndiagnostics:\nenergy:\nhistory:\nlogbook:\n"
+            "frontend:\nenergy:\nhistory:\nlogbook:\n"
             f"http:\n  server_port: {port}\n  ip_ban_enabled: false\n",
             encoding="utf-8",
         )

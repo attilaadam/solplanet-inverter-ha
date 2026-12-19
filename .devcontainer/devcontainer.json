@@ -9,11 +9,15 @@
   },
   "postCreateCommand": "scripts/setup",
   "forwardPorts": [
-    8123
+    8123, 8484
   ],
   "portsAttributes": {
     "8123": {
       "label": "Home Assistant",
+      "onAutoForward": "notify"
+    },
+    "8484": {
+      "label": "Solplanet Inverter Simulator",
       "onAutoForward": "notify"
     }
   },

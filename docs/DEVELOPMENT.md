@@ -43,7 +43,6 @@ All integration code is in `custom_components/solplanet_inverter/`. Each module 
 | `entity.py` | Base entity: unique ID and device |
 | `sensor.py` | Sensor descriptions for the inverter, among them its status and its error as text; adds a sensor once a value is reported for it |
 | `config_flow.py` | Setup with the choice of an inverter, reconfiguration and options; saves the model of the inverter. Schemas use `probatio` |
-| `diagnostics.py` | The entry and the values of the last poll, with the host redacted |
 | `__init__.py` | Sets up and unloads a config entry, and registers its device once the telemetry is read |
 
 Things that must stay true:
@@ -85,7 +84,7 @@ docker run --rm -v "$PWD":/github/workspace ghcr.io/home-assistant/hassfest
 
 `tests/` runs against an in-process Home Assistant from `pytest-homeassistant`. `tests/common.py` has `FakeLocalApi`, which answers the client's requests with synthetic payloads for the inverters at an address, and helpers to read sensor states. Tests set up a config entry and assert on states, registries and flows rather than on internals.
 
-`e2e/` starts the simulator and a real Home Assistant as subprocesses and drives the frontend with Playwright: onboarding and the Energy panel, an address that reports no inverter, the only inverter at an address, the choice among several inverters, a sleeping inverter, an inverter that is no longer reported, an inverter that stops answering, an error shown as text on the device page, options, diagnostics, reconfiguration, an address that does not report the inverter, and removal. The suite is ordered and takes about a minute. The simulator listens on port 8484, the only port the integration uses, so that port has to be free. It needs real sockets, which the Home Assistant test plugin blocks, hence `-p no:pytest_homeassistant`.
+`e2e/` starts the simulator and a real Home Assistant as subprocesses and drives the frontend with Playwright: onboarding and the Energy panel, an address that reports no inverter, the only inverter at an address, the choice among several inverters, a sleeping inverter, an inverter that is no longer reported, an inverter that stops answering, an error shown as text on the device page, options, reconfiguration, an address that does not report the inverter, and removal. The suite is ordered and takes about a minute. The simulator listens on port 8484, the only port the integration uses, so that port has to be free. It needs real sockets, which the Home Assistant test plugin blocks, hence `-p no:pytest_homeassistant`.
 
 ## Running Home Assistant with the integration
 
@@ -134,7 +133,7 @@ The file is checked at every request and read again whenever it changed, so valu
 scripts/develop
 ```
 
-This starts Home Assistant on <http://localhost:8123> with its configuration in `.ha-config`, where the integration of the working tree is linked. Its `configuration.yaml` is the only file of that directory in the repository; it enables `frontend:`, `diagnostics:`, `energy:`, `history:` and `logbook:`, so that the Energy dashboard is there. Everything else Home Assistant writes there is ignored by git. Restart Home Assistant after changing code. For a real inverter, add the integration with its address instead of the simulator's.
+This starts Home Assistant on <http://localhost:8123> with its configuration in `.ha-config`, where the integration of the working tree is linked. Its `configuration.yaml` is the only file of that directory in the repository; it enables `frontend:`, `energy:`, `history:` and `logbook:`, so that the Energy dashboard is there. Everything else Home Assistant writes there is ignored by git. Restart Home Assistant after changing code. For a real inverter, add the integration with its address instead of the simulator's.
 
 ## Continuous integration
 

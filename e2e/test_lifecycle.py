@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from typing import Any
-from urllib.error import HTTPError
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -149,20 +148,12 @@ def _poll(home_assistant: HomeAssistant, entry_id: str) -> None:
     home_assistant.post("/api/services/homeassistant/update_entity", {"entity_id": sensor})
 
 
-def _diagnostics(home_assistant: HomeAssistant, entry_id: str) -> dict[str, Any]:
-    """Download the diagnostics of the entry."""
-    data: dict[str, Any] = home_assistant.get(f"/api/diagnostics/config_entry/{entry_id}")["data"]
-    return data
-
-
-def _registered_diagnostics(home_assistant: HomeAssistant, entry_id: str) -> dict[str, Any] | None:
-    """Return the diagnostics once Home Assistant registered them for the integration."""
-    try:
-        return _diagnostics(home_assistant, entry_id)
-    except HTTPError as err:
-        if err.code != 404:
-            raise
-        return None
+def _interval(home_assistant: HomeAssistant, entry_id: str) -> int:
+    """Return the polling interval of the entry, as its options dialog suggests it."""
+    form = home_assistant.post("/api/config/config_entries/options/flow", {"handler": entry_id})
+    home_assistant.delete(f"/api/config/config_entries/options/flow/{form['flow_id']}")
+    (field,) = form["data_schema"]
+    return int(field["description"]["suggested_value"])
 
 
 def _submit_address(
@@ -269,13 +260,6 @@ def test_only_inverter_at_an_address_is_set_up_without_asking(
         "firmware" in unique_id or "dongle" in unique_id or "wifi" in unique_id
         for unique_id in _sensors(home_assistant, scenario.entry_id)
     )
-    diagnostics = wait_for(
-        lambda: _registered_diagnostics(home_assistant, scenario.entry_id),
-        what="the diagnostics of the integration to be registered",
-    )
-    assert diagnostics["coordinator"]["last_update_success"]
-    assert diagnostics["entry"] == {"host": "**REDACTED**", "model": "Playwright inverter"}
-    assert diagnostics["coordinator"]["telemetry"]["error"] == "no_error"
 
 
 def test_same_inverter_cannot_be_added_twice(
@@ -339,7 +323,6 @@ def test_sensors_become_unavailable_while_the_inverter_is_not_reported(
         return all(states.get(sensor) == "unavailable" for sensor in sensors.values())
 
     wait_for(all_unavailable, timeout=60, what="the sensors to become unavailable")
-    assert not _diagnostics(home_assistant, scenario.entry_id)["coordinator"]["last_update_success"]
 
     simulator.update(ONE_INVERTER)
     _poll(home_assistant, scenario.entry_id)
@@ -364,9 +347,6 @@ def test_sensors_become_unavailable_while_the_inverter_is_unreachable(
         return all(states.get(sensor) == "unavailable" for sensor in sensors.values())
 
     wait_for(all_unavailable, timeout=60, what="the sensors to become unavailable")
-
-    health = _diagnostics(home_assistant, scenario.entry_id)["coordinator"]
-    assert not health["last_update_success"]
     assert _sensors(home_assistant, scenario.entry_id) == sensors
 
     simulator.restart(ONE_INVERTER)
@@ -412,22 +392,8 @@ def test_polling_interval_is_changed_in_the_options_dialog(
         what="the entry to reload with its new options",
     )
     scenario.modified_at = entry["modified_at"]
-    diagnostics = _diagnostics(home_assistant, scenario.entry_id)
-    assert diagnostics["options"] == {"interval": 86400}
-    assert diagnostics["entry"]["host"] == "**REDACTED**"
+    assert _interval(home_assistant, scenario.entry_id) == 86400
     assert _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS) == EXPECTED_READINGS
-
-
-def test_diagnostics_are_downloaded_from_the_entry_menu(
-    page: Page, home_assistant: HomeAssistant, scenario: Scenario
-) -> None:
-    _open_entry_page(page, home_assistant, scenario.entry_id)
-    _open_entry_menu(page)
-
-    with page.expect_download() as download:
-        page.get_by_role("menuitem", name=re.compile("diagnostic", re.IGNORECASE)).click()
-
-    assert download.value.suggested_filename.endswith(".json")
 
 
 def _reconfigure(page: Page, home_assistant: HomeAssistant, entry_id: str, interval: str) -> None:
@@ -451,7 +417,7 @@ def test_reconfiguration_is_refused_while_the_address_does_not_report_the_invert
     page.get_by_text(
         "Inverters are reported at this address, but not the configured one"
     ).wait_for()
-    assert _diagnostics(home_assistant, scenario.entry_id)["options"] == {"interval": 86400}
+    assert _interval(home_assistant, scenario.entry_id) == 86400
     assert _loaded_entry(home_assistant) is not None
 
     simulator.update(NO_INVERTER)
@@ -474,7 +440,7 @@ def test_entry_is_reconfigured_in_the_frontend(
         what="the entry to reload at its new address",
     )
     scenario.modified_at = entry["modified_at"]
-    assert _diagnostics(home_assistant, scenario.entry_id)["options"] == {"interval": 30}
+    assert _interval(home_assistant, scenario.entry_id) == 30
     assert _sensors(home_assistant, scenario.entry_id) == sensors
     assert _readings(home_assistant, scenario.entry_id, EXPECTED_READINGS) == EXPECTED_READINGS
 
