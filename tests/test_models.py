@@ -1,4 +1,4 @@
-"""Tests for decoding payloads of the Wi-Fi stick into typed models."""
+"""Tests for decoding payloads of the local API into typed models."""
 
 from __future__ import annotations
 
@@ -8,48 +8,13 @@ from typing import Any
 import pytest
 
 from custom_components.solplanet_inverter.models import (
-    DongleInfo,
+    INVERTER_ERRORS,
     InverterData,
     InverterInfo,
     InverterList,
-    WlanInfo,
 )
 
-from .common import DONGLE_INFO, INVERTER_DATA, SECRETS, SLEEPING_INVERTER_DATA, WLAN
-
-
-def test_dongle_info_never_holds_the_secrets_of_the_stick() -> None:
-    info = DongleInfo.from_payload(DONGLE_INFO)
-
-    assert info == DongleInfo(
-        serial_number="STICK1",
-        name="Wi-Fi Stick",
-        model="STICK-MODEL",
-        manufacturer="AISWEI",
-        hardware_version="HW1",
-        software_version="SW1",
-        protocol_version="V2.0",
-    )
-    assert not any(secret in repr(info) for secret in (*SECRETS, "cloud.invalid"))
-
-
-def test_dongle_info_requires_a_serial_number() -> None:
-    assert DongleInfo.from_payload({"nam": "Wi-Fi Stick"}) is None
-    assert DongleInfo.from_payload({"psn": " "}) is None
-
-
-@pytest.mark.parametrize(
-    ("payload", "expected"),
-    [
-        (WLAN, WlanInfo(ssid="Test network", signal_strength=-62)),
-        ({"sid": "Other", "shr": -70}, WlanInfo(ssid="Other", signal_strength=-70)),
-        ({"sid": "", "srh": 70}, WlanInfo()),
-        ({"srh": "-62"}, WlanInfo()),
-        ({}, WlanInfo()),
-    ],
-)
-def test_wlan_info(payload: dict[str, Any], expected: WlanInfo) -> None:
-    assert WlanInfo.from_payload(payload) == expected
+from .common import INVERTER_DATA, SLEEPING_INVERTER_DATA
 
 
 def test_inverter_info_has_the_three_firmware_versions() -> None:
@@ -102,7 +67,7 @@ def test_inverter_list_requires_the_array(payload: dict[str, Any]) -> None:
 def test_inverter_data_is_scaled_to_units() -> None:
     assert InverterData.from_payload(INVERTER_DATA) == InverterData(
         status="normal",
-        error_code=0,
+        error="no_error",
         warning_code=0,
         ac_power=2040,
         apparent_power=2050,
@@ -187,7 +152,38 @@ def test_inverter_status(code: int, status: str | None) -> None:
 
 @pytest.mark.parametrize("raw", [None, "1", True, 1.0, -1, 0xFFFF])
 def test_codes_that_are_not_reported_are_none(raw: Any) -> None:
-    assert InverterData.from_payload({"err": raw}).error_code is None
+    assert InverterData.from_payload({"err": raw}).error is None
+
+
+@pytest.mark.parametrize(
+    ("code", "error"),
+    [
+        (0, "no_error"),
+        (1, "master_slave_communication"),
+        (2, "eeprom"),
+        (11, "master_slave_version_mismatch"),
+        (33, "grid_frequency_out_of_range"),
+        (35, "grid_lost"),
+        (39, "fan_locked"),
+        (66, "pv_reversed"),
+        (68, "pv_reversed"),
+        (71, "arc_fault"),
+        (73, "parallel_communication"),
+    ],
+)
+def test_inverter_error(code: int, error: str) -> None:
+    assert InverterData.from_payload({"err": code}).error == error
+
+
+@pytest.mark.parametrize("code", [12, 31, 74, 305, 2000])
+def test_an_error_code_without_a_known_meaning_is_an_unknown_error(code: int) -> None:
+    assert InverterData.from_payload({"err": code}).error == "unknown_error"
+
+
+def test_every_error_is_named_once_and_the_unknown_error_is_last() -> None:
+    assert len(INVERTER_ERRORS) == len(set(INVERTER_ERRORS))
+    assert INVERTER_ERRORS[0] == "no_error"
+    assert INVERTER_ERRORS[-1] == "unknown_error"
 
 
 def test_unknown_fields_are_ignored() -> None:

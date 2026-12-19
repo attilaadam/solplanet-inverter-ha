@@ -3,41 +3,41 @@
     "step": {
       "user": {
         "title": "Anslut till en Solplanet-växelriktare",
-        "description": "Ange adressen till Wi-Fi-dongeln (dataloggern) för din Solplanet-växelriktare i ditt lokala nätverk.",
+        "description": "Ange adressen till din Solplanet-växelriktare i det lokala nätverket.",
         "data": {
           "host": "Värd",
           "interval": "Uppdateringsintervall (sekunder)"
         },
         "data_description": {
-          "host": "Wi-Fi-dongelns värdnamn eller IP-adress.",
-          "interval": "Hur ofta Home Assistant läser nya värden från dongeln."
+          "host": "Värdnamn eller IP-adress för växelriktaren.",
+          "interval": "Hur ofta Home Assistant läser nya värden från växelriktaren."
         }
       },
       "inverter": {
         "title": "Välj växelriktare",
-        "description": "Wi-Fi-dongeln visar mer än en växelriktare. Varje växelriktare läggs till för sig; välj den som ska läggas till nu.",
+        "description": "Fler än en växelriktare rapporteras på den här adressen. Varje växelriktare läggs till separat; välj den som ska läggas till nu.",
         "data": {
           "inverter": "Växelriktare"
         }
       },
       "reconfigure": {
         "title": "Konfigurera om Solplanet-växelriktaren",
-        "description": "Ändra Wi-Fi-dongelns adress eller uppdateringsintervallet. Dongeln på adressen måste visa samma växelriktare.",
+        "description": "Ändra växelriktarens adress eller uppdateringsintervallet. Samma växelriktare måste rapporteras på den nya adressen.",
         "data": {
           "host": "Värd",
           "interval": "Uppdateringsintervall (sekunder)"
         },
         "data_description": {
-          "host": "Wi-Fi-dongelns värdnamn eller IP-adress.",
-          "interval": "Hur ofta Home Assistant läser nya värden från dongeln."
+          "host": "Värdnamn eller IP-adress för växelriktaren.",
+          "interval": "Hur ofta Home Assistant läser nya värden från växelriktaren."
         }
       }
     },
     "error": {
-      "cannot_connect": "Det gick inte att ansluta till Wi-Fi-dongeln. Kontrollera värden.",
-      "invalid_response": "Enheten svarade, men inte som en Solplanet Wi-Fi-dongel. Kontrollera värden.",
-      "no_inverters": "Wi-Fi-dongeln visar ingen växelriktare. Kontrollera att växelriktaren är påslagen och ansluten till dongeln.",
-      "wrong_device": "Wi-Fi-dongeln på den här adressen visar växelriktare, men inte den konfigurerade. Om du vill använda en annan växelriktare lägger du till den som en ny post.",
+      "cannot_connect": "Det gick inte att ansluta till växelriktaren. Kontrollera värden.",
+      "invalid_response": "Enheten svarade, men inte som en Solplanet-växelriktare. Kontrollera värden.",
+      "no_inverters": "Ingen växelriktare rapporteras på den här adressen. Kontrollera att växelriktaren är påslagen.",
+      "wrong_device": "Växelriktare rapporteras på den här adressen, men inte den konfigurerade. Lägg till den andra växelriktaren som en ny post om du vill använda den.",
       "unknown": "Ett oväntat fel inträffade. Se loggarna för mer information."
     },
     "abort": {
@@ -48,12 +48,12 @@
   "options": {
     "step": {
       "init": {
-        "title": "Alternativ för Solplanet",
+        "title": "Solplanet-alternativ",
         "data": {
           "interval": "Uppdateringsintervall (sekunder)"
         },
         "data_description": {
-          "interval": "Hur ofta Home Assistant läser nya värden från dongeln."
+          "interval": "Hur ofta Home Assistant läser nya värden från växelriktaren."
         }
       }
     }
@@ -68,29 +68,8 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Wi-Fi-dongelns serienummer"
-      },
-      "dongle_model": {
-        "name": "Wi-Fi-dongelns modell"
-      },
-      "dongle_software_version": {
-        "name": "Wi-Fi-dongelns firmware"
-      },
-      "dongle_hardware_version": {
-        "name": "Wi-Fi-dongelns hårdvaruversion"
-      },
-      "protocol_version": {
-        "name": "Protokollversion"
-      },
-      "wifi_ssid": {
-        "name": "Wi-Fi-nätverk"
-      },
-      "wifi_signal": {
-        "name": "Wi-Fi-signalstyrka"
-      },
       "master_firmware": {
-        "name": "Huvudfirmware"
+        "name": "Masterfirmware"
       },
       "slave_firmware": {
         "name": "Slavfirmware"
@@ -107,8 +86,62 @@
           "checking": "Kontrollerar"
         }
       },
-      "error_code": {
-        "name": "Felkod"
+      "error": {
+        "name": "Fel",
+        "state": {
+          "no_error": "Inget fel",
+          "master_slave_communication": "Kommunikationsfel mellan master och slav",
+          "eeprom": "Läs-/skrivfel i EEPROM",
+          "relay_check": "Relätest misslyckades",
+          "dc_injection_high": "För hög DC-injektion",
+          "auto_test": "Automatiskt test misslyckades",
+          "dc_bus_voltage_high": "För hög DC-bussspänning",
+          "voltage_reference": "Avvikande intern referensspänning",
+          "ac_current_sensor": "Fel på AC-strömgivare",
+          "residual_current_device": "Fel på jordfelsbrytare",
+          "device_fault": "Enhetsfel",
+          "master_slave_version_mismatch": "Firmwareavvikelse mellan master och slav",
+          "rocof": "Fel i frekvensändringshastighet",
+          "grid_frequency_out_of_range": "Nätfrekvens utanför intervallet",
+          "grid_voltage_out_of_range": "Nätspänning utanför intervallet",
+          "grid_lost": "Nätbortfall",
+          "residual_current": "Jordfelsström",
+          "pv_overvoltage": "PV-överspänning",
+          "insulation_fault": "Isolationsfel",
+          "fan_locked": "Fläkt blockerad",
+          "overtemperature": "Övertemperatur i växelriktaren",
+          "master_slave_grid_voltage": "Avvikande nätspänning mellan master och slav",
+          "master_slave_grid_frequency": "Avvikande nätfrekvens mellan master och slav",
+          "master_slave_ground_current": "Avvikande jordström mellan master och slav",
+          "master_slave_dc_injection": "Avvikande DC-injektion mellan master och slav",
+          "master_slave_grid_frequency_voltage": "Avvikande nätfrekvens och nätspänning mellan master och slav",
+          "dc_bus_high": "Hög DC-bussspänning",
+          "master_slave_consistency": "Avvikelse mellan master och slav",
+          "average_voltage_10_minutes": "Fel i 10-minuters medelspänning",
+          "pv1_surge_protection": "Fel på överspänningsskydd PV1",
+          "pv2_surge_protection": "Fel på överspänningsskydd PV2",
+          "fuse": "Säkringsfel",
+          "neutral_lost": "Neutralledare bruten",
+          "insulation_check_before_current": "Isolationstest misslyckades före konstant ström",
+          "insulation_check_voltage_range": "Isolationstestets spänning utanför intervallet",
+          "insulation_check_relay": "Isolationstest misslyckades vid reläomkoppling",
+          "residual_current_30ma": "Jordfelsskydd vid 30 mA",
+          "residual_current_60ma": "Jordfelsskydd vid 60 mA",
+          "residual_current_150ma": "Jordfelsskydd vid 150 mA",
+          "pv1_string_current": "Avvikande strängström PV1",
+          "pv2_string_current": "Avvikande strängström PV2",
+          "demand_response_communication": "Kommunikationsfel i efterfrågestyrning",
+          "demand_response_disconnection": "Frånkopplad av efterfrågestyrning",
+          "l_pe_short_circuit": "Kortslutning mellan L och PE",
+          "pv_input_mode": "Fel i PV-ingångsläge",
+          "pe_connection": "Fel på PE-anslutning",
+          "pv_reversed": "Omvänd PV-ingång",
+          "external_input": "Fel på extern ingång",
+          "afci_self_test": "Självtest av ljusbågsdetektering misslyckades",
+          "arc_fault": "PV-ljusbågsfel",
+          "parallel_communication": "Fel i parallellkommunikation",
+          "unknown_error": "Okänt fel"
+        }
       },
       "warning_code": {
         "name": "Varningskod"
@@ -123,7 +156,7 @@
         "name": "Reaktiv effekt"
       },
       "energy_total": {
-        "name": "Producerad energi totalt"
+        "name": "Total producerad energi"
       },
       "energy_today": {
         "name": "Producerad energi i dag"
@@ -141,25 +174,25 @@
         "name": "Drifttimmar"
       },
       "phase_voltage": {
-        "name": "Fas {number} spänning"
+        "name": "Spänning L{number}"
       },
       "phase_current": {
-        "name": "Fas {number} ström"
+        "name": "Ström L{number}"
       },
       "phase_power": {
-        "name": "Fas {number} effekt"
+        "name": "Effekt L{number}"
       },
       "phase_reactive_power": {
-        "name": "Fas {number} reaktiv effekt"
+        "name": "Reaktiv effekt L{number}"
       },
       "mppt_voltage": {
-        "name": "MPPT {number} spänning"
+        "name": "Spänning MPPT {number}"
       },
       "mppt_current": {
-        "name": "MPPT {number} ström"
+        "name": "Ström MPPT {number}"
       },
       "mppt_power": {
-        "name": "MPPT {number} effekt"
+        "name": "Effekt MPPT {number}"
       }
     }
   },
@@ -168,10 +201,10 @@
       "message": "Det gick inte att läsa värdena från Solplanet-växelriktaren."
     },
     "no_inverters": {
-      "message": "Wi-Fi-dongeln visar ingen växelriktare."
+      "message": "Ingen växelriktare rapporteras på den konfigurerade adressen."
     },
     "inverter_not_listed": {
-      "message": "Wi-Fi-dongeln visar inte den konfigurerade växelriktaren."
+      "message": "Den konfigurerade växelriktaren rapporteras inte på sin adress."
     }
   }
 }

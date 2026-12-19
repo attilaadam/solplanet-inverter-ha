@@ -3,42 +3,42 @@
     "step": {
       "user": {
         "title": "Conectar con un inversor Solplanet",
-        "description": "Introduce la dirección del adaptador Wi-Fi (registrador de datos) de tu inversor Solplanet en tu red local.",
+        "description": "Introduce la dirección de tu inversor Solplanet en la red local.",
         "data": {
           "host": "Host",
           "interval": "Intervalo de sondeo (segundos)"
         },
         "data_description": {
-          "host": "Nombre de host o dirección IP del adaptador Wi-Fi.",
-          "interval": "Frecuencia con la que Home Assistant lee nuevos valores del adaptador."
+          "host": "Nombre de host o dirección IP del inversor.",
+          "interval": "Con qué frecuencia Home Assistant lee nuevos valores del inversor."
         }
       },
       "inverter": {
         "title": "Elegir el inversor",
-        "description": "El adaptador Wi-Fi muestra más de un inversor. Cada inversor se añade por separado; elige el que quieres añadir ahora.",
+        "description": "En esta dirección se detecta más de un inversor. Cada inversor se añade por separado; elige el que quieres añadir ahora.",
         "data": {
           "inverter": "Inversor"
         }
       },
       "reconfigure": {
-        "title": "Volver a configurar el inversor Solplanet",
-        "description": "Cambia la dirección del adaptador Wi-Fi o el intervalo de sondeo. El adaptador de esa dirección debe mostrar el mismo inversor.",
+        "title": "Reconfigurar el inversor Solplanet",
+        "description": "Cambia la dirección del inversor o el intervalo de sondeo. En la nueva dirección debe detectarse el mismo inversor.",
         "data": {
           "host": "Host",
           "interval": "Intervalo de sondeo (segundos)"
         },
         "data_description": {
-          "host": "Nombre de host o dirección IP del adaptador Wi-Fi.",
-          "interval": "Frecuencia con la que Home Assistant lee nuevos valores del adaptador."
+          "host": "Nombre de host o dirección IP del inversor.",
+          "interval": "Con qué frecuencia Home Assistant lee nuevos valores del inversor."
         }
       }
     },
     "error": {
-      "cannot_connect": "No se pudo conectar con el adaptador Wi-Fi. Comprueba el host.",
-      "invalid_response": "El dispositivo respondió, pero no como un adaptador Wi-Fi Solplanet. Comprueba el host.",
-      "no_inverters": "El adaptador Wi-Fi no muestra ningún inversor. Comprueba que el inversor esté encendido y conectado al adaptador.",
-      "wrong_device": "El adaptador Wi-Fi de esta dirección muestra inversores, pero no el configurado. Para usar otro inversor, añádelo como una entrada nueva.",
-      "unknown": "Se produjo un error inesperado. Consulta los registros para obtener más detalles."
+      "cannot_connect": "No se pudo conectar con el inversor. Comprueba el host.",
+      "invalid_response": "El dispositivo respondió, pero no como un inversor Solplanet. Comprueba el host.",
+      "no_inverters": "No se detecta ningún inversor en esta dirección. Comprueba que el inversor esté encendido.",
+      "wrong_device": "En esta dirección se detectan inversores, pero no el configurado. Para usar otro inversor, añádelo como una entrada nueva.",
+      "unknown": "Se ha producido un error inesperado. Consulta los registros para obtener más detalles."
     },
     "abort": {
       "already_configured": "Este inversor ya está configurado.",
@@ -53,7 +53,7 @@
           "interval": "Intervalo de sondeo (segundos)"
         },
         "data_description": {
-          "interval": "Frecuencia con la que Home Assistant lee nuevos valores del adaptador."
+          "interval": "Con qué frecuencia Home Assistant lee nuevos valores del inversor."
         }
       }
     }
@@ -68,27 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Número de serie del adaptador Wi-Fi"
-      },
-      "dongle_model": {
-        "name": "Modelo del adaptador Wi-Fi"
-      },
-      "dongle_software_version": {
-        "name": "Firmware del adaptador Wi-Fi"
-      },
-      "dongle_hardware_version": {
-        "name": "Versión de hardware del adaptador Wi-Fi"
-      },
-      "protocol_version": {
-        "name": "Versión del protocolo"
-      },
-      "wifi_ssid": {
-        "name": "Red Wi-Fi"
-      },
-      "wifi_signal": {
-        "name": "Intensidad de la señal Wi-Fi"
-      },
       "master_firmware": {
         "name": "Firmware maestro"
       },
@@ -104,11 +83,65 @@
           "wait": "En espera",
           "normal": "Normal",
           "fault": "Fallo",
-          "checking": "Comprobando"
+          "checking": "Comprobación"
         }
       },
-      "error_code": {
-        "name": "Código de error"
+      "error": {
+        "name": "Error",
+        "state": {
+          "no_error": "Sin errores",
+          "master_slave_communication": "Fallo de comunicación maestro-esclavo",
+          "eeprom": "Error de lectura/escritura de la EEPROM",
+          "relay_check": "Fallo en la comprobación de relés",
+          "dc_injection_high": "Inyección de corriente continua demasiado alta",
+          "auto_test": "Fallo de la prueba automática",
+          "dc_bus_voltage_high": "Tensión del bus de CC demasiado alta",
+          "voltage_reference": "Tensión de referencia interna anómala",
+          "ac_current_sensor": "Fallo del sensor de corriente de CA",
+          "residual_current_device": "Fallo del dispositivo diferencial",
+          "device_fault": "Fallo del equipo",
+          "master_slave_version_mismatch": "Discrepancia de firmware maestro-esclavo",
+          "rocof": "Fallo de tasa de variación de frecuencia",
+          "grid_frequency_out_of_range": "Frecuencia de red fuera de rango",
+          "grid_voltage_out_of_range": "Tensión de red fuera de rango",
+          "grid_lost": "Pérdida de red",
+          "residual_current": "Corriente diferencial",
+          "pv_overvoltage": "Sobretensión FV",
+          "insulation_fault": "Fallo de aislamiento",
+          "fan_locked": "Ventilador bloqueado",
+          "overtemperature": "Sobretemperatura del inversor",
+          "master_slave_grid_voltage": "Discrepancia de tensión de red entre maestro y esclavo",
+          "master_slave_grid_frequency": "Discrepancia de frecuencia de red entre maestro y esclavo",
+          "master_slave_ground_current": "Discrepancia de corriente a tierra entre maestro y esclavo",
+          "master_slave_dc_injection": "Discrepancia de inyección de CC entre maestro y esclavo",
+          "master_slave_grid_frequency_voltage": "Discrepancia de frecuencia y tensión de red entre maestro y esclavo",
+          "dc_bus_high": "Tensión alta del bus de CC",
+          "master_slave_consistency": "Discrepancia entre maestro y esclavo",
+          "average_voltage_10_minutes": "Fallo de tensión media en 10 minutos",
+          "pv1_surge_protection": "Fallo de la protección contra sobretensiones FV1",
+          "pv2_surge_protection": "Fallo de la protección contra sobretensiones FV2",
+          "fuse": "Fallo del fusible",
+          "neutral_lost": "Pérdida del neutro",
+          "insulation_check_before_current": "Fallo de la prueba de aislamiento antes de la corriente constante",
+          "insulation_check_voltage_range": "Tensión de la prueba de aislamiento fuera de rango",
+          "insulation_check_relay": "Fallo de la prueba de aislamiento al conmutar los relés",
+          "residual_current_30ma": "Protección diferencial a 30 mA",
+          "residual_current_60ma": "Protección diferencial a 60 mA",
+          "residual_current_150ma": "Protección diferencial a 150 mA",
+          "pv1_string_current": "Corriente anómala en el string FV1",
+          "pv2_string_current": "Corriente anómala en el string FV2",
+          "demand_response_communication": "Fallo de comunicación de respuesta a la demanda",
+          "demand_response_disconnection": "Desconexión por respuesta a la demanda",
+          "l_pe_short_circuit": "Cortocircuito entre L y PE",
+          "pv_input_mode": "Error del modo de entrada FV",
+          "pe_connection": "Fallo de conexión PE",
+          "pv_reversed": "Entrada FV invertida",
+          "external_input": "Fallo de la entrada externa",
+          "afci_self_test": "Fallo de la autoprueba de detección de arco",
+          "arc_fault": "Fallo de arco FV",
+          "parallel_communication": "Fallo de comunicación en paralelo",
+          "unknown_error": "Error desconocido"
+        }
       },
       "warning_code": {
         "name": "Código de advertencia"
@@ -129,7 +162,7 @@
         "name": "Energía producida hoy"
       },
       "frequency": {
-        "name": "Frecuencia de la red"
+        "name": "Frecuencia de red"
       },
       "temperature": {
         "name": "Temperatura"
@@ -141,37 +174,37 @@
         "name": "Horas de funcionamiento"
       },
       "phase_voltage": {
-        "name": "Tensión de la fase {number}"
+        "name": "Tensión L{number}"
       },
       "phase_current": {
-        "name": "Corriente de la fase {number}"
+        "name": "Corriente L{number}"
       },
       "phase_power": {
-        "name": "Potencia de la fase {number}"
+        "name": "Potencia L{number}"
       },
       "phase_reactive_power": {
-        "name": "Potencia reactiva de la fase {number}"
+        "name": "Potencia reactiva L{number}"
       },
       "mppt_voltage": {
-        "name": "Tensión del MPPT {number}"
+        "name": "Tensión MPPT {number}"
       },
       "mppt_current": {
-        "name": "Corriente del MPPT {number}"
+        "name": "Corriente MPPT {number}"
       },
       "mppt_power": {
-        "name": "Potencia del MPPT {number}"
+        "name": "Potencia MPPT {number}"
       }
     }
   },
   "exceptions": {
     "update_failed": {
-      "message": "No se pudieron leer los valores del inversor Solplanet."
+      "message": "No se han podido leer los valores del inversor Solplanet."
     },
     "no_inverters": {
-      "message": "El adaptador Wi-Fi no muestra ningún inversor."
+      "message": "No se detecta ningún inversor en la dirección configurada."
     },
     "inverter_not_listed": {
-      "message": "El adaptador Wi-Fi no muestra el inversor configurado."
+      "message": "El inversor configurado no se detecta en su dirección."
     }
   }
 }

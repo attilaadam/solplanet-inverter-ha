@@ -23,7 +23,7 @@ from aiohttp import ClientSession
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 REQUEST_TIMEOUT = 30
-STICK_PORT = 8484
+INVERTER_PORT = 8484
 
 
 def free_port() -> int:
@@ -85,7 +85,7 @@ class Simulator:
     """The inverter simulator, run as a subprocess."""
 
     def __init__(self, config_dir: Path) -> None:
-        """Reserve a configuration file for the simulator, which serves the port of a stick."""
+        """Reserve a configuration file for the simulator, which serves the port of an inverter."""
         self._path = config_dir / "simulation.json"
         self._process: subprocess.Popen[bytes] | None = None
 
@@ -104,7 +104,7 @@ class Simulator:
                 sys.executable,
                 str(REPOSITORY / "scripts" / "inverter_simulator.py"),
                 "--port",
-                str(STICK_PORT),
+                str(INVERTER_PORT),
                 "--config",
                 str(self._path),
             ]
@@ -112,7 +112,7 @@ class Simulator:
         wait_for(self._is_serving, timeout=10, what="the simulator to start")
 
     def stop(self) -> None:
-        """Stop serving, as when the stick loses power."""
+        """Stop serving, as when the inverter loses power."""
         if self._process is not None:
             _stop(self._process)
             self._process = None
@@ -122,7 +122,7 @@ class Simulator:
         if self._process is None or self._process.poll() is not None:
             raise AssertionError("The simulator exited during startup")
         try:
-            request_json(f"http://127.0.0.1:{STICK_PORT}/getdev.cgi")
+            request_json(f"http://127.0.0.1:{INVERTER_PORT}/getdev.cgi?device=2")
         except OSError, HTTPException:
             return False
         return True

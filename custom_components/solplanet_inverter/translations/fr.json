@@ -3,41 +3,41 @@
     "step": {
       "user": {
         "title": "Connexion à un onduleur Solplanet",
-        "description": "Saisissez l'adresse de la clé Wi-Fi (enregistreur de données) de votre onduleur Solplanet sur votre réseau local.",
+        "description": "Saisissez l'adresse de votre onduleur Solplanet sur votre réseau local.",
         "data": {
           "host": "Hôte",
           "interval": "Intervalle d'interrogation (secondes)"
         },
         "data_description": {
-          "host": "Nom d'hôte ou adresse IP de la clé Wi-Fi.",
-          "interval": "Fréquence à laquelle Home Assistant lit les nouvelles valeurs de la clé."
+          "host": "Nom d'hôte ou adresse IP de l'onduleur.",
+          "interval": "Fréquence à laquelle Home Assistant lit les nouvelles valeurs de l'onduleur."
         }
       },
       "inverter": {
         "title": "Choisir l'onduleur",
-        "description": "La clé Wi-Fi répertorie plusieurs onduleurs. Chaque onduleur est ajouté séparément ; choisissez celui à ajouter maintenant.",
+        "description": "Plusieurs onduleurs sont signalés à cette adresse. Chaque onduleur est ajouté séparément ; choisissez celui à ajouter maintenant.",
         "data": {
           "inverter": "Onduleur"
         }
       },
       "reconfigure": {
         "title": "Reconfigurer l'onduleur Solplanet",
-        "description": "Modifiez l'adresse de la clé Wi-Fi ou l'intervalle d'interrogation. La clé à cette adresse doit répertorier le même onduleur.",
+        "description": "Modifiez l'adresse de l'onduleur ou l'intervalle d'interrogation. Le même onduleur doit être signalé à la nouvelle adresse.",
         "data": {
           "host": "Hôte",
           "interval": "Intervalle d'interrogation (secondes)"
         },
         "data_description": {
-          "host": "Nom d'hôte ou adresse IP de la clé Wi-Fi.",
-          "interval": "Fréquence à laquelle Home Assistant lit les nouvelles valeurs de la clé."
+          "host": "Nom d'hôte ou adresse IP de l'onduleur.",
+          "interval": "Fréquence à laquelle Home Assistant lit les nouvelles valeurs de l'onduleur."
         }
       }
     },
     "error": {
-      "cannot_connect": "Échec de la connexion à la clé Wi-Fi. Vérifiez l'hôte.",
-      "invalid_response": "L'appareil a répondu, mais pas comme une clé Wi-Fi Solplanet. Vérifiez l'hôte.",
-      "no_inverters": "La clé Wi-Fi ne répertorie aucun onduleur. Vérifiez que l'onduleur est allumé et relié à la clé.",
-      "wrong_device": "La clé Wi-Fi à cette adresse répertorie des onduleurs, mais pas celui qui est configuré. Pour utiliser un autre onduleur, ajoutez-le en tant que nouvelle entrée.",
+      "cannot_connect": "Impossible de se connecter à l'onduleur. Vérifiez l'hôte.",
+      "invalid_response": "L'appareil a répondu, mais pas comme un onduleur Solplanet. Vérifiez l'hôte.",
+      "no_inverters": "Aucun onduleur n'est signalé à cette adresse. Vérifiez que l'onduleur est sous tension.",
+      "wrong_device": "Des onduleurs sont signalés à cette adresse, mais pas celui qui est configuré. Pour utiliser un autre onduleur, ajoutez-le en tant que nouvelle entrée.",
       "unknown": "Une erreur inattendue s'est produite. Consultez les journaux pour plus de détails."
     },
     "abort": {
@@ -53,7 +53,7 @@
           "interval": "Intervalle d'interrogation (secondes)"
         },
         "data_description": {
-          "interval": "Fréquence à laquelle Home Assistant lit les nouvelles valeurs de la clé."
+          "interval": "Fréquence à laquelle Home Assistant lit les nouvelles valeurs de l'onduleur."
         }
       }
     }
@@ -68,27 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Numéro de série de la clé Wi-Fi"
-      },
-      "dongle_model": {
-        "name": "Modèle de la clé Wi-Fi"
-      },
-      "dongle_software_version": {
-        "name": "Micrologiciel de la clé Wi-Fi"
-      },
-      "dongle_hardware_version": {
-        "name": "Version matérielle de la clé Wi-Fi"
-      },
-      "protocol_version": {
-        "name": "Version du protocole"
-      },
-      "wifi_ssid": {
-        "name": "Réseau Wi-Fi"
-      },
-      "wifi_signal": {
-        "name": "Force du signal Wi-Fi"
-      },
       "master_firmware": {
         "name": "Micrologiciel maître"
       },
@@ -101,14 +80,68 @@
       "status": {
         "name": "État",
         "state": {
-          "wait": "En attente",
+          "wait": "Attente",
           "normal": "Normal",
           "fault": "Défaut",
-          "checking": "Vérification en cours"
+          "checking": "Vérification"
         }
       },
-      "error_code": {
-        "name": "Code d'erreur"
+      "error": {
+        "name": "Erreur",
+        "state": {
+          "no_error": "Aucune erreur",
+          "master_slave_communication": "Défaut de communication maître-esclave",
+          "eeprom": "Erreur de lecture/écriture de l'EEPROM",
+          "relay_check": "Échec du contrôle des relais",
+          "dc_injection_high": "Injection de courant continu trop élevée",
+          "auto_test": "Échec du test automatique",
+          "dc_bus_voltage_high": "Tension du bus CC trop élevée",
+          "voltage_reference": "Tension de référence interne anormale",
+          "ac_current_sensor": "Défaut du capteur de courant CA",
+          "residual_current_device": "Défaut du dispositif différentiel",
+          "device_fault": "Défaut de l'appareil",
+          "master_slave_version_mismatch": "Incompatibilité de micrologiciel maître-esclave",
+          "rocof": "Défaut de taux de variation de fréquence",
+          "grid_frequency_out_of_range": "Fréquence du réseau hors plage",
+          "grid_voltage_out_of_range": "Tension du réseau hors plage",
+          "grid_lost": "Perte du réseau",
+          "residual_current": "Courant différentiel",
+          "pv_overvoltage": "Surtension PV",
+          "insulation_fault": "Défaut d'isolement",
+          "fan_locked": "Ventilateur bloqué",
+          "overtemperature": "Surchauffe de l'onduleur",
+          "master_slave_grid_voltage": "Écart de tension réseau entre maître et esclave",
+          "master_slave_grid_frequency": "Écart de fréquence réseau entre maître et esclave",
+          "master_slave_ground_current": "Écart de courant de terre entre maître et esclave",
+          "master_slave_dc_injection": "Écart d'injection de courant continu entre maître et esclave",
+          "master_slave_grid_frequency_voltage": "Écart de fréquence et de tension réseau entre maître et esclave",
+          "dc_bus_high": "Tension du bus CC élevée",
+          "master_slave_consistency": "Incohérence entre maître et esclave",
+          "average_voltage_10_minutes": "Défaut de tension moyenne sur 10 minutes",
+          "pv1_surge_protection": "Défaut du parafoudre PV1",
+          "pv2_surge_protection": "Défaut du parafoudre PV2",
+          "fuse": "Défaut de fusible",
+          "neutral_lost": "Perte du neutre",
+          "insulation_check_before_current": "Échec du contrôle d'isolement avant le courant constant",
+          "insulation_check_voltage_range": "Tension du contrôle d'isolement hors plage",
+          "insulation_check_relay": "Échec du contrôle d'isolement lors de la commutation des relais",
+          "residual_current_30ma": "Protection différentielle à 30 mA",
+          "residual_current_60ma": "Protection différentielle à 60 mA",
+          "residual_current_150ma": "Protection différentielle à 150 mA",
+          "pv1_string_current": "Courant anormal de la chaîne PV1",
+          "pv2_string_current": "Courant anormal de la chaîne PV2",
+          "demand_response_communication": "Défaut de communication de la gestion de la demande",
+          "demand_response_disconnection": "Déconnexion par la gestion de la demande",
+          "l_pe_short_circuit": "Court-circuit entre L et PE",
+          "pv_input_mode": "Erreur de mode d'entrée PV",
+          "pe_connection": "Défaut de raccordement PE",
+          "pv_reversed": "Entrée PV inversée",
+          "external_input": "Défaut de l'entrée externe",
+          "afci_self_test": "Échec de l'autotest de détection d'arc",
+          "arc_fault": "Défaut d'arc PV",
+          "parallel_communication": "Défaut de communication parallèle",
+          "unknown_error": "Erreur inconnue"
+        }
       },
       "warning_code": {
         "name": "Code d'avertissement"
@@ -141,16 +174,16 @@
         "name": "Heures de fonctionnement"
       },
       "phase_voltage": {
-        "name": "Tension de la phase {number}"
+        "name": "Tension L{number}"
       },
       "phase_current": {
-        "name": "Courant de la phase {number}"
+        "name": "Courant L{number}"
       },
       "phase_power": {
-        "name": "Puissance de la phase {number}"
+        "name": "Puissance L{number}"
       },
       "phase_reactive_power": {
-        "name": "Puissance réactive de la phase {number}"
+        "name": "Puissance réactive L{number}"
       },
       "mppt_voltage": {
         "name": "Tension MPPT {number}"
@@ -165,13 +198,13 @@
   },
   "exceptions": {
     "update_failed": {
-      "message": "Échec de la lecture des valeurs de l'onduleur Solplanet."
+      "message": "Impossible de lire les valeurs de l'onduleur Solplanet."
     },
     "no_inverters": {
-      "message": "La clé Wi-Fi ne répertorie aucun onduleur."
+      "message": "Aucun onduleur n'est signalé à l'adresse configurée."
     },
     "inverter_not_listed": {
-      "message": "La clé Wi-Fi ne répertorie pas l'onduleur configuré."
+      "message": "L'onduleur configuré n'est pas signalé à son adresse."
     }
   }
 }

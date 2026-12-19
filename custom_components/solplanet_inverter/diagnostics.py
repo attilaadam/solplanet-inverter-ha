@@ -1,8 +1,8 @@
-"""Diagnostics that describe an entry's health without exposing site data."""
+"""Diagnostics that show the values of an entry's last poll, with its identifiers redacted."""
 
 from __future__ import annotations
 
-from dataclasses import fields
+from dataclasses import asdict
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
@@ -12,18 +12,12 @@ from homeassistant.helpers.redact import async_redact_data
 
 from .coordinator import SolplanetConfigEntry
 
-TO_REDACT = {CONF_HOST}
+TO_REDACT = {CONF_HOST, "serial_number"}
 
 
-def _reported(source: Any) -> dict[str, bool | int] | None:
-    """Return which readings a part of a poll reports, and how long its series are."""
-    if source is None:
-        return None
-    return {
-        field.name: len(value) if isinstance(value, tuple) else value is not None
-        for field in fields(source)
-        for value in (getattr(source, field.name),)
-    }
+def _values(source: Any) -> dict[str, Any] | None:
+    """Return the values of a part of a poll, with the identifiers redacted."""
+    return None if source is None else async_redact_data(asdict(source), TO_REDACT)
 
 
 async def async_get_config_entry_diagnostics(
@@ -43,9 +37,7 @@ async def async_get_config_entry_diagnostics(
         **diagnostics,
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
-            "inverter": _reported(data.inverter),
-            "telemetry": _reported(data.telemetry),
-            "dongle": _reported(data.dongle),
-            "wlan": _reported(data.wlan),
+            "inverter": _values(data.inverter),
+            "telemetry": _values(data.telemetry),
         },
     }

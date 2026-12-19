@@ -3,42 +3,42 @@
     "step": {
       "user": {
         "title": "Verbinden met een Solplanet-omvormer",
-        "description": "Voer het adres in van de wifi-stick (datalogger) van je Solplanet-omvormer in je lokale netwerk.",
+        "description": "Voer het adres van je Solplanet-omvormer in je lokale netwerk in.",
         "data": {
           "host": "Host",
-          "interval": "Polling-interval (seconden)"
+          "interval": "Bijwerkinterval (seconden)"
         },
         "data_description": {
-          "host": "Hostnaam of IP-adres van de wifi-stick.",
-          "interval": "Hoe vaak Home Assistant nieuwe waarden van de stick uitleest."
+          "host": "Hostnaam of IP-adres van de omvormer.",
+          "interval": "Hoe vaak Home Assistant nieuwe waarden van de omvormer uitleest."
         }
       },
       "inverter": {
-        "title": "Kies de omvormer",
-        "description": "De wifi-stick toont meer dan één omvormer. Elke omvormer wordt afzonderlijk toegevoegd; kies welke je nu wilt toevoegen.",
+        "title": "Omvormer kiezen",
+        "description": "Op dit adres wordt meer dan één omvormer gemeld. Elke omvormer wordt afzonderlijk toegevoegd; kies welke je nu wilt toevoegen.",
         "data": {
           "inverter": "Omvormer"
         }
       },
       "reconfigure": {
-        "title": "De Solplanet-omvormer opnieuw configureren",
-        "description": "Wijzig het adres van de wifi-stick of het polling-interval. De stick op het adres moet dezelfde omvormer tonen.",
+        "title": "Solplanet-omvormer opnieuw configureren",
+        "description": "Wijzig het adres van de omvormer of het bijwerkinterval. Op het nieuwe adres moet dezelfde omvormer worden gemeld.",
         "data": {
           "host": "Host",
-          "interval": "Polling-interval (seconden)"
+          "interval": "Bijwerkinterval (seconden)"
         },
         "data_description": {
-          "host": "Hostnaam of IP-adres van de wifi-stick.",
-          "interval": "Hoe vaak Home Assistant nieuwe waarden van de stick uitleest."
+          "host": "Hostnaam of IP-adres van de omvormer.",
+          "interval": "Hoe vaak Home Assistant nieuwe waarden van de omvormer uitleest."
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbinden met de wifi-stick is mislukt. Controleer de host.",
-      "invalid_response": "Het apparaat reageerde, maar niet zoals een Solplanet-wifi-stick. Controleer de host.",
-      "no_inverters": "De wifi-stick toont geen enkele omvormer. Controleer of de omvormer is ingeschakeld en met de stick is verbonden.",
-      "wrong_device": "De wifi-stick op dit adres toont omvormers, maar niet de geconfigureerde. Voeg een andere omvormer toe als nieuw item om die te gebruiken.",
-      "unknown": "Er is een onverwachte fout opgetreden. Bekijk de logboeken voor details."
+      "cannot_connect": "Kan geen verbinding maken met de omvormer. Controleer de host.",
+      "invalid_response": "Het apparaat reageerde, maar niet als een Solplanet-omvormer. Controleer de host.",
+      "no_inverters": "Op dit adres wordt geen enkele omvormer gemeld. Controleer of de omvormer is ingeschakeld.",
+      "wrong_device": "Op dit adres worden omvormers gemeld, maar niet de geconfigureerde. Voeg een andere omvormer toe als nieuwe vermelding om die te gebruiken.",
+      "unknown": "Er is een onverwachte fout opgetreden. Raadpleeg de logboeken voor details."
     },
     "abort": {
       "already_configured": "Deze omvormer is al geconfigureerd.",
@@ -50,10 +50,10 @@
       "init": {
         "title": "Solplanet-opties",
         "data": {
-          "interval": "Polling-interval (seconden)"
+          "interval": "Bijwerkinterval (seconden)"
         },
         "data_description": {
-          "interval": "Hoe vaak Home Assistant nieuwe waarden van de stick uitleest."
+          "interval": "Hoe vaak Home Assistant nieuwe waarden van de omvormer uitleest."
         }
       }
     }
@@ -68,27 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Serienummer van de wifi-stick"
-      },
-      "dongle_model": {
-        "name": "Model van de wifi-stick"
-      },
-      "dongle_software_version": {
-        "name": "Firmware van de wifi-stick"
-      },
-      "dongle_hardware_version": {
-        "name": "Hardwareversie van de wifi-stick"
-      },
-      "protocol_version": {
-        "name": "Protocolversie"
-      },
-      "wifi_ssid": {
-        "name": "Wifi-netwerk"
-      },
-      "wifi_signal": {
-        "name": "Wifi-signaalsterkte"
-      },
       "master_firmware": {
         "name": "Master-firmware"
       },
@@ -96,7 +75,7 @@
         "name": "Slave-firmware"
       },
       "security_firmware": {
-        "name": "Beveiligingsfirmware"
+        "name": "Veiligheidsfirmware"
       },
       "status": {
         "name": "Status",
@@ -104,11 +83,65 @@
           "wait": "Wachten",
           "normal": "Normaal",
           "fault": "Storing",
-          "checking": "Controleren"
+          "checking": "Controle"
         }
       },
-      "error_code": {
-        "name": "Foutcode"
+      "error": {
+        "name": "Fout",
+        "state": {
+          "no_error": "Geen fout",
+          "master_slave_communication": "Communicatiefout tussen master en slave",
+          "eeprom": "Lees-/schrijffout EEPROM",
+          "relay_check": "Relaiscontrole mislukt",
+          "dc_injection_high": "Gelijkstroominjectie te hoog",
+          "auto_test": "Automatische test mislukt",
+          "dc_bus_voltage_high": "DC-busspanning te hoog",
+          "voltage_reference": "Interne referentiespanning afwijkend",
+          "ac_current_sensor": "Storing AC-stroomsensor",
+          "residual_current_device": "Storing aardlekschakelaar",
+          "device_fault": "Apparaatstoring",
+          "master_slave_version_mismatch": "Firmwareverschil tussen master en slave",
+          "rocof": "Storing frequentieveranderingssnelheid",
+          "grid_frequency_out_of_range": "Netfrequentie buiten bereik",
+          "grid_voltage_out_of_range": "Netspanning buiten bereik",
+          "grid_lost": "Netuitval",
+          "residual_current": "Lekstroom",
+          "pv_overvoltage": "PV-overspanning",
+          "insulation_fault": "Isolatiefout",
+          "fan_locked": "Ventilator geblokkeerd",
+          "overtemperature": "Oververhitting omvormer",
+          "master_slave_grid_voltage": "Afwijkende netspanning tussen master en slave",
+          "master_slave_grid_frequency": "Afwijkende netfrequentie tussen master en slave",
+          "master_slave_ground_current": "Afwijkende aardstroom tussen master en slave",
+          "master_slave_dc_injection": "Afwijkende gelijkstroominjectie tussen master en slave",
+          "master_slave_grid_frequency_voltage": "Afwijkende netfrequentie en netspanning tussen master en slave",
+          "dc_bus_high": "Hoge DC-busspanning",
+          "master_slave_consistency": "Afwijking tussen master en slave",
+          "average_voltage_10_minutes": "Storing gemiddelde spanning over 10 minuten",
+          "pv1_surge_protection": "Storing overspanningsbeveiliging PV1",
+          "pv2_surge_protection": "Storing overspanningsbeveiliging PV2",
+          "fuse": "Zekeringstoring",
+          "neutral_lost": "Nulleider onderbroken",
+          "insulation_check_before_current": "Isolatiecontrole mislukt vóór constante stroom",
+          "insulation_check_voltage_range": "Spanning van isolatiecontrole buiten bereik",
+          "insulation_check_relay": "Isolatiecontrole mislukt bij omschakelen van relais",
+          "residual_current_30ma": "Aardlekbeveiliging bij 30 mA",
+          "residual_current_60ma": "Aardlekbeveiliging bij 60 mA",
+          "residual_current_150ma": "Aardlekbeveiliging bij 150 mA",
+          "pv1_string_current": "Afwijkende stringstroom PV1",
+          "pv2_string_current": "Afwijkende stringstroom PV2",
+          "demand_response_communication": "Communicatiefout vraagsturing",
+          "demand_response_disconnection": "Afgeschakeld door vraagsturing",
+          "l_pe_short_circuit": "Kortsluiting tussen L en PE",
+          "pv_input_mode": "Fout in PV-ingangsmodus",
+          "pe_connection": "Storing PE-aansluiting",
+          "pv_reversed": "PV-ingang omgepoold",
+          "external_input": "Storing externe ingang",
+          "afci_self_test": "Zelftest vlamboogdetectie mislukt",
+          "arc_fault": "PV-vlamboogstoring",
+          "parallel_communication": "Storing parallelle communicatie",
+          "unknown_error": "Onbekende fout"
+        }
       },
       "warning_code": {
         "name": "Waarschuwingscode"
@@ -141,16 +174,16 @@
         "name": "Bedrijfsuren"
       },
       "phase_voltage": {
-        "name": "Spanning fase {number}"
+        "name": "Spanning L{number}"
       },
       "phase_current": {
-        "name": "Stroom fase {number}"
+        "name": "Stroom L{number}"
       },
       "phase_power": {
-        "name": "Vermogen fase {number}"
+        "name": "Vermogen L{number}"
       },
       "phase_reactive_power": {
-        "name": "Blindvermogen fase {number}"
+        "name": "Blindvermogen L{number}"
       },
       "mppt_voltage": {
         "name": "Spanning MPPT {number}"
@@ -165,13 +198,13 @@
   },
   "exceptions": {
     "update_failed": {
-      "message": "De waarden van de Solplanet-omvormer konden niet worden uitgelezen."
+      "message": "Kan de waarden van de Solplanet-omvormer niet uitlezen."
     },
     "no_inverters": {
-      "message": "De wifi-stick toont geen enkele omvormer."
+      "message": "Op het geconfigureerde adres wordt geen enkele omvormer gemeld."
     },
     "inverter_not_listed": {
-      "message": "De wifi-stick toont de geconfigureerde omvormer niet."
+      "message": "De geconfigureerde omvormer wordt niet op zijn adres gemeld."
     }
   }
 }

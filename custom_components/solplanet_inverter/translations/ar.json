@@ -3,45 +3,45 @@
     "step": {
       "user": {
         "title": "الاتصال بعاكس Solplanet",
-        "description": "أدخل عنوان وحدة Wi-Fi (مسجّل البيانات) الخاصة بعاكس Solplanet على شبكتك المحلية.",
+        "description": "أدخل عنوان عاكس Solplanet على شبكتك المحلية.",
         "data": {
           "host": "المضيف",
-          "interval": "الفاصل الزمني للاستطلاع (بالثواني)"
+          "interval": "الفاصل الزمني للاستعلام (بالثواني)"
         },
         "data_description": {
-          "host": "اسم المضيف أو عنوان IP لوحدة Wi-Fi.",
-          "interval": "عدد المرات التي يقرأ فيها Home Assistant القيم الجديدة من الوحدة."
+          "host": "اسم المضيف أو عنوان IP للعاكس.",
+          "interval": "مدى تكرار قراءة Home Assistant للقيم الجديدة من العاكس."
         }
       },
       "inverter": {
         "title": "اختيار العاكس",
-        "description": "تعرض وحدة Wi-Fi أكثر من عاكس واحد. يُضاف كل عاكس على حدة؛ اختر العاكس الذي تريد إضافته الآن.",
+        "description": "يظهر أكثر من عاكس على هذا العنوان. يُضاف كل عاكس على حدة؛ اختر العاكس الذي تريد إضافته الآن.",
         "data": {
           "inverter": "العاكس"
         }
       },
       "reconfigure": {
         "title": "إعادة تهيئة عاكس Solplanet",
-        "description": "غيّر عنوان وحدة Wi-Fi أو الفاصل الزمني للاستطلاع. يجب أن تعرض الوحدة في هذا العنوان العاكس نفسه.",
+        "description": "غيّر عنوان العاكس أو الفاصل الزمني للاستعلام. يجب أن يظهر العاكس نفسه على العنوان الجديد.",
         "data": {
           "host": "المضيف",
-          "interval": "الفاصل الزمني للاستطلاع (بالثواني)"
+          "interval": "الفاصل الزمني للاستعلام (بالثواني)"
         },
         "data_description": {
-          "host": "اسم المضيف أو عنوان IP لوحدة Wi-Fi.",
-          "interval": "عدد المرات التي يقرأ فيها Home Assistant القيم الجديدة من الوحدة."
+          "host": "اسم المضيف أو عنوان IP للعاكس.",
+          "interval": "مدى تكرار قراءة Home Assistant للقيم الجديدة من العاكس."
         }
       }
     },
     "error": {
-      "cannot_connect": "فشل الاتصال بوحدة Wi-Fi. تحقق من المضيف.",
-      "invalid_response": "استجاب الجهاز، لكن ليس كما تستجيب وحدة Wi-Fi من Solplanet. تحقق من المضيف.",
-      "no_inverters": "لا تعرض وحدة Wi-Fi أي عاكس. تأكد من أن العاكس يعمل ومتصل بالوحدة.",
-      "wrong_device": "تعرض وحدة Wi-Fi في هذا العنوان عواكس، لكن العاكس المهيأ ليس من بينها. لاستخدام عاكس آخر، أضفه كإدخال جديد.",
-      "unknown": "حدث خطأ غير متوقع. راجع السجلات لمعرفة التفاصيل."
+      "cannot_connect": "تعذّر الاتصال بالعاكس. تحقّق من المضيف.",
+      "invalid_response": "استجاب الجهاز، لكن ليس كعاكس من Solplanet. تحقّق من المضيف.",
+      "no_inverters": "لا يظهر أي عاكس على هذا العنوان. تحقّق من أن العاكس قيد التشغيل.",
+      "wrong_device": "تظهر عواكس على هذا العنوان، لكن العاكس المهيأ ليس من بينها. لاستخدام عاكس آخر، أضفه كإدخال جديد.",
+      "unknown": "حدث خطأ غير متوقع. راجع السجلات لمزيد من التفاصيل."
     },
     "abort": {
-      "already_configured": "هذا العاكس مهيأ مسبقًا.",
+      "already_configured": "هذا العاكس مهيأ بالفعل.",
       "reconfigure_successful": "تم تحديث التهيئة."
     }
   },
@@ -50,10 +50,10 @@
       "init": {
         "title": "خيارات Solplanet",
         "data": {
-          "interval": "الفاصل الزمني للاستطلاع (بالثواني)"
+          "interval": "الفاصل الزمني للاستعلام (بالثواني)"
         },
         "data_description": {
-          "interval": "عدد المرات التي يقرأ فيها Home Assistant القيم الجديدة من الوحدة."
+          "interval": "مدى تكرار قراءة Home Assistant للقيم الجديدة من العاكس."
         }
       }
     }
@@ -63,40 +63,19 @@
       "name": "عاكس Solplanet"
     },
     "inverter_model": {
-      "name": "عاكس {model}"
+      "name": "العاكس {model}"
     }
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "الرقم التسلسلي لوحدة Wi-Fi"
-      },
-      "dongle_model": {
-        "name": "طراز وحدة Wi-Fi"
-      },
-      "dongle_software_version": {
-        "name": "البرنامج الثابت لوحدة Wi-Fi"
-      },
-      "dongle_hardware_version": {
-        "name": "إصدار عتاد وحدة Wi-Fi"
-      },
-      "protocol_version": {
-        "name": "إصدار البروتوكول"
-      },
-      "wifi_ssid": {
-        "name": "شبكة Wi-Fi"
-      },
-      "wifi_signal": {
-        "name": "قوة إشارة Wi-Fi"
-      },
       "master_firmware": {
-        "name": "البرنامج الثابت الرئيسي"
+        "name": "البرنامج الثابت للمتحكم الرئيسي"
       },
       "slave_firmware": {
-        "name": "البرنامج الثابت التابع"
+        "name": "البرنامج الثابت للمتحكم الفرعي"
       },
       "security_firmware": {
-        "name": "البرنامج الثابت للأمان"
+        "name": "البرنامج الثابت للسلامة"
       },
       "status": {
         "name": "الحالة",
@@ -104,11 +83,65 @@
           "wait": "في الانتظار",
           "normal": "طبيعي",
           "fault": "عطل",
-          "checking": "جارٍ الفحص"
+          "checking": "فحص"
         }
       },
-      "error_code": {
-        "name": "رمز الخطأ"
+      "error": {
+        "name": "الخطأ",
+        "state": {
+          "no_error": "لا يوجد خطأ",
+          "master_slave_communication": "فشل الاتصال بين المتحكمين الرئيسي والفرعي",
+          "eeprom": "فشل القراءة أو الكتابة في ذاكرة EEPROM",
+          "relay_check": "فشل فحص المرحّلات",
+          "dc_injection_high": "حقن تيار مستمر مرتفع جدًا",
+          "auto_test": "فشل الاختبار التلقائي",
+          "dc_bus_voltage_high": "جهد ناقل التيار المستمر مرتفع جدًا",
+          "voltage_reference": "جهد مرجعي داخلي غير طبيعي",
+          "ac_current_sensor": "عطل في مستشعر التيار المتردد",
+          "residual_current_device": "عطل في جهاز التيار المتبقي",
+          "device_fault": "عطل في الجهاز",
+          "master_slave_version_mismatch": "عدم تطابق البرنامج الثابت بين المتحكمين الرئيسي والفرعي",
+          "rocof": "عطل في معدل تغيّر التردد",
+          "grid_frequency_out_of_range": "تردد الشبكة خارج النطاق",
+          "grid_voltage_out_of_range": "جهد الشبكة خارج النطاق",
+          "grid_lost": "انقطاع الشبكة",
+          "residual_current": "عطل التيار المتبقي",
+          "pv_overvoltage": "جهد زائد كهروضوئي",
+          "insulation_fault": "عطل في العزل",
+          "fan_locked": "انحشار المروحة",
+          "overtemperature": "ارتفاع درجة حرارة العاكس",
+          "master_slave_grid_voltage": "اختلاف جهد الشبكة بين المتحكمين الرئيسي والفرعي",
+          "master_slave_grid_frequency": "اختلاف تردد الشبكة بين المتحكمين الرئيسي والفرعي",
+          "master_slave_ground_current": "اختلاف التيار الأرضي بين المتحكمين الرئيسي والفرعي",
+          "master_slave_dc_injection": "اختلاف حقن التيار المستمر بين المتحكمين الرئيسي والفرعي",
+          "master_slave_grid_frequency_voltage": "اختلاف تردد الشبكة وجهدها بين المتحكمين الرئيسي والفرعي",
+          "dc_bus_high": "جهد مرتفع في ناقل التيار المستمر",
+          "master_slave_consistency": "عدم توافق بين المتحكمين الرئيسي والفرعي",
+          "average_voltage_10_minutes": "عطل في متوسط الجهد على مدى 10 دقائق",
+          "pv1_surge_protection": "عطل في الحماية من زيادة الجهد PV1",
+          "pv2_surge_protection": "عطل في الحماية من زيادة الجهد PV2",
+          "fuse": "عطل في المصهر",
+          "neutral_lost": "فقدان الموصل المحايد",
+          "insulation_check_before_current": "فشل فحص العزل قبل التيار الثابت",
+          "insulation_check_voltage_range": "جهد فحص العزل خارج النطاق",
+          "insulation_check_relay": "فشل فحص العزل أثناء تبديل المرحّلات",
+          "residual_current_30ma": "حماية التيار المتبقي عند 30 مللي أمبير",
+          "residual_current_60ma": "حماية التيار المتبقي عند 60 مللي أمبير",
+          "residual_current_150ma": "حماية التيار المتبقي عند 150 مللي أمبير",
+          "pv1_string_current": "تيار غير طبيعي في سلسلة PV1",
+          "pv2_string_current": "تيار غير طبيعي في سلسلة PV2",
+          "demand_response_communication": "فشل اتصال الاستجابة للطلب",
+          "demand_response_disconnection": "الفصل بسبب الاستجابة للطلب",
+          "l_pe_short_circuit": "دائرة قصر بين L و PE",
+          "pv_input_mode": "خطأ في وضع مدخل الألواح الكهروضوئية",
+          "pe_connection": "عطل في توصيل PE",
+          "pv_reversed": "مدخل كهروضوئي معكوس",
+          "external_input": "عطل في المدخل الخارجي",
+          "afci_self_test": "فشل الاختبار الذاتي لكشف القوس الكهربائي",
+          "arc_fault": "عطل قوس كهربائي كهروضوئي",
+          "parallel_communication": "عطل في الاتصال المتوازي",
+          "unknown_error": "خطأ غير معروف"
+        }
       },
       "warning_code": {
         "name": "رمز التحذير"
@@ -141,16 +174,16 @@
         "name": "ساعات التشغيل"
       },
       "phase_voltage": {
-        "name": "جهد الطور {number}"
+        "name": "جهد الطور L{number}"
       },
       "phase_current": {
-        "name": "تيار الطور {number}"
+        "name": "تيار الطور L{number}"
       },
       "phase_power": {
-        "name": "قدرة الطور {number}"
+        "name": "قدرة الطور L{number}"
       },
       "phase_reactive_power": {
-        "name": "القدرة غير الفعالة للطور {number}"
+        "name": "القدرة غير الفعالة للطور L{number}"
       },
       "mppt_voltage": {
         "name": "جهد MPPT {number}"
@@ -165,13 +198,13 @@
   },
   "exceptions": {
     "update_failed": {
-      "message": "فشلت قراءة قيم عاكس Solplanet."
+      "message": "تعذّرت قراءة قيم عاكس Solplanet."
     },
     "no_inverters": {
-      "message": "لا تعرض وحدة Wi-Fi أي عاكس."
+      "message": "لا يظهر أي عاكس على العنوان المهيأ."
     },
     "inverter_not_listed": {
-      "message": "لا تعرض وحدة Wi-Fi العاكس المهيأ."
+      "message": "لا يظهر العاكس المهيأ على عنوانه."
     }
   }
 }

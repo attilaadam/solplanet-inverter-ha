@@ -1,4 +1,4 @@
-"""Sensors of a Solplanet inverter and of the Wi-Fi stick that serves it."""
+"""Sensors of a Solplanet inverter."""
 
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
-    SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
     UnitOfApparentPower,
     UnitOfElectricCurrent,
@@ -36,14 +35,14 @@ from .const import DOMAIN
 from .coordinator import SolplanetConfigEntry
 from .data import SolplanetData
 from .entity import SolplanetEntity, entity_unique_id
-from .models import INVERTER_STATES, DongleInfo, InverterData, InverterInfo, WlanInfo
+from .models import INVERTER_ERRORS, INVERTER_STATES, InverterData, InverterInfo
 
 PARALLEL_UPDATES = 0
 
 _MAX_MPPT_INPUTS: Final = 12
 _PHASES: Final = 3
 
-type _Source = DongleInfo | WlanInfo | InverterInfo | InverterData
+type _Source = InverterInfo | InverterData
 type _SourceFn = Callable[[SolplanetData], _Source | None]
 
 
@@ -150,26 +149,6 @@ def _numbered(
         )
 
 
-DONGLE_SENSORS: Final = (
-    _sensor("dongle_serial_number", _DIAGNOSTIC, attribute="serial_number"),
-    _sensor("dongle_model", _DIAGNOSTIC, attribute="model"),
-    _sensor("dongle_software_version", _DIAGNOSTIC, attribute="software_version"),
-    _sensor("dongle_hardware_version", _DIAGNOSTIC, attribute="hardware_version"),
-    _sensor("protocol_version", _DIAGNOSTIC),
-)
-
-WLAN_SENSORS: Final = (
-    _sensor("ssid", _DIAGNOSTIC, translation_key="wifi_ssid"),
-    _sensor(
-        "signal_strength",
-        _DIAGNOSTIC,
-        translation_key="wifi_signal",
-        native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
-        state_class=SensorStateClass.MEASUREMENT,
-    ),
-)
-
 INVERTER_INFO_SENSORS: Final = (
     _sensor("master_firmware", _DIAGNOSTIC),
     _sensor("slave_firmware", _DIAGNOSTIC),
@@ -178,7 +157,7 @@ INVERTER_INFO_SENSORS: Final = (
 
 INVERTER_SENSORS: Final = (
     _enum("status", INVERTER_STATES),
-    _sensor("error_code", _DIAGNOSTIC),
+    _enum("error", INVERTER_ERRORS),
     _sensor("warning_code", _DIAGNOSTIC),
     _sensor("ac_power", _POWER),
     _sensor("apparent_power", _APPARENT_POWER),
@@ -216,8 +195,6 @@ type _SensorGroup = tuple[tuple[SolplanetSensorEntityDescription, ...], _SourceF
 SENSOR_GROUPS: Final[tuple[_SensorGroup, ...]] = (
     (INVERTER_INFO_SENSORS, attrgetter("inverter")),
     (INVERTER_SENSORS, attrgetter("telemetry")),
-    (DONGLE_SENSORS, attrgetter("dongle")),
-    (WLAN_SENSORS, attrgetter("wlan")),
 )
 
 

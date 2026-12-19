@@ -2,95 +2,74 @@
   "config": {
     "step": {
       "user": {
-        "title": "Koble til en Solplanet-vekselretter",
-        "description": "Oppgi adressen til Wi-Fi-dongelen (dataloggeren) for Solplanet-vekselretteren din på det lokale nettverket.",
+        "title": "Koble til en Solplanet-inverter",
+        "description": "Oppgi adressen til Solplanet-inverteren din på det lokale nettverket.",
         "data": {
           "host": "Vert",
           "interval": "Oppdateringsintervall (sekunder)"
         },
         "data_description": {
-          "host": "Vertsnavnet eller IP-adressen til Wi-Fi-dongelen.",
-          "interval": "Hvor ofte Home Assistant leser nye verdier fra dongelen."
+          "host": "Vertsnavn eller IP-adresse for inverteren.",
+          "interval": "Hvor ofte Home Assistant leser nye verdier fra inverteren."
         }
       },
       "inverter": {
-        "title": "Velg vekselretteren",
-        "description": "Wi-Fi-dongelen viser mer enn én vekselretter. Hver vekselretter legges til for seg; velg den som skal legges til nå.",
+        "title": "Velg inverter",
+        "description": "Mer enn én inverter rapporteres på denne adressen. Hver inverter legges til for seg; velg den som skal legges til nå.",
         "data": {
-          "inverter": "Vekselretter"
+          "inverter": "Inverter"
         }
       },
       "reconfigure": {
-        "title": "Konfigurer Solplanet-vekselretteren på nytt",
-        "description": "Endre adressen til Wi-Fi-dongelen eller oppdateringsintervallet. Dongelen på adressen må vise den samme vekselretteren.",
+        "title": "Konfigurer Solplanet-inverteren på nytt",
+        "description": "Endre adressen til inverteren eller oppdateringsintervallet. Den samme inverteren må rapporteres på den nye adressen.",
         "data": {
           "host": "Vert",
           "interval": "Oppdateringsintervall (sekunder)"
         },
         "data_description": {
-          "host": "Vertsnavnet eller IP-adressen til Wi-Fi-dongelen.",
-          "interval": "Hvor ofte Home Assistant leser nye verdier fra dongelen."
+          "host": "Vertsnavn eller IP-adresse for inverteren.",
+          "interval": "Hvor ofte Home Assistant leser nye verdier fra inverteren."
         }
       }
     },
     "error": {
-      "cannot_connect": "Kunne ikke koble til Wi-Fi-dongelen. Kontroller verten.",
-      "invalid_response": "Enheten svarte, men ikke som en Solplanet Wi-Fi-dongle. Kontroller verten.",
-      "no_inverters": "Wi-Fi-dongelen viser ingen vekselretter. Kontroller at vekselretteren er slått på og koblet til dongelen.",
-      "wrong_device": "Wi-Fi-dongelen på denne adressen viser vekselrettere, men ikke den konfigurerte. Hvis du vil bruke en annen vekselretter, legger du den til som en ny oppføring.",
+      "cannot_connect": "Kunne ikke koble til inverteren. Kontroller verten.",
+      "invalid_response": "Enheten svarte, men ikke som en Solplanet-inverter. Kontroller verten.",
+      "no_inverters": "Ingen inverter rapporteres på denne adressen. Kontroller at inverteren er slått på.",
+      "wrong_device": "Invertere rapporteres på denne adressen, men ikke den konfigurerte. Legg til den andre inverteren som en ny oppføring hvis du vil bruke den.",
       "unknown": "Det oppstod en uventet feil. Se loggene for detaljer."
     },
     "abort": {
-      "already_configured": "Denne vekselretteren er allerede konfigurert.",
-      "reconfigure_successful": "Konfigurasjonen ble oppdatert."
+      "already_configured": "Denne inverteren er allerede konfigurert.",
+      "reconfigure_successful": "Konfigurasjonen er oppdatert."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Alternativer for Solplanet",
+        "title": "Solplanet-alternativer",
         "data": {
           "interval": "Oppdateringsintervall (sekunder)"
         },
         "data_description": {
-          "interval": "Hvor ofte Home Assistant leser nye verdier fra dongelen."
+          "interval": "Hvor ofte Home Assistant leser nye verdier fra inverteren."
         }
       }
     }
   },
   "device": {
     "inverter": {
-      "name": "Solplanet-vekselretter"
+      "name": "Solplanet-inverter"
     },
     "inverter_model": {
-      "name": "Vekselretter {model}"
+      "name": "Inverter {model}"
     }
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Serienummeret til Wi-Fi-dongelen"
-      },
-      "dongle_model": {
-        "name": "Modellen til Wi-Fi-dongelen"
-      },
-      "dongle_software_version": {
-        "name": "Fastvaren til Wi-Fi-dongelen"
-      },
-      "dongle_hardware_version": {
-        "name": "Maskinvareversjonen til Wi-Fi-dongelen"
-      },
-      "protocol_version": {
-        "name": "Protokollversjon"
-      },
-      "wifi_ssid": {
-        "name": "Wi-Fi-nettverk"
-      },
-      "wifi_signal": {
-        "name": "Wi-Fi-signalstyrke"
-      },
       "master_firmware": {
-        "name": "Hovedfastvare"
+        "name": "Masterfastvare"
       },
       "slave_firmware": {
         "name": "Slavefastvare"
@@ -107,8 +86,62 @@
           "checking": "Kontrollerer"
         }
       },
-      "error_code": {
-        "name": "Feilkode"
+      "error": {
+        "name": "Feil",
+        "state": {
+          "no_error": "Ingen feil",
+          "master_slave_communication": "Kommunikasjonsfeil mellom master og slave",
+          "eeprom": "Lese-/skrivefeil i EEPROM",
+          "relay_check": "Relétest mislyktes",
+          "dc_injection_high": "For høy DC-injeksjon",
+          "auto_test": "Automatisk test mislyktes",
+          "dc_bus_voltage_high": "For høy DC-bussspenning",
+          "voltage_reference": "Unormal intern referansespenning",
+          "ac_current_sensor": "Feil på AC-strømsensor",
+          "residual_current_device": "Feil på jordfeilbryter",
+          "device_fault": "Enhetsfeil",
+          "master_slave_version_mismatch": "Fastvareavvik mellom master og slave",
+          "rocof": "Feil i frekvensendringsrate",
+          "grid_frequency_out_of_range": "Nettfrekvens utenfor område",
+          "grid_voltage_out_of_range": "Nettspenning utenfor område",
+          "grid_lost": "Nettutfall",
+          "residual_current": "Jordfeilstrøm",
+          "pv_overvoltage": "PV-overspenning",
+          "insulation_fault": "Isolasjonsfeil",
+          "fan_locked": "Vifte blokkert",
+          "overtemperature": "Overtemperatur i inverteren",
+          "master_slave_grid_voltage": "Avvikende nettspenning mellom master og slave",
+          "master_slave_grid_frequency": "Avvikende nettfrekvens mellom master og slave",
+          "master_slave_ground_current": "Avvikende jordstrøm mellom master og slave",
+          "master_slave_dc_injection": "Avvikende DC-injeksjon mellom master og slave",
+          "master_slave_grid_frequency_voltage": "Avvikende nettfrekvens og nettspenning mellom master og slave",
+          "dc_bus_high": "Høy DC-bussspenning",
+          "master_slave_consistency": "Avvik mellom master og slave",
+          "average_voltage_10_minutes": "Feil i 10-minutters middelspenning",
+          "pv1_surge_protection": "Feil på overspenningsvern PV1",
+          "pv2_surge_protection": "Feil på overspenningsvern PV2",
+          "fuse": "Sikringsfeil",
+          "neutral_lost": "Brudd i nøytralleder",
+          "insulation_check_before_current": "Isolasjonstest mislyktes før konstant strøm",
+          "insulation_check_voltage_range": "Isolasjonstestens spenning utenfor område",
+          "insulation_check_relay": "Isolasjonstest mislyktes ved reléomkobling",
+          "residual_current_30ma": "Jordfeilvern ved 30 mA",
+          "residual_current_60ma": "Jordfeilvern ved 60 mA",
+          "residual_current_150ma": "Jordfeilvern ved 150 mA",
+          "pv1_string_current": "Unormal strengstrøm PV1",
+          "pv2_string_current": "Unormal strengstrøm PV2",
+          "demand_response_communication": "Kommunikasjonsfeil i forbruksstyring",
+          "demand_response_disconnection": "Frakoblet av forbruksstyring",
+          "l_pe_short_circuit": "Kortslutning mellom L og PE",
+          "pv_input_mode": "Feil i PV-inngangsmodus",
+          "pe_connection": "Feil i PE-tilkobling",
+          "pv_reversed": "Omvendt PV-inngang",
+          "external_input": "Feil på ekstern inngang",
+          "afci_self_test": "Selvtest av lysbuedeteksjon mislyktes",
+          "arc_fault": "PV-lysbuefeil",
+          "parallel_communication": "Feil i parallellkommunikasjon",
+          "unknown_error": "Ukjent feil"
+        }
       },
       "warning_code": {
         "name": "Advarselskode"
@@ -123,7 +156,7 @@
         "name": "Reaktiv effekt"
       },
       "energy_total": {
-        "name": "Produsert energi totalt"
+        "name": "Total produsert energi"
       },
       "energy_today": {
         "name": "Produsert energi i dag"
@@ -141,37 +174,37 @@
         "name": "Driftstimer"
       },
       "phase_voltage": {
-        "name": "Fase {number} spenning"
+        "name": "Spenning L{number}"
       },
       "phase_current": {
-        "name": "Fase {number} strøm"
+        "name": "Strøm L{number}"
       },
       "phase_power": {
-        "name": "Fase {number} effekt"
+        "name": "Effekt L{number}"
       },
       "phase_reactive_power": {
-        "name": "Fase {number} reaktiv effekt"
+        "name": "Reaktiv effekt L{number}"
       },
       "mppt_voltage": {
-        "name": "MPPT {number} spenning"
+        "name": "Spenning MPPT {number}"
       },
       "mppt_current": {
-        "name": "MPPT {number} strøm"
+        "name": "Strøm MPPT {number}"
       },
       "mppt_power": {
-        "name": "MPPT {number} effekt"
+        "name": "Effekt MPPT {number}"
       }
     }
   },
   "exceptions": {
     "update_failed": {
-      "message": "Kunne ikke lese verdiene fra Solplanet-vekselretteren."
+      "message": "Kunne ikke lese verdiene fra Solplanet-inverteren."
     },
     "no_inverters": {
-      "message": "Wi-Fi-dongelen viser ingen vekselretter."
+      "message": "Ingen inverter rapporteres på den konfigurerte adressen."
     },
     "inverter_not_listed": {
-      "message": "Wi-Fi-dongelen viser ikke den konfigurerte vekselretteren."
+      "message": "Den konfigurerte inverteren rapporteres ikke på sin adresse."
     }
   }
 }

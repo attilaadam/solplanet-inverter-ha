@@ -3,41 +3,41 @@
     "step": {
       "user": {
         "title": "Connessione a un inverter Solplanet",
-        "description": "Inserisci l'indirizzo della chiavetta Wi-Fi (registratore di dati) del tuo inverter Solplanet nella rete locale.",
+        "description": "Inserisci l'indirizzo del tuo inverter Solplanet nella rete locale.",
         "data": {
           "host": "Host",
           "interval": "Intervallo di interrogazione (secondi)"
         },
         "data_description": {
-          "host": "Nome host o indirizzo IP della chiavetta Wi-Fi.",
-          "interval": "Frequenza con cui Home Assistant legge i nuovi valori dalla chiavetta."
+          "host": "Nome host o indirizzo IP dell'inverter.",
+          "interval": "Con quale frequenza Home Assistant legge i nuovi valori dall'inverter."
         }
       },
       "inverter": {
         "title": "Scegli l'inverter",
-        "description": "La chiavetta Wi-Fi elenca più di un inverter. Ogni inverter viene aggiunto separatamente; scegli quello da aggiungere ora.",
+        "description": "A questo indirizzo risulta più di un inverter. Ogni inverter viene aggiunto separatamente; scegli quello da aggiungere ora.",
         "data": {
           "inverter": "Inverter"
         }
       },
       "reconfigure": {
         "title": "Riconfigura l'inverter Solplanet",
-        "description": "Modifica l'indirizzo della chiavetta Wi-Fi o l'intervallo di interrogazione. La chiavetta a quell'indirizzo deve elencare lo stesso inverter.",
+        "description": "Modifica l'indirizzo dell'inverter o l'intervallo di interrogazione. Al nuovo indirizzo deve risultare lo stesso inverter.",
         "data": {
           "host": "Host",
           "interval": "Intervallo di interrogazione (secondi)"
         },
         "data_description": {
-          "host": "Nome host o indirizzo IP della chiavetta Wi-Fi.",
-          "interval": "Frequenza con cui Home Assistant legge i nuovi valori dalla chiavetta."
+          "host": "Nome host o indirizzo IP dell'inverter.",
+          "interval": "Con quale frequenza Home Assistant legge i nuovi valori dall'inverter."
         }
       }
     },
     "error": {
-      "cannot_connect": "Impossibile connettersi alla chiavetta Wi-Fi. Controlla l'host.",
-      "invalid_response": "Il dispositivo ha risposto, ma non come una chiavetta Wi-Fi Solplanet. Controlla l'host.",
-      "no_inverters": "La chiavetta Wi-Fi non elenca alcun inverter. Controlla che l'inverter sia acceso e collegato alla chiavetta.",
-      "wrong_device": "La chiavetta Wi-Fi a questo indirizzo elenca degli inverter, ma non quello configurato. Per usare un altro inverter, aggiungilo come nuova voce.",
+      "cannot_connect": "Impossibile connettersi all'inverter. Controlla l'host.",
+      "invalid_response": "Il dispositivo ha risposto, ma non come un inverter Solplanet. Controlla l'host.",
+      "no_inverters": "A questo indirizzo non risulta alcun inverter. Verifica che l'inverter sia acceso.",
+      "wrong_device": "A questo indirizzo risultano degli inverter, ma non quello configurato. Per usare un altro inverter, aggiungilo come nuova voce.",
       "unknown": "Si è verificato un errore imprevisto. Consulta i registri per i dettagli."
     },
     "abort": {
@@ -48,12 +48,12 @@
   "options": {
     "step": {
       "init": {
-        "title": "Opzioni di Solplanet",
+        "title": "Opzioni Solplanet",
         "data": {
           "interval": "Intervallo di interrogazione (secondi)"
         },
         "data_description": {
-          "interval": "Frequenza con cui Home Assistant legge i nuovi valori dalla chiavetta."
+          "interval": "Con quale frequenza Home Assistant legge i nuovi valori dall'inverter."
         }
       }
     }
@@ -68,32 +68,11 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Numero di serie della chiavetta Wi-Fi"
-      },
-      "dongle_model": {
-        "name": "Modello della chiavetta Wi-Fi"
-      },
-      "dongle_software_version": {
-        "name": "Firmware della chiavetta Wi-Fi"
-      },
-      "dongle_hardware_version": {
-        "name": "Versione hardware della chiavetta Wi-Fi"
-      },
-      "protocol_version": {
-        "name": "Versione del protocollo"
-      },
-      "wifi_ssid": {
-        "name": "Rete Wi-Fi"
-      },
-      "wifi_signal": {
-        "name": "Intensità del segnale Wi-Fi"
-      },
       "master_firmware": {
-        "name": "Firmware principale"
+        "name": "Firmware master"
       },
       "slave_firmware": {
-        "name": "Firmware secondario"
+        "name": "Firmware slave"
       },
       "security_firmware": {
         "name": "Firmware di sicurezza"
@@ -104,11 +83,65 @@
           "wait": "In attesa",
           "normal": "Normale",
           "fault": "Guasto",
-          "checking": "Verifica in corso"
+          "checking": "Verifica"
         }
       },
-      "error_code": {
-        "name": "Codice di errore"
+      "error": {
+        "name": "Errore",
+        "state": {
+          "no_error": "Nessun errore",
+          "master_slave_communication": "Errore di comunicazione master-slave",
+          "eeprom": "Errore di lettura/scrittura della EEPROM",
+          "relay_check": "Verifica dei relè non riuscita",
+          "dc_injection_high": "Iniezione di corrente continua eccessiva",
+          "auto_test": "Test automatico non riuscito",
+          "dc_bus_voltage_high": "Tensione del bus CC troppo alta",
+          "voltage_reference": "Tensione di riferimento interna anomala",
+          "ac_current_sensor": "Guasto del sensore di corrente CA",
+          "residual_current_device": "Guasto del dispositivo differenziale",
+          "device_fault": "Guasto del dispositivo",
+          "master_slave_version_mismatch": "Firmware master-slave non corrispondente",
+          "rocof": "Guasto della velocità di variazione della frequenza",
+          "grid_frequency_out_of_range": "Frequenza di rete fuori dai limiti",
+          "grid_voltage_out_of_range": "Tensione di rete fuori dai limiti",
+          "grid_lost": "Mancanza rete",
+          "residual_current": "Guasto da corrente differenziale",
+          "pv_overvoltage": "Sovratensione FV",
+          "insulation_fault": "Guasto di isolamento",
+          "fan_locked": "Ventola bloccata",
+          "overtemperature": "Sovratemperatura dell'inverter",
+          "master_slave_grid_voltage": "Tensione di rete diversa tra master e slave",
+          "master_slave_grid_frequency": "Frequenza di rete diversa tra master e slave",
+          "master_slave_ground_current": "Corrente di terra diversa tra master e slave",
+          "master_slave_dc_injection": "Iniezione di corrente continua diversa tra master e slave",
+          "master_slave_grid_frequency_voltage": "Frequenza e tensione di rete diverse tra master e slave",
+          "dc_bus_high": "Tensione del bus CC elevata",
+          "master_slave_consistency": "Incoerenza tra master e slave",
+          "average_voltage_10_minutes": "Guasto della tensione media su 10 minuti",
+          "pv1_surge_protection": "Guasto della protezione da sovratensioni FV1",
+          "pv2_surge_protection": "Guasto della protezione da sovratensioni FV2",
+          "fuse": "Guasto del fusibile",
+          "neutral_lost": "Mancanza del neutro",
+          "insulation_check_before_current": "Verifica dell'isolamento non riuscita prima della corrente costante",
+          "insulation_check_voltage_range": "Tensione della verifica dell'isolamento fuori dai limiti",
+          "insulation_check_relay": "Verifica dell'isolamento non riuscita durante la commutazione dei relè",
+          "residual_current_30ma": "Protezione differenziale a 30 mA",
+          "residual_current_60ma": "Protezione differenziale a 60 mA",
+          "residual_current_150ma": "Protezione differenziale a 150 mA",
+          "pv1_string_current": "Corrente anomala della stringa FV1",
+          "pv2_string_current": "Corrente anomala della stringa FV2",
+          "demand_response_communication": "Errore di comunicazione della gestione della domanda",
+          "demand_response_disconnection": "Disconnessione per gestione della domanda",
+          "l_pe_short_circuit": "Cortocircuito tra L e PE",
+          "pv_input_mode": "Errore della modalità di ingresso FV",
+          "pe_connection": "Guasto del collegamento PE",
+          "pv_reversed": "Ingresso FV invertito",
+          "external_input": "Guasto dell'ingresso esterno",
+          "afci_self_test": "Autotest del rilevamento d'arco non riuscito",
+          "arc_fault": "Guasto d'arco FV",
+          "parallel_communication": "Errore di comunicazione in parallelo",
+          "unknown_error": "Errore sconosciuto"
+        }
       },
       "warning_code": {
         "name": "Codice di avviso"
@@ -141,16 +174,16 @@
         "name": "Ore di funzionamento"
       },
       "phase_voltage": {
-        "name": "Tensione della fase {number}"
+        "name": "Tensione L{number}"
       },
       "phase_current": {
-        "name": "Corrente della fase {number}"
+        "name": "Corrente L{number}"
       },
       "phase_power": {
-        "name": "Potenza della fase {number}"
+        "name": "Potenza L{number}"
       },
       "phase_reactive_power": {
-        "name": "Potenza reattiva della fase {number}"
+        "name": "Potenza reattiva L{number}"
       },
       "mppt_voltage": {
         "name": "Tensione MPPT {number}"
@@ -168,10 +201,10 @@
       "message": "Impossibile leggere i valori dell'inverter Solplanet."
     },
     "no_inverters": {
-      "message": "La chiavetta Wi-Fi non elenca alcun inverter."
+      "message": "All'indirizzo configurato non risulta alcun inverter."
     },
     "inverter_not_listed": {
-      "message": "La chiavetta Wi-Fi non elenca l'inverter configurato."
+      "message": "L'inverter configurato non risulta al suo indirizzo."
     }
   }
 }

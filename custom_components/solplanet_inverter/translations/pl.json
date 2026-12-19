@@ -3,41 +3,41 @@
     "step": {
       "user": {
         "title": "Połącz z falownikiem Solplanet",
-        "description": "Wprowadź adres modułu Wi-Fi (rejestratora danych) falownika Solplanet w sieci lokalnej.",
+        "description": "Wprowadź adres falownika Solplanet w sieci lokalnej.",
         "data": {
           "host": "Host",
           "interval": "Interwał odpytywania (sekundy)"
         },
         "data_description": {
-          "host": "Nazwa hosta lub adres IP modułu Wi-Fi.",
-          "interval": "Jak często Home Assistant odczytuje nowe wartości z modułu."
+          "host": "Nazwa hosta lub adres IP falownika.",
+          "interval": "Jak często Home Assistant odczytuje nowe wartości z falownika."
         }
       },
       "inverter": {
         "title": "Wybierz falownik",
-        "description": "Moduł Wi-Fi wyświetla więcej niż jeden falownik. Każdy falownik dodaje się osobno; wybierz ten, który chcesz dodać teraz.",
+        "description": "Pod tym adresem zgłaszany jest więcej niż jeden falownik. Każdy falownik dodaje się osobno; wybierz ten, który chcesz teraz dodać.",
         "data": {
           "inverter": "Falownik"
         }
       },
       "reconfigure": {
         "title": "Zmień konfigurację falownika Solplanet",
-        "description": "Zmień adres modułu Wi-Fi lub interwał odpytywania. Moduł pod tym adresem musi wyświetlać ten sam falownik.",
+        "description": "Zmień adres falownika lub interwał odpytywania. Pod nowym adresem musi być zgłaszany ten sam falownik.",
         "data": {
           "host": "Host",
           "interval": "Interwał odpytywania (sekundy)"
         },
         "data_description": {
-          "host": "Nazwa hosta lub adres IP modułu Wi-Fi.",
-          "interval": "Jak często Home Assistant odczytuje nowe wartości z modułu."
+          "host": "Nazwa hosta lub adres IP falownika.",
+          "interval": "Jak często Home Assistant odczytuje nowe wartości z falownika."
         }
       }
     },
     "error": {
-      "cannot_connect": "Nie udało się połączyć z modułem Wi-Fi. Sprawdź host.",
-      "invalid_response": "Urządzenie odpowiedziało, ale nie tak jak moduł Wi-Fi Solplanet. Sprawdź host.",
-      "no_inverters": "Moduł Wi-Fi nie wyświetla żadnego falownika. Sprawdź, czy falownik jest włączony i połączony z modułem.",
-      "wrong_device": "Moduł Wi-Fi pod tym adresem wyświetla falowniki, ale nie ten skonfigurowany. Aby używać innego falownika, dodaj go jako nowy wpis.",
+      "cannot_connect": "Nie udało się połączyć z falownikiem. Sprawdź host.",
+      "invalid_response": "Urządzenie odpowiedziało, ale nie jak falownik Solplanet. Sprawdź host.",
+      "no_inverters": "Pod tym adresem nie jest zgłaszany żaden falownik. Sprawdź, czy falownik jest włączony.",
+      "wrong_device": "Pod tym adresem zgłaszane są falowniki, ale nie ten skonfigurowany. Aby użyć innego falownika, dodaj go jako nowy wpis.",
       "unknown": "Wystąpił nieoczekiwany błąd. Szczegóły znajdziesz w logach."
     },
     "abort": {
@@ -53,7 +53,7 @@
           "interval": "Interwał odpytywania (sekundy)"
         },
         "data_description": {
-          "interval": "Jak często Home Assistant odczytuje nowe wartości z modułu."
+          "interval": "Jak często Home Assistant odczytuje nowe wartości z falownika."
         }
       }
     }
@@ -68,38 +68,17 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Numer seryjny modułu Wi-Fi"
-      },
-      "dongle_model": {
-        "name": "Model modułu Wi-Fi"
-      },
-      "dongle_software_version": {
-        "name": "Oprogramowanie układowe modułu Wi-Fi"
-      },
-      "dongle_hardware_version": {
-        "name": "Wersja sprzętowa modułu Wi-Fi"
-      },
-      "protocol_version": {
-        "name": "Wersja protokołu"
-      },
-      "wifi_ssid": {
-        "name": "Sieć Wi-Fi"
-      },
-      "wifi_signal": {
-        "name": "Siła sygnału Wi-Fi"
-      },
       "master_firmware": {
-        "name": "Oprogramowanie układowe nadrzędne"
+        "name": "Firmware procesora nadrzędnego"
       },
       "slave_firmware": {
-        "name": "Oprogramowanie układowe podrzędne"
+        "name": "Firmware procesora podrzędnego"
       },
       "security_firmware": {
-        "name": "Oprogramowanie układowe zabezpieczeń"
+        "name": "Firmware bezpieczeństwa"
       },
       "status": {
-        "name": "Status",
+        "name": "Stan",
         "state": {
           "wait": "Oczekiwanie",
           "normal": "Normalny",
@@ -107,8 +86,62 @@
           "checking": "Sprawdzanie"
         }
       },
-      "error_code": {
-        "name": "Kod błędu"
+      "error": {
+        "name": "Błąd",
+        "state": {
+          "no_error": "Brak błędów",
+          "master_slave_communication": "Błąd komunikacji między procesorem nadrzędnym a podrzędnym",
+          "eeprom": "Błąd odczytu/zapisu pamięci EEPROM",
+          "relay_check": "Błąd kontroli przekaźników",
+          "dc_injection_high": "Zbyt duża składowa stała",
+          "auto_test": "Test automatyczny nieudany",
+          "dc_bus_voltage_high": "Zbyt wysokie napięcie szyny DC",
+          "voltage_reference": "Nieprawidłowe wewnętrzne napięcie odniesienia",
+          "ac_current_sensor": "Awaria czujnika prądu AC",
+          "residual_current_device": "Awaria urządzenia różnicowoprądowego",
+          "device_fault": "Awaria urządzenia",
+          "master_slave_version_mismatch": "Niezgodność firmware procesora nadrzędnego i podrzędnego",
+          "rocof": "Błąd szybkości zmian częstotliwości",
+          "grid_frequency_out_of_range": "Częstotliwość sieci poza zakresem",
+          "grid_voltage_out_of_range": "Napięcie sieci poza zakresem",
+          "grid_lost": "Zanik sieci",
+          "residual_current": "Prąd różnicowy",
+          "pv_overvoltage": "Przepięcie PV",
+          "insulation_fault": "Błąd izolacji",
+          "fan_locked": "Zablokowany wentylator",
+          "overtemperature": "Przegrzanie falownika",
+          "master_slave_grid_voltage": "Rozbieżność napięcia sieci między procesorem nadrzędnym a podrzędnym",
+          "master_slave_grid_frequency": "Rozbieżność częstotliwości sieci między procesorem nadrzędnym a podrzędnym",
+          "master_slave_ground_current": "Rozbieżność prądu doziemnego między procesorem nadrzędnym a podrzędnym",
+          "master_slave_dc_injection": "Rozbieżność składowej stałej między procesorem nadrzędnym a podrzędnym",
+          "master_slave_grid_frequency_voltage": "Rozbieżność częstotliwości i napięcia sieci między procesorem nadrzędnym a podrzędnym",
+          "dc_bus_high": "Wysokie napięcie szyny DC",
+          "master_slave_consistency": "Rozbieżność między procesorem nadrzędnym a podrzędnym",
+          "average_voltage_10_minutes": "Błąd średniego napięcia 10-minutowego",
+          "pv1_surge_protection": "Awaria ochrony przeciwprzepięciowej PV1",
+          "pv2_surge_protection": "Awaria ochrony przeciwprzepięciowej PV2",
+          "fuse": "Awaria bezpiecznika",
+          "neutral_lost": "Brak przewodu neutralnego",
+          "insulation_check_before_current": "Kontrola izolacji nieudana przed prądem stałym",
+          "insulation_check_voltage_range": "Napięcie kontroli izolacji poza zakresem",
+          "insulation_check_relay": "Kontrola izolacji nieudana podczas przełączania przekaźników",
+          "residual_current_30ma": "Zabezpieczenie różnicowoprądowe 30 mA",
+          "residual_current_60ma": "Zabezpieczenie różnicowoprądowe 60 mA",
+          "residual_current_150ma": "Zabezpieczenie różnicowoprądowe 150 mA",
+          "pv1_string_current": "Nieprawidłowy prąd stringu PV1",
+          "pv2_string_current": "Nieprawidłowy prąd stringu PV2",
+          "demand_response_communication": "Błąd komunikacji sterowania popytem",
+          "demand_response_disconnection": "Odłączenie przez sterowanie popytem",
+          "l_pe_short_circuit": "Zwarcie między L a PE",
+          "pv_input_mode": "Błąd trybu wejścia PV",
+          "pe_connection": "Błąd podłączenia PE",
+          "pv_reversed": "Odwrócone wejście PV",
+          "external_input": "Błąd wejścia zewnętrznego",
+          "afci_self_test": "Autotest detekcji łuku nieudany",
+          "arc_fault": "Błąd łuku PV",
+          "parallel_communication": "Błąd komunikacji równoległej",
+          "unknown_error": "Nieznany błąd"
+        }
       },
       "warning_code": {
         "name": "Kod ostrzeżenia"
@@ -123,7 +156,7 @@
         "name": "Moc bierna"
       },
       "energy_total": {
-        "name": "Całkowita energia wyprodukowana"
+        "name": "Całkowita wyprodukowana energia"
       },
       "energy_today": {
         "name": "Energia wyprodukowana dzisiaj"
@@ -141,16 +174,16 @@
         "name": "Godziny pracy"
       },
       "phase_voltage": {
-        "name": "Napięcie fazy {number}"
+        "name": "Napięcie L{number}"
       },
       "phase_current": {
-        "name": "Prąd fazy {number}"
+        "name": "Prąd L{number}"
       },
       "phase_power": {
-        "name": "Moc fazy {number}"
+        "name": "Moc L{number}"
       },
       "phase_reactive_power": {
-        "name": "Moc bierna fazy {number}"
+        "name": "Moc bierna L{number}"
       },
       "mppt_voltage": {
         "name": "Napięcie MPPT {number}"
@@ -165,13 +198,13 @@
   },
   "exceptions": {
     "update_failed": {
-      "message": "Nie udało się odczytać wartości z falownika Solplanet."
+      "message": "Nie udało się odczytać wartości falownika Solplanet."
     },
     "no_inverters": {
-      "message": "Moduł Wi-Fi nie wyświetla żadnego falownika."
+      "message": "Pod skonfigurowanym adresem nie jest zgłaszany żaden falownik."
     },
     "inverter_not_listed": {
-      "message": "Moduł Wi-Fi nie wyświetla skonfigurowanego falownika."
+      "message": "Skonfigurowany falownik nie jest zgłaszany pod swoim adresem."
     }
   }
 }

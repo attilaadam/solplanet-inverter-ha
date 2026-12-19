@@ -1,4 +1,4 @@
-"""Typed models of the local JSON API of a Solplanet Wi-Fi stick."""
+"""Typed models of the local JSON API of a Solplanet inverter."""
 
 from __future__ import annotations
 
@@ -21,6 +21,65 @@ _PHASES: Final = (1, 2, 3)
 _INVERTER_STATES: Final = {0: "wait", 1: "normal", 2: "fault", 4: "checking"}
 INVERTER_STATES: Final = tuple(_INVERTER_STATES.values())
 
+_UNKNOWN_ERROR: Final = "unknown_error"
+_INVERTER_ERRORS: Final = {
+    0: "no_error",
+    1: "master_slave_communication",
+    2: "eeprom",
+    3: "relay_check",
+    4: "dc_injection_high",
+    5: "auto_test",
+    6: "dc_bus_voltage_high",
+    7: "voltage_reference",
+    8: "ac_current_sensor",
+    9: "residual_current_device",
+    10: "device_fault",
+    11: "master_slave_version_mismatch",
+    32: "rocof",
+    33: "grid_frequency_out_of_range",
+    34: "grid_voltage_out_of_range",
+    35: "grid_lost",
+    36: "residual_current",
+    37: "pv_overvoltage",
+    38: "insulation_fault",
+    39: "fan_locked",
+    40: "overtemperature",
+    41: "master_slave_grid_voltage",
+    42: "master_slave_grid_frequency",
+    43: "master_slave_ground_current",
+    44: "master_slave_dc_injection",
+    45: "master_slave_grid_frequency_voltage",
+    46: "dc_bus_high",
+    47: "master_slave_consistency",
+    48: "average_voltage_10_minutes",
+    49: "pv1_surge_protection",
+    50: "pv2_surge_protection",
+    51: "fuse",
+    52: "neutral_lost",
+    53: "insulation_check_before_current",
+    54: "insulation_check_voltage_range",
+    55: "insulation_check_relay",
+    56: "residual_current_30ma",
+    57: "residual_current_60ma",
+    58: "residual_current_150ma",
+    59: "pv1_string_current",
+    60: "pv2_string_current",
+    61: "demand_response_communication",
+    62: "demand_response_disconnection",
+    63: "l_pe_short_circuit",
+    64: "pv_input_mode",
+    65: "pe_connection",
+    66: "pv_reversed",
+    67: "pv_reversed",
+    68: "pv_reversed",
+    69: "external_input",
+    70: "afci_self_test",
+    71: "arc_fault",
+    72: "parallel_communication",
+    73: "parallel_communication",
+}
+INVERTER_ERRORS: Final = (*dict.fromkeys(_INVERTER_ERRORS.values()), _UNKNOWN_ERROR)
+
 
 def _number(value: object) -> Number | None:
     """Return a finite JSON number, rejecting booleans and everything else."""
@@ -39,7 +98,7 @@ def _divided(value: Number, divisor: int) -> Number:
 
 
 def _signed(raw: Number) -> Number:
-    """Return the negative reading that a stick sends as an unsigned 32-bit value."""
+    """Return the negative reading that the API sends as an unsigned 32-bit value."""
     if _HIGHEST_SIGNED_32_BIT < raw < _UNSIGNED_32_BIT_VALUES:
         return raw - _UNSIGNED_32_BIT_VALUES
     return raw
@@ -73,6 +132,12 @@ def _state(payload: Payload, key: str, states: Mapping[int, str]) -> str | None:
     """Return the state a code stands for, or None for any other code."""
     code = _code(payload, key)
     return None if code is None else states.get(code)
+
+
+def _error(payload: Payload, key: str) -> str | None:
+    """Return the error a code stands for, and an unknown error for a code without a meaning."""
+    code = _code(payload, key)
+    return None if code is None else _INVERTER_ERRORS.get(code, _UNKNOWN_ERROR)
 
 
 def _text(payload: Payload, key: str) -> str | None:
@@ -129,53 +194,6 @@ def _mppt_power(payload: Payload) -> tuple[float | None, ...]:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class DongleInfo:
-    """Identity of the Wi-Fi stick that serves the API."""
-
-    serial_number: str
-    name: str | None = None
-    model: str | None = None
-    manufacturer: str | None = None
-    hardware_version: str | None = None
-    software_version: str | None = None
-    protocol_version: str | None = None
-
-    @classmethod
-    def from_payload(cls, payload: Payload) -> Self | None:
-        """Build the model from a ``getdev.cgi`` response."""
-        if (serial_number := _text(payload, "psn")) is None:
-            return None
-        return cls(
-            serial_number=serial_number,
-            name=_text(payload, "nam"),
-            model=_text(payload, "mod"),
-            manufacturer=_text(payload, "muf"),
-            hardware_version=_text(payload, "hw"),
-            software_version=_text(payload, "sw"),
-            protocol_version=_text(payload, "protocol"),
-        )
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class WlanInfo:
-    """The wireless network the stick is connected to."""
-
-    ssid: str | None = None
-    signal_strength: Number | None = None
-
-    @classmethod
-    def from_payload(cls, payload: Payload) -> Self:
-        """Build the model from a ``wlanget.cgi?info=2`` response."""
-        signal_strength = _number(payload.get("srh", payload.get("shr")))
-        return cls(
-            ssid=_text(payload, "sid"),
-            signal_strength=(
-                signal_strength if signal_strength is not None and signal_strength < 0 else None
-            ),
-        )
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
 class InverterInfo:
     """Identity of an inverter."""
 
@@ -201,7 +219,7 @@ class InverterInfo:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class InverterList:
-    """Identity of every inverter the stick lists."""
+    """Identity of every inverter reported at the address."""
 
     inverters: dict[str, InverterInfo]
 
@@ -227,7 +245,7 @@ class InverterData:
     LIFETIME_COUNTERS: ClassVar[tuple[str, ...]] = ("energy_total", "working_hours")
 
     status: str | None = None
-    error_code: int | None = None
+    error: str | None = None
     warning_code: int | None = None
     ac_power: Number | None = None
     apparent_power: Number | None = None
@@ -251,7 +269,7 @@ class InverterData:
         """Build the model from a ``getdevdata.cgi?device=2`` response."""
         return cls(
             status=_state(payload, "flg", _INVERTER_STATES),
-            error_code=_code(payload, "err"),
+            error=_error(payload, "err"),
             warning_code=_code(payload, "wan"),
             ac_power=_reading(payload, "pac"),
             apparent_power=_reading(payload, "sac"),

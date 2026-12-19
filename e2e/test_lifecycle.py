@@ -15,15 +15,14 @@ from .harness import HomeAssistant, Simulator, wait_for
 DOMAIN = "solplanet_inverter"
 FLOW_API = "/api/config/config_entries/flow"
 
-STICK = "PW-STICK-1"
-DONGLE = {"serial": STICK}
 INVERTER = {"serial": "PW-INV-1", "model": "Playwright inverter"}
 SECOND = {"serial": "PW-INV-2", "model": "Playwright second"}
-NO_INVERTER = {"dongle": DONGLE}
-ONE_INVERTER = {"dongle": DONGLE, "inverters": [INVERTER]}
-SLEEPING_SECOND = {"dongle": DONGLE, "inverters": [INVERTER, SECOND | {"sleeping": True}]}
-TWO_INVERTERS = {"dongle": DONGLE, "inverters": [INVERTER, SECOND]}
-ONLY_THE_SECOND = {"dongle": DONGLE, "inverters": [SECOND]}
+NO_INVERTER: dict[str, Any] = {}
+ONE_INVERTER = {"inverters": [INVERTER]}
+FAULTY_INVERTER = {"inverters": [INVERTER | {"error": 35}]}
+SLEEPING_SECOND = {"inverters": [INVERTER, SECOND | {"sleeping": True}]}
+TWO_INVERTERS = {"inverters": [INVERTER, SECOND]}
+ONLY_THE_SECOND = {"inverters": [SECOND]}
 
 TITLE = "Playwright inverter"
 EXPECTED_READINGS = {
@@ -113,7 +112,7 @@ def _readings(
 
 
 def _poll(home_assistant: HomeAssistant, entry_id: str) -> None:
-    """Make the integration poll the stick now instead of at its next interval."""
+    """Make the integration poll the inverter now instead of at its next interval."""
     sensor = next(iter(_sensors(home_assistant, entry_id).values()))
     home_assistant.post("/api/services/homeassistant/update_entity", {"entity_id": sensor})
 
@@ -193,7 +192,7 @@ def test_address_that_does_not_answer_is_refused(
     assert not _entries(home_assistant)
 
 
-def test_stick_that_lists_no_inverter_is_refused(
+def test_address_that_reports_no_inverter_is_refused(
     home_assistant: HomeAssistant, simulator: Simulator
 ) -> None:
     simulator.restart(NO_INVERTER)
@@ -205,7 +204,7 @@ def test_stick_that_lists_no_inverter_is_refused(
     assert not _entries(home_assistant)
 
 
-def test_only_inverter_of_a_stick_is_set_up_without_asking(
+def test_only_inverter_at_an_address_is_set_up_without_asking(
     home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
     simulator.update(ONE_INVERTER)
@@ -233,15 +232,24 @@ def test_only_inverter_of_a_stick_is_set_up_without_asking(
     assert device["sw_version"] == (
         "Master: SIM-MASTER-1.0 / Slave: SIM-SLAVE-2.0 / Security: SIM-SECURITY-3.0"
     )
-    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_dongle_serial_number") == STICK
-    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_ssid") == "Simulated network"
-    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_signal_strength") == "-62"
+    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_master_firmware") == (
+        "SIM-MASTER-1.0"
+    )
+    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_status") == "normal"
+    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_error") == "no_error"
+    assert not any(
+        "dongle" in unique_id or "wifi" in unique_id or "ssid" in unique_id
+        for unique_id in _sensors(home_assistant, scenario.entry_id)
+    )
     diagnostics = wait_for(
         lambda: _registered_diagnostics(home_assistant, scenario.entry_id),
         what="the diagnostics of the integration to be registered",
     )
     assert diagnostics["coordinator"]["last_update_success"]
     assert diagnostics["entry"] == {"host": "**REDACTED**"}
+    assert diagnostics["coordinator"]["inverter"]["serial_number"] == "**REDACTED**"
+    assert diagnostics["coordinator"]["inverter"]["model"] == "Playwright inverter"
+    assert diagnostics["coordinator"]["telemetry"]["error"] == "no_error"
 
 
 def test_same_inverter_cannot_be_added_twice(
@@ -254,7 +262,7 @@ def test_same_inverter_cannot_be_added_twice(
     assert [entry["entry_id"] for entry in _entries(home_assistant)] == [scenario.entry_id]
 
 
-def test_inverter_is_chosen_when_the_stick_lists_several(
+def test_inverter_is_chosen_when_the_address_reports_several(
     home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
     simulator.update(SLEEPING_SECOND)
@@ -295,7 +303,7 @@ def test_inverter_is_chosen_when_the_stick_lists_several(
     assert [entry["entry_id"] for entry in _entries(home_assistant)] == [scenario.entry_id]
 
 
-def test_sensors_become_unavailable_while_the_stick_does_not_list_the_inverter(
+def test_sensors_become_unavailable_while_the_inverter_is_not_reported(
     home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
     sensors = _sensors(home_assistant, scenario.entry_id)
@@ -320,7 +328,7 @@ def test_sensors_become_unavailable_while_the_stick_does_not_list_the_inverter(
     assert _sensors(home_assistant, scenario.entry_id) == sensors
 
 
-def test_sensors_become_unavailable_while_the_stick_is_unreachable(
+def test_sensors_become_unavailable_while_the_inverter_is_unreachable(
     home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
     sensors = _sensors(home_assistant, scenario.entry_id)
@@ -338,6 +346,31 @@ def test_sensors_become_unavailable_while_the_stick_is_unreachable(
     assert _sensors(home_assistant, scenario.entry_id) == sensors
 
     simulator.restart(ONE_INVERTER)
+
+
+def test_error_of_the_inverter_is_shown_as_text(
+    page: Page, home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
+) -> None:
+    simulator.update(FAULTY_INVERTER)
+    _poll(home_assistant, scenario.entry_id)
+
+    wait_for(
+        lambda: _state(home_assistant, scenario.entry_id, "PW-INV-1_error") == "grid_lost",
+        timeout=60,
+        what="the error of the inverter to be reported",
+    )
+    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_status") == "fault"
+    (device,) = _devices(home_assistant, scenario.entry_id).values()
+    page.goto(f"{home_assistant.base_url}/config/devices/device/{device['id']}")
+    expect(page.get_by_text("Grid lost", exact=True).first).to_be_visible(timeout=30_000)
+
+    simulator.update(ONE_INVERTER)
+    _poll(home_assistant, scenario.entry_id)
+    wait_for(
+        lambda: _state(home_assistant, scenario.entry_id, "PW-INV-1_error") == "no_error",
+        timeout=60,
+        what="the error of the inverter to clear",
+    )
 
 
 def test_polling_interval_is_changed_in_the_options_dialog(
@@ -384,14 +417,16 @@ def _reconfigure(page: Page, home_assistant: HomeAssistant, entry_id: str, inter
     _submit(page)
 
 
-def test_reconfiguration_is_refused_while_the_address_does_not_list_the_inverter(
+def test_reconfiguration_is_refused_while_the_address_does_not_report_the_inverter(
     page: Page, home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
     simulator.update(ONLY_THE_SECOND)
 
     _reconfigure(page, home_assistant, scenario.entry_id, "30")
 
-    page.get_by_text("lists inverters, but not the configured one").wait_for()
+    page.get_by_text(
+        "Inverters are reported at this address, but not the configured one"
+    ).wait_for()
     assert _diagnostics(home_assistant, scenario.entry_id)["options"] == {"interval": 86400}
     assert _loaded_entry(home_assistant) is not None
 

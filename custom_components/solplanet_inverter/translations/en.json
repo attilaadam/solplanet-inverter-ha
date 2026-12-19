@@ -3,41 +3,41 @@
     "step": {
       "user": {
         "title": "Connect to a Solplanet inverter",
-        "description": "Enter the address of the Wi-Fi stick (data logger) of your Solplanet inverter on your local network.",
+        "description": "Enter the address of your Solplanet inverter on your local network.",
         "data": {
           "host": "Host",
           "interval": "Polling interval (seconds)"
         },
         "data_description": {
-          "host": "Hostname or IP address of the Wi-Fi stick.",
-          "interval": "How often Home Assistant reads new values from the stick."
+          "host": "Hostname or IP address of the inverter.",
+          "interval": "How often Home Assistant reads new values from the inverter."
         }
       },
       "inverter": {
         "title": "Choose the inverter",
-        "description": "The Wi-Fi stick lists more than one inverter. Each inverter is added on its own; choose the one to add now.",
+        "description": "More than one inverter is reported at this address. Each inverter is added on its own; choose the one to add now.",
         "data": {
           "inverter": "Inverter"
         }
       },
       "reconfigure": {
         "title": "Reconfigure the Solplanet inverter",
-        "description": "Change the address of the Wi-Fi stick or the polling interval. The stick at the address must list the same inverter.",
+        "description": "Change the address of the inverter or the polling interval. The same inverter must be reported at the new address.",
         "data": {
           "host": "Host",
           "interval": "Polling interval (seconds)"
         },
         "data_description": {
-          "host": "Hostname or IP address of the Wi-Fi stick.",
-          "interval": "How often Home Assistant reads new values from the stick."
+          "host": "Hostname or IP address of the inverter.",
+          "interval": "How often Home Assistant reads new values from the inverter."
         }
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect to the Wi-Fi stick. Check the host.",
-      "invalid_response": "The device responded, but not like a Solplanet Wi-Fi stick. Check the host.",
-      "no_inverters": "The Wi-Fi stick does not list any inverter. Check that the inverter is switched on and connected to the stick.",
-      "wrong_device": "The Wi-Fi stick at this address lists inverters, but not the configured one. To use another inverter, add it as a new entry.",
+      "cannot_connect": "Failed to connect to the inverter. Check the host.",
+      "invalid_response": "The device responded, but not like a Solplanet inverter. Check the host.",
+      "no_inverters": "No inverter is reported at this address. Check that the inverter is switched on.",
+      "wrong_device": "Inverters are reported at this address, but not the configured one. To use another inverter, add it as a new entry.",
       "unknown": "An unexpected error occurred. Check the logs for details."
     },
     "abort": {
@@ -53,7 +53,7 @@
           "interval": "Polling interval (seconds)"
         },
         "data_description": {
-          "interval": "How often Home Assistant reads new values from the stick."
+          "interval": "How often Home Assistant reads new values from the inverter."
         }
       }
     }
@@ -68,27 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Wi-Fi stick serial number"
-      },
-      "dongle_model": {
-        "name": "Wi-Fi stick model"
-      },
-      "dongle_software_version": {
-        "name": "Wi-Fi stick firmware"
-      },
-      "dongle_hardware_version": {
-        "name": "Wi-Fi stick hardware version"
-      },
-      "protocol_version": {
-        "name": "Protocol version"
-      },
-      "wifi_ssid": {
-        "name": "Wi-Fi network"
-      },
-      "wifi_signal": {
-        "name": "Wi-Fi signal strength"
-      },
       "master_firmware": {
         "name": "Master firmware"
       },
@@ -107,8 +86,62 @@
           "checking": "Checking"
         }
       },
-      "error_code": {
-        "name": "Error code"
+      "error": {
+        "name": "Error",
+        "state": {
+          "no_error": "No error",
+          "master_slave_communication": "Master-slave communication failure",
+          "eeprom": "EEPROM read/write failure",
+          "relay_check": "Relay check failure",
+          "dc_injection_high": "DC injection too high",
+          "auto_test": "Auto test failed",
+          "dc_bus_voltage_high": "DC bus voltage too high",
+          "voltage_reference": "Internal voltage reference abnormal",
+          "ac_current_sensor": "AC current sensor failure",
+          "residual_current_device": "Residual current device failure",
+          "device_fault": "Device fault",
+          "master_slave_version_mismatch": "Master-slave firmware mismatch",
+          "rocof": "Rate of change of frequency fault",
+          "grid_frequency_out_of_range": "Grid frequency out of range",
+          "grid_voltage_out_of_range": "Grid voltage out of range",
+          "grid_lost": "Grid lost",
+          "residual_current": "Residual current fault",
+          "pv_overvoltage": "PV overvoltage",
+          "insulation_fault": "Insulation fault",
+          "fan_locked": "Fan locked",
+          "overtemperature": "Inverter overtemperature",
+          "master_slave_grid_voltage": "Master and slave disagree on grid voltage",
+          "master_slave_grid_frequency": "Master and slave disagree on grid frequency",
+          "master_slave_ground_current": "Master and slave disagree on ground current",
+          "master_slave_dc_injection": "Master and slave disagree on DC injection",
+          "master_slave_grid_frequency_voltage": "Master and slave disagree on grid frequency and voltage",
+          "dc_bus_high": "High DC bus voltage",
+          "master_slave_consistency": "Master and slave disagree",
+          "average_voltage_10_minutes": "Ten-minute average voltage fault",
+          "pv1_surge_protection": "PV1 surge protection fault",
+          "pv2_surge_protection": "PV2 surge protection fault",
+          "fuse": "Fuse fault",
+          "neutral_lost": "Neutral conductor lost",
+          "insulation_check_before_current": "Insulation check failed before constant current",
+          "insulation_check_voltage_range": "Insulation check voltage out of range",
+          "insulation_check_relay": "Insulation check failed while switching relays",
+          "residual_current_30ma": "Residual current protection at 30 mA",
+          "residual_current_60ma": "Residual current protection at 60 mA",
+          "residual_current_150ma": "Residual current protection at 150 mA",
+          "pv1_string_current": "PV1 string current abnormal",
+          "pv2_string_current": "PV2 string current abnormal",
+          "demand_response_communication": "Demand response communication failure",
+          "demand_response_disconnection": "Disconnected by demand response",
+          "l_pe_short_circuit": "L-PE short circuit",
+          "pv_input_mode": "PV input mode error",
+          "pe_connection": "PE connection fault",
+          "pv_reversed": "PV input reversed",
+          "external_input": "External input fault",
+          "afci_self_test": "Arc fault detection self-test failed",
+          "arc_fault": "PV arc fault",
+          "parallel_communication": "Parallel communication fault",
+          "unknown_error": "Unknown error"
+        }
       },
       "warning_code": {
         "name": "Warning code"
@@ -168,10 +201,10 @@
       "message": "Failed to read the values of the Solplanet inverter."
     },
     "no_inverters": {
-      "message": "The Wi-Fi stick does not list any inverter."
+      "message": "No inverter is reported at the configured address."
     },
     "inverter_not_listed": {
-      "message": "The Wi-Fi stick does not list the configured inverter."
+      "message": "The configured inverter is not reported at its address."
     }
   }
 }

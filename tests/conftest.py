@@ -12,20 +12,20 @@ from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.solplanet_inverter.const import CONF_INTERVAL, DOMAIN
 
-from .common import HOST, INVERTER, TITLE, FakeDongle
+from .common import HOST, INVERTER, TITLE, FakeLocalApi
 
 ENTRY_DATA = {CONF_HOST: HOST}
 
 
 @pytest.fixture
-def dongle(aioclient_mock: AiohttpClientMocker) -> FakeDongle:
-    """Return a reachable Wi-Fi stick with one inverter."""
-    return FakeDongle(aioclient_mock)
+def api(aioclient_mock: AiohttpClientMocker) -> FakeLocalApi:
+    """Return a reachable local API with one inverter."""
+    return FakeLocalApi(aioclient_mock)
 
 
 @pytest.fixture
 def config_entry(hass: HomeAssistant) -> MockConfigEntry:
-    """Return a config entry for the inverter of the fake stick, not yet set up."""
+    """Return a config entry for the inverter of the fake api, not yet set up."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         version=1,
@@ -40,9 +40,9 @@ def config_entry(hass: HomeAssistant) -> MockConfigEntry:
 
 @pytest.fixture
 async def loaded_entry(
-    hass: HomeAssistant, config_entry: MockConfigEntry, dongle: FakeDongle
+    hass: HomeAssistant, config_entry: MockConfigEntry, api: FakeLocalApi
 ) -> MockConfigEntry:
-    """Return the config entry after setting it up against the fake stick."""
+    """Return the config entry after setting it up against the fake api."""
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     return config_entry
@@ -50,7 +50,7 @@ async def loaded_entry(
 
 @pytest.fixture
 def poll(hass: HomeAssistant, config_entry: MockConfigEntry) -> Callable[[], Awaitable[None]]:
-    """Return a function that polls the stick of the loaded entry once."""
+    """Return a function that polls the inverter of the loaded entry once."""
 
     async def _poll() -> None:
         await config_entry.runtime_data.async_refresh()

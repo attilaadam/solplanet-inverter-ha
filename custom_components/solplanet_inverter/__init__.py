@@ -1,4 +1,4 @@
-"""Read-only local integration for a Solplanet inverter behind its Wi-Fi stick."""
+"""Read-only local integration for a Solplanet inverter."""
 
 from __future__ import annotations
 
