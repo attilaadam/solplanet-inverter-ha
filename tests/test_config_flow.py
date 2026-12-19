@@ -8,7 +8,7 @@ import probatio
 import pytest
 from aiohttp import ClientConnectionError
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState, ConfigFlowResult
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_MODEL
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant.common import MockConfigEntry
@@ -16,7 +16,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.solplanet_inverter.config_flow import CONNECTION_SCHEMA
 from custom_components.solplanet_inverter.const import CONF_INTERVAL, CONF_INVERTER, DOMAIN
 
-from .common import HOST, INVERTER, ORIGIN, TITLE, FakeLocalApi, inverter_item
+from .common import HOST, INVERTER, MODEL, ORIGIN, TITLE, FakeLocalApi, inverter_item
 from .conftest import ENTRY_DATA
 
 USER_INPUT = {CONF_HOST: HOST, CONF_INTERVAL: 120}
@@ -105,7 +105,7 @@ async def test_user_flow_asks_which_inverter_to_add_when_the_address_reports_sev
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "ASW8000"
-    assert result["data"] == ENTRY_DATA
+    assert result["data"] == {CONF_HOST: HOST, CONF_MODEL: "ASW8000"}
     assert result["options"] == {CONF_INTERVAL: 120}
     assert result["result"].unique_id == "INV2"
 
@@ -245,7 +245,7 @@ async def test_reconfigure_moves_the_entry_to_a_new_address(
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
-    assert loaded_entry.data == {CONF_HOST: NEW_HOST}
+    assert loaded_entry.data == {CONF_HOST: NEW_HOST, CONF_MODEL: MODEL}
     assert loaded_entry.options == {CONF_INTERVAL: 30}
     assert (loaded_entry.unique_id, loaded_entry.title) == (INVERTER, TITLE)
     assert loaded_entry.state is ConfigEntryState.LOADED

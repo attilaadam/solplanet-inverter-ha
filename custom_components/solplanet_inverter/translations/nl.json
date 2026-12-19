@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "Kan de waarden van de Solplanet-omvormer niet uitlezen."
-    },
-    "no_inverters": {
-      "message": "Op het geconfigureerde adres wordt geen enkele omvormer gemeld."
-    },
-    "inverter_not_listed": {
-      "message": "De geconfigureerde omvormer wordt niet op zijn adres gemeld."
     }
   }
 }

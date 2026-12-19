@@ -10,7 +10,7 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     OptionsFlowWithReload,
 )
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_MODEL
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -54,6 +54,11 @@ CONNECTION_SCHEMA: Final = probatio.Schema({probatio.Required(CONF_HOST): _HOST}
 def _title(inverter: InverterInfo) -> str:
     """Return the title of the entry, which carries no serial number because it is logged."""
     return inverter.model or "Solplanet"
+
+
+def _entry_data(settings: dict[str, Any], inverter: InverterInfo) -> dict[str, Any]:
+    """Return the data of the entry: the address and the model, which never changes."""
+    return {CONF_HOST: settings[CONF_HOST], CONF_MODEL: inverter.model}
 
 
 def _choice(inverter: InverterInfo) -> SelectOptionDict:
@@ -140,7 +145,7 @@ class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
             if entry.unique_id in inverters:
                 return self.async_update_reload_and_abort(
                     entry,
-                    data={CONF_HOST: user_input[CONF_HOST]},
+                    data=_entry_data(user_input, inverters[entry.unique_id]),
                     options={CONF_INTERVAL: user_input[CONF_INTERVAL]},
                 )
             if inverters:
@@ -161,7 +166,7 @@ class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
         return self.async_create_entry(
             title=_title(inverter),
-            data={CONF_HOST: settings[CONF_HOST]},
+            data=_entry_data(settings, inverter),
             options={CONF_INTERVAL: settings[CONF_INTERVAL]},
         )
 

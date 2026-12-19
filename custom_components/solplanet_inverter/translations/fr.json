@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "Impossible de lire les valeurs de l'onduleur Solplanet."
-    },
-    "no_inverters": {
-      "message": "Aucun onduleur n'est signalé à l'adresse configurée."
-    },
-    "inverter_not_listed": {
-      "message": "L'onduleur configuré n'est pas signalé à son adresse."
     }
   }
 }

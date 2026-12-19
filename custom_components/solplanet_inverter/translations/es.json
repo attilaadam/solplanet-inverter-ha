@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "No se han podido leer los valores del inversor Solplanet."
-    },
-    "no_inverters": {
-      "message": "No se detecta ningún inversor en la dirección configurada."
-    },
-    "inverter_not_listed": {
-      "message": "El inversor configurado no se detecta en su dirección."
     }
   }
 }

@@ -165,27 +165,21 @@ async def test_sensors_are_unavailable_while_the_inverter_is_unreachable_and_rec
     expected = INVERTER_STATES
     entity_ids = {unique_id: entity_id(hass, unique_id) for unique_id in expected}
 
-    api.inverters = ClientConnectionError()
+    api.inverter_data[INVERTER] = ClientConnectionError()
     await poll()
 
     assert not loaded_entry.runtime_data.last_update_success
     assert set(_values(hass, expected).values()) == {STATE_UNAVAILABLE}
 
-    api.inverters = {"inv": [{"isn": INVERTER, "model": MODEL, "msw": "V611-M"}]}
     api.inverter_data[INVERTER] = INVERTER_DATA | {"pac": 1500}
     await poll()
 
     assert {uid: entity_id(hass, uid) for uid in expected} == entity_ids
     assert sensor_value(hass, f"{INVERTER}_ac_power") == "1500"
-    device = dr.async_get(hass).async_get_device_by_identifier(
-        (DOMAIN, INVERTER), loaded_entry.entry_id
-    )
-    assert device is not None
-    assert device.sw_version == "Master: V611-M"
 
 
 @pytest.mark.parametrize("answer", [None, "not json", "[]"])
-async def test_telemetry_the_inverter_does_not_answer_for_is_unavailable_on_its_own(
+async def test_sensors_are_unavailable_while_the_telemetry_is_refused_or_unusable(
     hass: HomeAssistant,
     api: FakeLocalApi,
     loaded_entry: MockConfigEntry,
@@ -195,32 +189,10 @@ async def test_telemetry_the_inverter_does_not_answer_for_is_unavailable_on_its_
     api.inverter_data[INVERTER] = answer
     await poll()
 
-    assert loaded_entry.runtime_data.last_update_success
-    assert sensor_value(hass, f"{INVERTER}_ac_power") == STATE_UNAVAILABLE
-    assert sensor_value(hass, f"{INVERTER}_error") == STATE_UNAVAILABLE
+    assert not loaded_entry.runtime_data.last_update_success
+    assert set(_values(hass, INVERTER_STATES).values()) == {STATE_UNAVAILABLE}
 
     api.inverter_data[INVERTER] = dict(INVERTER_DATA)
-    await poll()
-
-    assert sensor_value(hass, f"{INVERTER}_ac_power") == "2040"
-
-
-@pytest.mark.parametrize("listed", [[], ["INV2"], ["INV2", "INV3"]])
-async def test_an_inverter_that_is_no_longer_listed_is_unavailable(
-    hass: HomeAssistant,
-    api: FakeLocalApi,
-    loaded_entry: MockConfigEntry,
-    poll: Poll,
-    listed: list[str],
-) -> None:
-    expected = INVERTER_STATES
-    api.inverters = {"inv": [{"isn": serial_number} for serial_number in listed]}
-    await poll()
-
-    assert not loaded_entry.runtime_data.last_update_success
-    assert set(_values(hass, expected).values()) == {STATE_UNAVAILABLE}
-
-    api.inverters["inv"].append({"isn": INVERTER})
     await poll()
 
     assert sensor_value(hass, f"{INVERTER}_ac_power") == "2040"

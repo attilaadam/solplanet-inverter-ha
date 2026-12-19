@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "Solplanet-invertterin arvojen lukeminen epäonnistui."
-    },
-    "no_inverters": {
-      "message": "Määritetyssä osoitteessa ei ilmoiteta yhtään invertteriä."
-    },
-    "inverter_not_listed": {
-      "message": "Määritettyä invertteriä ei ilmoiteta sen osoitteessa."
     }
   }
 }

@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "Failed to read the values of the Solplanet inverter."
-    },
-    "no_inverters": {
-      "message": "No inverter is reported at the configured address."
-    },
-    "inverter_not_listed": {
-      "message": "The configured inverter is not reported at its address."
     }
   }
 }

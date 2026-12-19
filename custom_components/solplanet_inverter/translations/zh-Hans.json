@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "无法读取 Solplanet 逆变器的数据。"
-    },
-    "no_inverters": {
-      "message": "已配置的地址下没有任何逆变器。"
-    },
-    "inverter_not_listed": {
-      "message": "已配置的逆变器不在其地址下。"
     }
   }
 }

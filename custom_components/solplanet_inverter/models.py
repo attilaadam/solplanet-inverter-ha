@@ -199,9 +199,6 @@ class InverterInfo:
 
     serial_number: str
     model: str | None = None
-    master_firmware: str | None = None
-    slave_firmware: str | None = None
-    security_firmware: str | None = None
 
     @classmethod
     def from_payload(cls, payload: Payload) -> Self | None:
@@ -211,9 +208,6 @@ class InverterInfo:
         return cls(
             serial_number=serial_number,
             model=_text(payload, "model"),
-            master_firmware=_text(payload, "msw"),
-            slave_firmware=_text(payload, "ssw"),
-            security_firmware=_text(payload, "tsw"),
         )
 
 

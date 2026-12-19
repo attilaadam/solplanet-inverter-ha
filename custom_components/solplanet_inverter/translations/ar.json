@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "تعذّرت قراءة قيم عاكس Solplanet."
-    },
-    "no_inverters": {
-      "message": "لا يظهر أي عاكس على العنوان المهيأ."
-    },
-    "inverter_not_listed": {
-      "message": "لا يظهر العاكس المهيأ على عنوانه."
     }
   }
 }

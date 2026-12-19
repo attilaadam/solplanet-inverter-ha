@@ -5,16 +5,16 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 
 import pytest
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_MODEL
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.solplanet_inverter.const import CONF_INTERVAL, DOMAIN
 
-from .common import HOST, INVERTER, TITLE, FakeLocalApi
+from .common import HOST, INVERTER, MODEL, TITLE, FakeLocalApi
 
-ENTRY_DATA = {CONF_HOST: HOST}
+ENTRY_DATA = {CONF_HOST: HOST, CONF_MODEL: MODEL}
 
 
 @pytest.fixture

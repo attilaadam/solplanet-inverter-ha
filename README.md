@@ -64,7 +64,7 @@ Keep the inverter on a trusted network and never expose it to the internet: its 
 
 ## The device and its sensors
 
-An entry has one device, the inverter. It is named after its model and identified by its own serial number; the device page shows the model, the serial number and the firmware versions, each with its role, as in `Master: … / Slave: … / Security: …`.
+An entry has one device, the inverter. It is named after its model and identified by its own serial number; the device page shows the model and the serial number. Both are saved when the inverter is added, because they never change.
 
 The inverter only gets the sensors it reports values for: a single-phase inverter has no sensors for phases 2 and 3.
 
@@ -91,9 +91,8 @@ The error is shown in your language, like the status, and its changes are record
 
 ### Sleeping, unreachable and unlisted inverters
 
-- While the inverter cannot be reached, every sensor is unavailable. If Home Assistant starts in that time, setup is retried until the inverter answers.
-- While the inverter is not reported at its address, every sensor is unavailable too, and setup is retried. The reason on the integration page and in the log says whether the address reports no inverter at all or others but not this one.
-- While the inverter is reported but does not answer for its telemetry, its sensors are unavailable. Readings a sleeping inverter does not report are unknown. Sensors keep their entity IDs and history throughout.
+- While the inverter cannot be reached or does not answer with its readings, every sensor is unavailable. If Home Assistant starts in that time, setup is retried until the inverter answers.
+- Readings a sleeping inverter does not report are unknown. Sensors keep their entity IDs and history throughout.
 - An inverter that sleeps while it is set up gets its sensors when it wakes up.
 
 ### Energy dashboard
@@ -110,7 +109,7 @@ The integration is available in Arabic, Chinese (Simplified and Traditional), Da
 
 ## Diagnostics
 
-**Download diagnostics** on the integration page reports the state of the entry and the last poll: whether it succeeded, and the values the inverter reported, among them its model, firmware versions and readings. The host and the serial number are redacted.
+**Download diagnostics** on the integration page reports the state of the entry and the last poll: whether it succeeded, the model of the inverter and the readings it reported. The host is redacted, and the serial number is not included.
 
 ## Troubleshooting
 

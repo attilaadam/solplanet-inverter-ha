@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "無法讀取 Solplanet 變流器的數值。"
-    },
-    "no_inverters": {
-      "message": "已設定的位址下沒有任何變流器。"
-    },
-    "inverter_not_listed": {
-      "message": "已設定的變流器不在其位址下。"
     }
   }
 }

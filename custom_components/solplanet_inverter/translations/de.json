@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "Die Werte des Solplanet-Wechselrichters konnten nicht gelesen werden."
-    },
-    "no_inverters": {
-      "message": "Unter der konfigurierten Adresse wird kein Wechselrichter gemeldet."
-    },
-    "inverter_not_listed": {
-      "message": "Der konfigurierte Wechselrichter wird unter seiner Adresse nicht gemeldet."
     }
   }
 }

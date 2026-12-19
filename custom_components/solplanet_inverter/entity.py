@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-from typing import override
-
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import SolplanetCoordinator
-from .models import InverterData
 
 
 def entity_unique_id(serial_number: str, description: EntityDescription) -> str:
@@ -33,14 +30,3 @@ class SolplanetEntity(CoordinatorEntity[SolplanetCoordinator]):
         self.entity_description = description
         self._attr_unique_id = entity_unique_id(coordinator.serial_number, description)
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, coordinator.serial_number)})
-
-    @property
-    def telemetry(self) -> InverterData | None:
-        """Return the telemetry of the latest poll, which is None while it is not answered."""
-        return self.coordinator.data.telemetry
-
-    @property
-    @override
-    def available(self) -> bool:
-        """Return whether the latest poll succeeded and has telemetry."""
-        return super().available and self.telemetry is not None

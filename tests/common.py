@@ -63,7 +63,7 @@ SLEEPING_INVERTER_DATA = {
 
 def inverter_item(serial_number: str = INVERTER, model: str | None = MODEL) -> dict[str, Any]:
     """Return the identity of an inverter, optionally without a model."""
-    item = {"isn": serial_number, "msw": "V610-M ", "ssw": "V610-S", "tsw": "V610-T"}
+    item = {"isn": serial_number}
     if model:
         item["model"] = model
     return item

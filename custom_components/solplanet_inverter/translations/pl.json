@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "Nie udało się odczytać wartości falownika Solplanet."
-    },
-    "no_inverters": {
-      "message": "Pod skonfigurowanym adresem nie jest zgłaszany żaden falownik."
-    },
-    "inverter_not_listed": {
-      "message": "Skonfigurowany falownik nie jest zgłaszany pod swoim adresem."
     }
   }
 }

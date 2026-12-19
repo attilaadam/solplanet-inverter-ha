@@ -17,18 +17,10 @@ from custom_components.solplanet_inverter.models import (
 from .common import INVERTER_DATA, SLEEPING_INVERTER_DATA
 
 
-def test_inverter_info_has_the_three_firmware_versions() -> None:
-    info = InverterInfo.from_payload(
-        {"isn": " INV1 ", "model": "ASW5000", "msw": "M1 ", "ssw": "S2", "tsw": "T3"}
-    )
+def test_inverter_info_is_the_serial_number_and_the_model() -> None:
+    info = InverterInfo.from_payload({"isn": " INV1 ", "model": "ASW5000 ", "msw": "M1"})
 
-    assert info == InverterInfo(
-        serial_number="INV1",
-        model="ASW5000",
-        master_firmware="M1",
-        slave_firmware="S2",
-        security_firmware="T3",
-    )
+    assert info == InverterInfo(serial_number="INV1", model="ASW5000")
 
 
 def test_inverter_info_requires_a_serial_number() -> None:

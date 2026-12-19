@@ -261,9 +261,8 @@ def test_only_inverter_at_an_address_is_set_up_without_asking(
     assert device["name"] == "Inverter Playwright inverter"
     assert device["serial_number"] == "PW-INV-1"
     assert device["via_device_id"] is None
-    assert device["sw_version"] == (
-        "Master: SIM-MASTER-1.0 / Slave: SIM-SLAVE-2.0 / Security: SIM-SECURITY-3.0"
-    )
+    assert device["model"] == "Playwright inverter"
+    assert device["sw_version"] is None
     assert _state(home_assistant, scenario.entry_id, "PW-INV-1_status") == "normal"
     assert _state(home_assistant, scenario.entry_id, "PW-INV-1_error") == "no_error"
     assert not any(
@@ -275,9 +274,7 @@ def test_only_inverter_at_an_address_is_set_up_without_asking(
         what="the diagnostics of the integration to be registered",
     )
     assert diagnostics["coordinator"]["last_update_success"]
-    assert diagnostics["entry"] == {"host": "**REDACTED**"}
-    assert diagnostics["coordinator"]["inverter"]["serial_number"] == "**REDACTED**"
-    assert diagnostics["coordinator"]["inverter"]["model"] == "Playwright inverter"
+    assert diagnostics["entry"] == {"host": "**REDACTED**", "model": "Playwright inverter"}
     assert diagnostics["coordinator"]["telemetry"]["error"] == "no_error"
 
 

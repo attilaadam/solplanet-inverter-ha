@@ -6,7 +6,7 @@ Read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the architecture and [docs/P
 
 ## Rules that are not negotiable
 
-1. **One inverter, one device.** The integration is of type `device`: a config entry is one inverter, identified by its serial number `isn`, and the inverter is its only device. Setup refuses an address that reports no inverter and asks which one to add when it reports several; reconfiguration only accepts an address that reports the same inverter; a poll fails while the inverter is not reported. An address that reports no inverter and one that reports only other inverters are reported as different errors. A sensor is added once a value is reported for it.
+1. **One inverter, one device.** The integration is of type `device`: a config entry is one inverter, identified by its serial number `isn`, and the inverter is its only device. Setup refuses an address that reports no inverter and asks which one to add when it reports several; reconfiguration only accepts an address that reports the same inverter. The serial number and the model are saved when the inverter is added, and a poll only requests the telemetry. An address that reports no inverter and one that reports only other inverters are reported as different errors. A sensor is added once a value is reported for it.
 2. **Read-only.** Do not add services, entities or requests that write to the inverter until the feature has protocol documentation, a confirmation flow, safety limits and tests against real hardware. The client sends `GET` requests to `getdev.cgi?device=2` and `getdevdata.cgi?device=2` only, over HTTP on port 8484.
 3. **Never invent protocol facts.** No guessed register addresses, field names, scale factors, state codes, history parameters or device capabilities. If the evidence is missing, leave it out and ask.
 4. **Never log or commit device data.** No raw responses, serial numbers, addresses or user payloads in logs, tests or documentation, and none of the latter three unredacted in diagnostics; serial numbers only appear where Home Assistant shows a device its own identity: the device registry and the choice of an inverter. Test payloads are synthetic.
@@ -21,7 +21,6 @@ Read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the architecture and [docs/P
 | A field, a scale factor, a state code, a "not reported" value | `models.py`, and `docs/PROTOCOL.md` |
 | A request | `client.py`, the only module that does network I/O |
 | What is polled when, when a poll fails | `coordinator.py` |
-| What a poll returns | `data.py` |
 | How the inverter is registered as a device | `device.py` |
 | A sensor | A description in `sensor.py`, plus its name in `strings.json` and in every file of `translations/` |
 | A setting | `config_flow.py`, translations |
@@ -35,7 +34,7 @@ Check the installed `homeassistant` package when unsure; do not rely on older ha
 - `async_setup_entry` and `async_unload_entry` return `None` and raise on failure; unload uses `async_unload_platforms_or_raise`.
 - Schemas use `probatio`, not `voluptuous`.
 - Overridden methods carry `@override`.
-- The coordinator registers the inverter in the device registry on every poll, so that its firmware versions stay current; entities only name the device's identifier.
+- The inverter is registered in the device registry once its setup has read the telemetry, with the model saved in the entry; entities only name the device's identifier.
 - Tests use `pytest-homeassistant`. Do not add `pytest-homeassistant-custom-component`.
 
 ## Before you finish

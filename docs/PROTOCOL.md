@@ -41,13 +41,10 @@ The response lists inverters in the array `inv`. Each item has:
 | --- | --- | --- |
 | `isn` | Serial number | `serial_number` |
 | `model` | Model | `model` |
-| `msw` | Master firmware version | `master_firmware` |
-| `ssw` | Slave firmware version | `slave_firmware` |
-| `tsw` | Security firmware version | `security_firmware` |
 
 An item without `isn` is ignored, and of items repeating a serial number the last one counts. The list may be empty. A response without the array `inv` is an error.
 
-The serial number of the inverter identifies the config entry and its device.
+The inverter list is only requested while an inverter is added or reconfigured. The serial number identifies the config entry and its device; the model is saved with the entry, because neither changes.
 
 Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `err`.
 
@@ -137,7 +134,7 @@ Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `
 
 Any other code is `unknown_error`: the inverter reports an error the integration cannot name.
 
-An inverter without sunlight sleeps. At night it usually does not answer at all, so the poll fails as described under [Failures](#failures). Around falling asleep and waking up an inverter may be listed and answer with nothing but values that count as not reported and empty arrays.
+An inverter without sunlight sleeps. At night it usually does not answer at all, so the poll fails as described under [Failures](#failures). Around falling asleep and waking up an inverter may answer with nothing but values that count as not reported and empty arrays.
 
 Seen but not used: `tim`, `str`, `stu`.
 
@@ -147,24 +144,18 @@ Seen but not used: `tim`, `str`, `stu`.
 
 A config entry is one inverter, identified by its serial number `isn`, and the inverter is the only device of the entry.
 
-At setup the inverter list is requested. An empty list is refused; a list with one inverter adds that inverter; with several, the user chooses one. At reconfiguration the list of the new address has to contain the inverter of the entry. An empty list and a list without that inverter are reported as different errors.
+When an inverter is added, the inverter list is requested. An empty list is refused; a list with one inverter adds that inverter; with several, the user chooses one. At reconfiguration the list of the new address has to contain the inverter of the entry. An empty list and a list without that inverter are reported as different errors.
 
 ### Polling
 
-Every poll requests, one after the other:
-
-1. The inverter list. It has to contain the inverter of the entry.
-2. The telemetry of that inverter.
+Every poll requests the telemetry of the inverter of the entry, and nothing else.
 
 ### Failures
 
 | Failure | Effect |
 | --- | --- |
-| The address cannot be reached, or a request times out (10 s), in any request | The poll fails and stops; every entity is unavailable |
-| The inverter list answers with an HTTP error or an unusable payload | The poll fails |
-| The inverter list is empty | The poll fails, saying that no inverter is reported at the address |
-| The inverter list has inverters, but not the one of the entry | The poll fails, saying that the configured inverter is not reported at its address |
-| The telemetry answers with an HTTP error or an unusable payload | The telemetry is missing; the sensors are unavailable |
+| The address cannot be reached, or the request times out (10 s) | The poll fails; every sensor is unavailable |
+| The telemetry answers with an HTTP error or an unusable payload | The poll fails; every sensor is unavailable |
 
 A poll that fails while the entry is set up makes Home Assistant retry the setup.
 

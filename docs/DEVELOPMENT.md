@@ -37,24 +37,24 @@ All integration code is in `custom_components/solplanet_inverter/`. Each module 
 | `const.py` | Domain, defaults and limits |
 | `models.py` | Decodes the inverter's JSON into frozen dataclasses. The only place with field names, scale factors, state and error codes and "not reported" values |
 | `client.py` | The protocol boundary: the two read-only requests, over HTTP on port 8484. Returns models, raises `SolplanetError` subclasses |
-| `data.py` | `SolplanetData`: what one poll returns about the inverter: its identity and its telemetry |
 | `lifetime_counters.py` | Remembers lifetime counters across polls, to drop one that fell back to zero |
-| `device.py` | Registers the inverter as the device of the entry, with its firmware versions named by their role |
-| `coordinator.py` | Polls the inverter of the entry: fails while it is not reported at its address, publishes a `SolplanetData` and registers the device |
-| `entity.py` | Base entity: unique ID, device, and availability from its part of the poll |
+| `device.py` | Registers the inverter as the device of the entry, with the model saved in the entry |
+| `coordinator.py` | Polls the telemetry of the inverter of the entry |
+| `entity.py` | Base entity: unique ID and device |
 | `sensor.py` | Sensor descriptions for the inverter, among them its status and its error as text; adds a sensor once a value is reported for it |
-| `config_flow.py` | Setup with the choice of an inverter, reconfiguration and options. Schemas use `probatio` |
-| `diagnostics.py` | The values of the last poll, with the host and the serial number redacted |
-| `__init__.py` | Sets up and unloads a config entry |
+| `config_flow.py` | Setup with the choice of an inverter, reconfiguration and options; saves the model of the inverter. Schemas use `probatio` |
+| `diagnostics.py` | The entry and the values of the last poll, with the host redacted |
+| `__init__.py` | Sets up and unloads a config entry, and registers its device once the telemetry is read |
 
 Things that must stay true:
 
 - **Read-only.** The client only sends `GET` requests to `getdev.cgi?device=2` and `getdevdata.cgi?device=2`.
 - **One inverter, one device.** The integration is of type `device`: a config entry is one inverter, and the inverter is its only device.
-- **The inverter has to be reported.** Setup refuses an address that reports no inverter and asks which inverter to add when it reports several. Reconfiguration only accepts an address that reports the inverter of the entry. A poll fails while the inverter is not reported. An address that reports no inverter and one that reports only other inverters are always reported as different errors.
+- **The inverter has to be reported.** Setup refuses an address that reports no inverter and asks which inverter to add when it reports several. Reconfiguration only accepts an address that reports the inverter of the entry. An address that reports no inverter and one that reports only other inverters are always reported as different errors.
 - **Only sensors that report.** A sensor is added once a value is reported for it, or right away if it is already registered.
 - **Stable identifiers.** The serial number of the inverter (`isn`) is the unique ID of the config entry and the identifier of its device. A unique ID of an entity is `<inverter serial>_<description key>`. Renaming a description key orphans users' entities.
-- **Config entries.** The host in `data`, the polling interval in `options`.
+- **Config entries.** The host and the model in `data`, the polling interval in `options`.
+- **One request per poll.** The inverter list is only requested while an inverter is added or reconfigured; a poll only requests the telemetry.
 - **No guessing.** Field meanings and scale factors come from [PROTOCOL.md](PROTOCOL.md). What is not known is left out, not guessed in code.
 - **Translations.** `strings.json` is the source; `translations/en.json` is identical to it. The other languages are `ar`, `da`, `de`, `es`, `fi`, `fr`, `hu`, `it`, `nb`, `nl`, `pl`, `sv`, `zh-Hans` and `zh-Hant`: each has the same keys and placeholders and is written entirely in its own language.
 

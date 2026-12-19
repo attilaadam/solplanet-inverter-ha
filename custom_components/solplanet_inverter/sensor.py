@@ -192,12 +192,11 @@ async def async_setup_entry(
     @callback
     def _async_add_new_sensors() -> None:
         sensors: list[SolplanetSensor] = []
-        telemetry = coordinator.data.telemetry
         for description in INVERTER_SENSORS:
             unique_id = entity_unique_id(coordinator.serial_number, description)
             if unique_id in added:
                 continue
-            is_reported = telemetry is not None and description.value_fn(telemetry) is not None
+            is_reported = description.value_fn(coordinator.data) is not None
             is_registered = entities.async_get_entity_id("sensor", DOMAIN, unique_id)
             if is_reported or is_registered:
                 added.add(unique_id)
@@ -218,5 +217,4 @@ class SolplanetSensor(SolplanetEntity, SensorEntity):
     @override
     def native_value(self) -> StateType:
         """Return the latest polled value without performing I/O."""
-        telemetry = self.telemetry
-        return None if telemetry is None else self.entity_description.value_fn(telemetry)
+        return self.entity_description.value_fn(self.coordinator.data)

@@ -190,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "Kunne ikke lese verdiene fra Solplanet-inverteren."
-    },
-    "no_inverters": {
-      "message": "Ingen inverter rapporteres på den konfigurerte adressen."
-    },
-    "inverter_not_listed": {
-      "message": "Den konfigurerte inverteren rapporteres ikke på sin adresse."
     }
   }
 }

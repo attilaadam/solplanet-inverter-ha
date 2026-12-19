@@ -29,7 +29,7 @@ async def test_every_endpoint_is_requested_with_its_query(
     client: SolplanetClient, api: FakeLocalApi
 ) -> None:
     inverters = await client.get_inverters()
-    assert (inverters[INVERTER].model, inverters[INVERTER].master_firmware) == (MODEL, "V610-M")
+    assert inverters[INVERTER].model == MODEL
     assert (await client.get_inverter_data(INVERTER)).ac_power == 2040
 
     assert {str(url.origin()) for url in api.requests} == {ORIGIN}

@@ -10,13 +10,14 @@ from typing import Any
 import pytest
 from aiohttp import ClientConnectionError
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import CONF_MODEL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.solplanet_inverter.const import DOMAIN
 
-from .common import HOST, INVERTER, MODEL, ORIGIN, FakeLocalApi, inverter_item, unique_ids
+from .common import HOST, INVERTER, MODEL, ORIGIN, FakeLocalApi, unique_ids
 from .conftest import ENTRY_DATA
 
 MANIFEST = Path(__file__).parents[1] / "custom_components" / DOMAIN / "manifest.json"
@@ -51,36 +52,28 @@ async def test_setup_registers_the_inverter_as_the_only_device(
     )
     assert inverter.serial_number == INVERTER
     assert inverter.via_device_id is None
-    assert inverter.hw_version is None
+    assert (inverter.hw_version, inverter.sw_version) == (None, None)
 
 
-async def test_the_device_names_the_role_of_each_firmware(
+async def test_the_device_keeps_the_model_saved_at_setup(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, api: FakeLocalApi, poll: Poll
 ) -> None:
-    assert _devices(hass, loaded_entry)[INVERTER].sw_version == (
-        "Master: V610-M / Slave: V610-S / Security: V610-T"
-    )
+    api.inverters = {"inv": [{"isn": INVERTER, "model": "ASW6000"}]}
 
-    api.inverters = {"inv": [{"isn": INVERTER, "model": "ASW6000", "tsw": "V611-T"}]}
     await poll()
 
-    inverter = _devices(hass, loaded_entry)[INVERTER]
-    assert (inverter.model, inverter.sw_version) == ("ASW6000", "Security: V611-T")
+    assert _devices(hass, loaded_entry)[INVERTER].model == MODEL
 
 
-async def test_setup_names_an_inverter_that_reports_no_model(
+async def test_setup_names_an_inverter_that_reported_no_model(
     hass: HomeAssistant, config_entry: MockConfigEntry, api: FakeLocalApi
 ) -> None:
-    api.inverters = {"inv": [{"isn": INVERTER}]}
+    hass.config_entries.async_update_entry(config_entry, data={**ENTRY_DATA, CONF_MODEL: None})
 
     assert await hass.config_entries.async_setup(config_entry.entry_id)
 
     inverter = _devices(hass, config_entry)[INVERTER]
-    assert (inverter.name, inverter.model, inverter.sw_version) == (
-        "Solplanet inverter",
-        None,
-        None,
-    )
+    assert (inverter.name, inverter.model) == ("Solplanet inverter", None)
 
 
 async def test_setup_ignores_the_other_inverters_at_the_address(
@@ -99,7 +92,9 @@ async def test_each_inverter_at_an_address_is_an_entry_of_its_own(
     hass: HomeAssistant, config_entry: MockConfigEntry, api: FakeLocalApi
 ) -> None:
     api.add_inverter("INV2", "ASW8000")
-    other = MockConfigEntry(domain=DOMAIN, unique_id="INV2", data=dict(ENTRY_DATA))
+    other = MockConfigEntry(
+        domain=DOMAIN, unique_id="INV2", data={**ENTRY_DATA, CONF_MODEL: "ASW8000"}
+    )
     other.add_to_hass(hass)
 
     assert await hass.config_entries.async_setup(config_entry.entry_id)
@@ -111,50 +106,17 @@ async def test_each_inverter_at_an_address_is_an_entry_of_its_own(
     assert _devices(hass, other)["INV2"].name == "Inverter ASW8000"
 
 
-@pytest.mark.parametrize(
-    "inverters",
-    [
-        ClientConnectionError(),
-        None,
-        {"no": "list"},
-        {"inv": []},
-        {"inv": [inverter_item("INV2")]},
-    ],
-)
-async def test_setup_is_retried_while_the_inverter_is_not_reported(
-    hass: HomeAssistant, config_entry: MockConfigEntry, api: FakeLocalApi, inverters: Any
+@pytest.mark.parametrize("telemetry", [ClientConnectionError(), None, "not json", ["no object"]])
+async def test_setup_is_retried_while_the_telemetry_cannot_be_read(
+    hass: HomeAssistant, config_entry: MockConfigEntry, api: FakeLocalApi, telemetry: Any
 ) -> None:
-    api.inverters = inverters
+    api.inverter_data[INVERTER] = telemetry
 
     assert not await hass.config_entries.async_setup(config_entry.entry_id)
 
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
+    assert config_entry.reason == "Failed to read the values of the Solplanet inverter"
     assert not _devices(hass, config_entry)
-
-
-@pytest.mark.parametrize(
-    ("inverters", "reason"),
-    [
-        ({"inv": []}, "No inverter is reported at the configured address"),
-        (
-            {"inv": [inverter_item("INV2")]},
-            "The configured inverter is not reported at its address",
-        ),
-        (None, "Failed to read the values of the Solplanet inverter"),
-    ],
-)
-async def test_a_failed_setup_says_whether_the_inverter_or_every_inverter_is_missing(
-    hass: HomeAssistant,
-    config_entry: MockConfigEntry,
-    api: FakeLocalApi,
-    inverters: Any,
-    reason: str,
-) -> None:
-    api.inverters = inverters
-
-    await hass.config_entries.async_setup(config_entry.entry_id)
-
-    assert config_entry.reason == reason
 
 
 async def test_unload(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
@@ -162,10 +124,10 @@ async def test_unload(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> Non
     assert loaded_entry.state is ConfigEntryState.NOT_LOADED
 
 
-async def test_a_poll_only_asks_for_the_inverter_list_and_the_telemetry(
+async def test_setup_and_every_poll_only_ask_for_the_telemetry(
     hass: HomeAssistant, api: FakeLocalApi, loaded_entry: MockConfigEntry, poll: Poll
 ) -> None:
-    polled = ["/getdev.cgi?device=2", f"/getdevdata.cgi?device=2&sn={INVERTER}"]
+    polled = [f"/getdevdata.cgi?device=2&sn={INVERTER}"]
     assert api.paths() == polled
     assert {str(url.origin()) for url in api.requests} == {ORIGIN}
     api.requests.clear()
@@ -175,25 +137,13 @@ async def test_a_poll_only_asks_for_the_inverter_list_and_the_telemetry(
     assert api.paths() == polled
 
 
-async def test_a_poll_stops_at_the_first_request_that_cannot_reach_the_inverter(
-    hass: HomeAssistant, api: FakeLocalApi, loaded_entry: MockConfigEntry, poll: Poll
-) -> None:
-    api.inverter_data[INVERTER] = ClientConnectionError()
-    api.requests.clear()
-
-    await poll()
-
-    assert not loaded_entry.runtime_data.last_update_success
-    assert api.paths()[-1] == f"/getdevdata.cgi?device=2&sn={INVERTER}"
-
-
 async def test_the_serial_numbers_stay_out_of_the_log(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     api: FakeLocalApi,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    api.inverters = {"inv": [inverter_item("INV2")]}
+    api.remove_inverter(INVERTER)
 
     await hass.config_entries.async_setup(config_entry.entry_id)
 
@@ -208,7 +158,7 @@ async def test_the_address_stays_out_of_the_log(
     poll: Poll,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    api.inverters = ClientConnectionError()
+    api.inverter_data[INVERTER] = ClientConnectionError()
 
     await poll()
 
