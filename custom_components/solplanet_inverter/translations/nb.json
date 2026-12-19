@@ -68,15 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "master_firmware": {
-        "name": "Masterfastvare"
-      },
-      "slave_firmware": {
-        "name": "Slavefastvare"
-      },
-      "security_firmware": {
-        "name": "Sikkerhetsfastvare"
-      },
       "status": {
         "name": "Status",
         "state": {

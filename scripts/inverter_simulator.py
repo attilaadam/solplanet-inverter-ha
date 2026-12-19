@@ -11,33 +11,30 @@ from pathlib import Path
 from typing import Any, Final, Self
 
 from aiohttp import web
+from aiohttp.typedefs import Handler
 
 _INVERTER_DEVICE: Final = "2"
 
 
-def _require_text(owner: str, **values: object) -> None:
-    """Raise unless every given value is a non-empty text."""
-    for name, value in values.items():
-        if not isinstance(value, str) or not value.strip():
-            raise ValueError(f"{owner} {name} must be a non-empty string")
-
-
 @dataclass(frozen=True)
 class Inverter:
-    """A simulated inverter, identified by its serial number."""
+    """A simulated inverter: what its address answers about it, as the configuration gives it."""
 
-    serial: str
-    model: str
-    sleeping: bool = False
-    error: int = 0
+    info: dict[str, Any]
+    data: dict[str, Any]
 
     def __post_init__(self) -> None:
-        """Reject inverters without a usable serial number, model and error code."""
-        _require_text("Inverter", serial=self.serial, model=self.model)
-        if not isinstance(self.sleeping, bool):
-            raise ValueError("Inverter sleeping must be true or false")
-        if isinstance(self.error, bool) or not isinstance(self.error, int) or self.error < 0:
-            raise ValueError("Inverter error must be a non-negative integer")
+        """Reject an inverter without a serial number or with answers that are not JSON objects."""
+        if not isinstance(self.info, dict) or not isinstance(self.data, dict):
+            raise ValueError("Inverter info and data must be JSON objects")
+        serial = self.info.get("isn")
+        if not isinstance(serial, str) or not serial.strip():
+            raise ValueError("Inverter info must have a non-empty isn")
+
+    @property
+    def serial(self) -> str:
+        """Return the serial number of the inverter."""
+        return str(self.info["isn"])
 
 
 @dataclass(frozen=True)
@@ -61,10 +58,9 @@ class Simulation:
             raise ValueError("Inverter serial numbers must be unique")
         return cls(inverters)
 
-    def position(self, serial: str) -> int | None:
-        """Return the index of the inverter with the serial number, if any."""
-        serials = [inverter.serial for inverter in self.inverters]
-        return serials.index(serial) if serial in serials else None
+    def inverter(self, serial: str) -> Inverter | None:
+        """Return the inverter with the serial number, if any."""
+        return next((inverter for inverter in self.inverters if inverter.serial == serial), None)
 
 
 class SimulationFile:
@@ -92,7 +88,6 @@ class SimulationFile:
             if modified != self._modified:
                 self._simulation = self._read()
                 self._modified = modified
-                print("Simulator configuration reloaded.", file=sys.stderr)
         except (OSError, TypeError, ValueError) as err:
             print(f"Simulator configuration not reloaded: {err}", file=sys.stderr)
         return self._simulation
@@ -101,107 +96,40 @@ class SimulationFile:
 SIMULATION: Final[web.AppKey[Callable[[], Simulation]]] = web.AppKey("simulation")
 
 
-def _inverters(simulation: Simulation) -> dict[str, Any]:
-    """Return the payload that lists the inverters."""
-    inverters = [
-        {
-            "isn": inverter.serial,
-            "model": inverter.model,
-            "mty": 12,
-            "msw": "SIM-MASTER-1.0 ",
-            "ssw": "SIM-SLAVE-2.0 ",
-            "tsw": "SIM-SECURITY-3.0 ",
-        }
-        for inverter in simulation.inverters
-    ]
-    return {"num": len(inverters), "inv": inverters}
-
-
-def _inverter_telemetry(position: int, error: int) -> dict[str, Any]:
-    """Return the telemetry payload of a producing inverter, which is at fault with an error."""
-    return {
-        "flg": 2 if error else 1,
-        "tim": "20260101120000",
-        "tmp": 315,
-        "fac": 5000,
-        "pac": 2040 + position * 200,
-        "sac": 2050,
-        "qac": 120,
-        "eto": 12560 + position * 500,
-        "etd": 243,
-        "hto": 1200,
-        "pf": 99,
-        "wan": 0,
-        "err": error,
-        "vac": [2301, 2298, 2304],
-        "iac": [27, 26, 28],
-        "vpv": [3650, 3720],
-        "ipv": [52, 48],
-        "pac1": 680,
-        "qac1": 40,
-        "pac2": 680,
-        "qac2": 40,
-        "pac3": 680,
-        "qac3": 40,
-    }
-
-
-def _sleeping_inverter_telemetry() -> dict[str, Any]:
-    """Return the telemetry payload of a sleeping inverter: only not-reported values."""
-    return {
-        "flg": 255,
-        "tim": "19700101000012",
-        "tmp": -32768,
-        "fac": 65535,
-        "pac": 4294967295,
-        "sac": 4294967295,
-        "qac": 2147483648,
-        "eto": 4294967295,
-        "etd": 4294967295,
-        "hto": 4294967295,
-        "pf": 0,
-        "wan": 0,
-        "err": 0,
-        "vac": [],
-        "iac": [],
-        "vpv": [],
-        "ipv": [],
-    }
-
-
 def _require_inverter_device(request: web.Request) -> None:
     """Answer 400 unless the request asks about inverters, the only device simulated."""
     if request.query.get("device") != _INVERTER_DEVICE:
         raise web.HTTPBadRequest
 
 
-def _inverter(request: web.Request) -> tuple[int, Inverter]:
-    """Return the inverter a request names and its position; answer 404 if there is none."""
-    simulation = request.app[SIMULATION]()
-    position = simulation.position(request.query.get("sn", ""))
-    if position is None:
-        raise web.HTTPNotFound
-    return position, simulation.inverters[position]
-
-
 async def get_device(request: web.Request) -> web.Response:
-    """Answer ``getdev.cgi``: the identity of the inverters at the address."""
+    """Answer ``getdev.cgi``: the info of every inverter at the address."""
     _require_inverter_device(request)
-    return web.json_response(_inverters(request.app[SIMULATION]()))
+    inverters = request.app[SIMULATION]().inverters
+    return web.json_response(
+        {"num": len(inverters), "inv": [inverter.info for inverter in inverters]}
+    )
 
 
 async def get_device_data(request: web.Request) -> web.Response:
-    """Answer ``getdevdata.cgi``: the telemetry of an inverter."""
+    """Answer ``getdevdata.cgi``: the data of the inverter the request names."""
     _require_inverter_device(request)
-    position, inverter = _inverter(request)
-    if inverter.sleeping:
-        return web.json_response(_sleeping_inverter_telemetry())
-    return web.json_response(_inverter_telemetry(position, inverter.error))
+    inverter = request.app[SIMULATION]().inverter(request.query.get("sn", ""))
+    if inverter is None:
+        raise web.HTTPNotFound
+    return web.json_response(inverter.data)
+
+
+@web.middleware
+async def print_request(request: web.Request, handler: Handler) -> web.StreamResponse:
+    """Print the method and the endpoint, with its parameters, of every request."""
+    print(f"{request.method} {request.path_qs}", file=sys.stderr, flush=True)
+    return await handler(request)
 
 
 def create_app(simulation: Callable[[], Simulation]) -> web.Application:
     """Return the web application that serves what ``simulation`` returns."""
-    app = web.Application()
+    app = web.Application(middlewares=[print_request])
     app[SIMULATION] = simulation
     app.router.add_get("/getdev.cgi", get_device)
     app.router.add_get("/getdevdata.cgi", get_device_data)

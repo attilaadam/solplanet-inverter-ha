@@ -68,15 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "master_firmware": {
-        "name": "Micrologiciel maître"
-      },
-      "slave_firmware": {
-        "name": "Micrologiciel esclave"
-      },
-      "security_firmware": {
-        "name": "Micrologiciel de sécurité"
-      },
       "status": {
         "name": "État",
         "state": {

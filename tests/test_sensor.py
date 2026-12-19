@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from aiohttp import ClientConnectionError
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, EntityCategory, UnitOfEnergy
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfEnergy
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -17,7 +17,7 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.solplanet_inverter.const import DOMAIN
 from custom_components.solplanet_inverter.models import INVERTER_ERRORS
-from custom_components.solplanet_inverter.sensor import INVERTER_INFO_SENSORS, INVERTER_SENSORS
+from custom_components.solplanet_inverter.sensor import INVERTER_SENSORS
 
 from .common import (
     INVERTER,
@@ -35,15 +35,7 @@ type Poll = Callable[[], Awaitable[None]]
 
 STRINGS = Path(__file__).parents[1] / "custom_components" / DOMAIN / "strings.json"
 
-ALL_SENSORS = [*INVERTER_INFO_SENSORS, *INVERTER_SENSORS]
-
-FIRMWARE_STATES = {
-    f"{INVERTER}_master_firmware": "V610-M",
-    f"{INVERTER}_slave_firmware": "V610-S",
-    f"{INVERTER}_security_firmware": "V610-T",
-}
 INVERTER_STATES = {
-    **FIRMWARE_STATES,
     f"{INVERTER}_status": "normal",
     f"{INVERTER}_error": "no_error",
     f"{INVERTER}_warning_code": "0",
@@ -91,7 +83,6 @@ async def test_sensors_are_named_after_the_inverter(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
     assert _name(hass, f"{INVERTER}_ac_power") == f"Inverter {MODEL} AC power"
-    assert _name(hass, f"{INVERTER}_security_firmware") == f"Inverter {MODEL} Security firmware"
     assert _name(hass, f"{INVERTER}_phase_1_voltage") == f"Inverter {MODEL} Phase 1 voltage"
     assert _name(hass, f"{INVERTER}_mppt_2_power") == f"Inverter {MODEL} MPPT 2 power"
     assert _name(hass, f"{INVERTER}_error") == f"Inverter {MODEL} Error"
@@ -110,24 +101,13 @@ async def test_every_sensor_belongs_to_the_inverter(
         assert entity.unique_id.startswith(f"{INVERTER}_")
 
 
-async def test_firmware_and_warning_sensors_are_diagnostic(
+async def test_every_sensor_is_a_primary_sensor(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
-    entities = er.async_get(hass)
-    for unique_id in (*FIRMWARE_STATES, f"{INVERTER}_warning_code"):
-        entry = entities.async_get(entity_id(hass, unique_id) or "")
-        assert entry is not None
-        assert entry.entity_category is EntityCategory.DIAGNOSTIC
+    entries = er.async_entries_for_config_entry(er.async_get(hass), loaded_entry.entry_id)
 
-
-async def test_status_and_error_are_primary_sensors(
-    hass: HomeAssistant, loaded_entry: MockConfigEntry
-) -> None:
-    entities = er.async_get(hass)
-    for unique_id in (f"{INVERTER}_status", f"{INVERTER}_error"):
-        entry = entities.async_get(entity_id(hass, unique_id) or "")
-        assert entry is not None
-        assert entry.entity_category is None
+    assert entries
+    assert all(entry.entity_category is None for entry in entries)
 
 
 async def test_the_error_is_shown_as_text_with_every_possible_state(
@@ -152,7 +132,7 @@ async def test_the_error_is_shown_as_text_with_every_possible_state(
 def test_energy_sensors_qualify_for_the_energy_dashboard() -> None:
     energy = {
         description.key: description
-        for description in ALL_SENSORS
+        for description in INVERTER_SENSORS
         if description.device_class is SensorDeviceClass.ENERGY
     }
 
@@ -164,15 +144,15 @@ def test_energy_sensors_qualify_for_the_energy_dashboard() -> None:
 
 
 def test_sensor_keys_are_unique() -> None:
-    keys = [description.key for description in ALL_SENSORS]
+    keys = [description.key for description in INVERTER_SENSORS]
     assert len(keys) == len(set(keys))
 
 
 def test_every_sensor_and_every_state_has_a_name() -> None:
     names = json.loads(STRINGS.read_text(encoding="utf-8"))["entity"]["sensor"]
 
-    assert {description.translation_key for description in ALL_SENSORS} == set(names)
-    for description in ALL_SENSORS:
+    assert {description.translation_key for description in INVERTER_SENSORS} == set(names)
+    for description in INVERTER_SENSORS:
         translation = names[description.translation_key]
         assert set(translation.get("state", {})) == set(description.options or ())
         placeholders = description.translation_placeholders or {}
@@ -197,8 +177,6 @@ async def test_sensors_are_unavailable_while_the_inverter_is_unreachable_and_rec
 
     assert {uid: entity_id(hass, uid) for uid in expected} == entity_ids
     assert sensor_value(hass, f"{INVERTER}_ac_power") == "1500"
-    assert sensor_value(hass, f"{INVERTER}_master_firmware") == "V611-M"
-    assert sensor_value(hass, f"{INVERTER}_slave_firmware") == STATE_UNKNOWN
     device = dr.async_get(hass).async_get_device_by_identifier(
         (DOMAIN, INVERTER), loaded_entry.entry_id
     )
@@ -218,7 +196,6 @@ async def test_telemetry_the_inverter_does_not_answer_for_is_unavailable_on_its_
     await poll()
 
     assert loaded_entry.runtime_data.last_update_success
-    assert sensor_value(hass, f"{INVERTER}_master_firmware") == "V610-M"
     assert sensor_value(hass, f"{INVERTER}_ac_power") == STATE_UNAVAILABLE
     assert sensor_value(hass, f"{INVERTER}_error") == STATE_UNAVAILABLE
 
@@ -255,7 +232,7 @@ async def test_sensors_of_an_inverter_that_sleeps_at_setup_are_added_when_it_wak
     api.inverter_data[INVERTER] = dict(SLEEPING_INVERTER_DATA)
     assert await hass.config_entries.async_setup(config_entry.entry_id)
 
-    assert unique_ids(hass, config_entry.entry_id) == set(FIRMWARE_STATES)
+    assert not unique_ids(hass, config_entry.entry_id)
 
     api.inverter_data[INVERTER] = dict(INVERTER_DATA)
     await poll()

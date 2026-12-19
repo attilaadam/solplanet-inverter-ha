@@ -1,6 +1,102 @@
 {
   "inverters": [
-    {"serial": "INV-001", "model": "ASW5000-S"},
-    {"serial": "INV-002", "model": "ASW8K-H"}
+    {
+      "info": {
+        "isn": "INV-001",
+        "model": "ASW5000-S",
+        "mty": 12,
+        "msw": "SIM-MASTER-1.0 ",
+        "ssw": "SIM-SLAVE-2.0 ",
+        "tsw": "SIM-SECURITY-3.0 "
+      },
+      "data": {
+        "flg": 1,
+        "tim": "20260101120000",
+        "tmp": 315,
+        "fac": 5000,
+        "pac": 2040,
+        "sac": 2050,
+        "qac": 120,
+        "eto": 12560,
+        "etd": 243,
+        "hto": 1200,
+        "pf": 99,
+        "wan": 0,
+        "err": 0,
+        "vac": [
+          2301,
+          2298,
+          2304
+        ],
+        "iac": [
+          27,
+          26,
+          28
+        ],
+        "vpv": [
+          3650,
+          3720
+        ],
+        "ipv": [
+          52,
+          48
+        ],
+        "pac1": 680,
+        "qac1": 40,
+        "pac2": 680,
+        "qac2": 40,
+        "pac3": 680,
+        "qac3": 40
+      }
+    },
+    {
+      "info": {
+        "isn": "INV-002",
+        "model": "ASW8K-H",
+        "mty": 12,
+        "msw": "SIM-MASTER-1.0 ",
+        "ssw": "SIM-SLAVE-2.0 ",
+        "tsw": "SIM-SECURITY-3.0 "
+      },
+      "data": {
+        "flg": 1,
+        "tim": "20260101120000",
+        "tmp": 315,
+        "fac": 5000,
+        "pac": 2240,
+        "sac": 2050,
+        "qac": 120,
+        "eto": 13060,
+        "etd": 243,
+        "hto": 1200,
+        "pf": 99,
+        "wan": 0,
+        "err": 0,
+        "vac": [
+          2301,
+          2298,
+          2304
+        ],
+        "iac": [
+          27,
+          26,
+          28
+        ],
+        "vpv": [
+          3650,
+          3720
+        ],
+        "ipv": [
+          52,
+          48
+        ],
+        "pac1": 680,
+        "qac1": 40,
+        "pac2": 680,
+        "qac2": 40,
+        "pac3": 680,
+        "qac3": 40
+      }
+    }
   ]
 }

@@ -68,15 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "master_firmware": {
-        "name": "Firmware maestro"
-      },
-      "slave_firmware": {
-        "name": "Firmware esclavo"
-      },
-      "security_firmware": {
-        "name": "Firmware de seguridad"
-      },
       "status": {
         "name": "Estado",
         "state": {

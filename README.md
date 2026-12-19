@@ -8,7 +8,7 @@ A read-only Home Assistant integration that polls a Solplanet inverter over your
 
 Requires Home Assistant **2026.12** or newer.
 
-<img src="docs/images/device.png" alt="The device page of an inverter, with its device info, sensors and diagnostic sensors" width="720">
+<img src="docs/images/device.png" alt="The device page of an inverter, with its device info and sensors" width="720">
 
 The screenshots of the integration show a simulated inverter.
 
@@ -43,7 +43,7 @@ Go to **Settings → Devices & services → Add integration** and choose **Solpl
 | Field | Default | Meaning |
 | --- | --- | --- |
 | Host | – | Hostname or IP address of the inverter |
-| Polling interval | `60` s | How often values are read; 30 to 86400 seconds |
+| Polling interval | `60` s | How often values are read; 10 to 86400 seconds |
 
 - The inverter is reached over HTTP on port `8484`.
 - If one inverter is reported at the address, that inverter is added. If several are, you choose which one to add; add the integration again for each of the others. Inverters that are already added are not offered.
@@ -82,12 +82,8 @@ The inverter only gets the sensors it reports values for: a single-phase inverte
 | Temperature | °C |
 | Operating hours | h |
 | Phase 1 to 3 voltage, current, power and reactive power | V, A, W, var |
-| MPPT voltage, current and power, for every input the inverter reports | V, A, W |
-
-| Diagnostic sensor | Unit |
-| --- | --- |
-| Master firmware, Slave firmware, Security firmware | – |
 | Warning code | – |
+| MPPT voltage, current and power, for every input the inverter reports | V, A, W |
 
 The error is shown in your language, like the status, and its changes are recorded in the activity of the device:
 
@@ -97,7 +93,7 @@ The error is shown in your language, like the status, and its changes are record
 
 - While the inverter cannot be reached, every sensor is unavailable. If Home Assistant starts in that time, setup is retried until the inverter answers.
 - While the inverter is not reported at its address, every sensor is unavailable too, and setup is retried. The reason on the integration page and in the log says whether the address reports no inverter at all or others but not this one.
-- While the inverter is reported but does not answer for its telemetry, only the telemetry sensors are unavailable. Readings a sleeping inverter does not report are unknown. Sensors keep their entity IDs and history throughout.
+- While the inverter is reported but does not answer for its telemetry, its sensors are unavailable. Readings a sleeping inverter does not report are unknown. Sensors keep their entity IDs and history throughout.
 - An inverter that sleeps while it is set up gets its sensors when it wakes up.
 
 ### Energy dashboard

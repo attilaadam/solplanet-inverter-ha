@@ -83,7 +83,7 @@ Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `
 | --- | --- |
 | Warning | `0` none, `30` recovered from a warning, `150` surge protection damaged, `156` internal fan, `157` external fan, `163` string current abnormal, `165` ground connection, `166`–`168` CPU self-test (register, RAM, ROM), `174` low air temperature, `175` battery charge low, `176` battery fault, `177` battery communication lost, `178` EPS output over limit, `179` no connection to the cloud, `180` PV string reversed |
 
-`err` is exposed as the error it stands for, a state of an enumeration. The meanings are those of MB001; codes `2`, `7`, `11` and `39` are not in the MB001 table recorded here and come from the error table of the same inverter protocol that another local Solplanet integration uses:
+`err` is exposed as the error it stands for, a state of an enumeration:
 
 | Code | Error |
 | ---: | --- |
@@ -135,7 +135,7 @@ Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `
 | `71` | `arc_fault` |
 | `72`, `73` | `parallel_communication` |
 
-Any other code, is `unknown_error`: the inverter reports an error the integration cannot name.
+Any other code is `unknown_error`: the inverter reports an error the integration cannot name.
 
 An inverter without sunlight sleeps. At night it usually does not answer at all, so the poll fails as described under [Failures](#failures). Around falling asleep and waking up an inverter may be listed and answer with nothing but values that count as not reported and empty arrays.
 
@@ -164,19 +164,10 @@ Every poll requests, one after the other:
 | The inverter list answers with an HTTP error or an unusable payload | The poll fails |
 | The inverter list is empty | The poll fails, saying that no inverter is reported at the address |
 | The inverter list has inverters, but not the one of the entry | The poll fails, saying that the configured inverter is not reported at its address |
-| The telemetry answers with an HTTP error or an unusable payload | The telemetry is missing; its sensors are unavailable, the firmware sensors are not |
+| The telemetry answers with an HTTP error or an unusable payload | The telemetry is missing; the sensors are unavailable |
 
 A poll that fails while the entry is set up makes Home Assistant retry the setup.
 
 ### Lifetime counters
 
 A lifetime counter (`eto`, `hto`) that reads zero after it has read more counts as not reported until it reads more than zero again. Inverters have been seen to report such a zero briefly, which would appear in the statistics as energy that was never produced.
-
-## Still to be validated
-
-Fields listed as seen but not used have no established meaning or scaling; do not expose them without evidence. The same goes for these questions:
-
-- Whether negative 16-bit readings, such as a temperature below zero, arrive as negative numbers or as unsigned values, which cannot be told from large positive ones.
-- The error codes `305` and `2000`–`2047` that another local Solplanet integration names for hybrid inverters, some of them with the same text twice (`2006` and `2007`). They are `unknown_error` until a manufacturer source confirms them.
-- Codes `66`–`69`, `72` and `73`, which MB001 names here but the table of that integration lists as reserved.
-- Whether an inverter that is only asleep ever stops being listed. The integration treats an inverter that is not listed as temporarily missing and keeps polling.

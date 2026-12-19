@@ -68,15 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "master_firmware": {
-        "name": "البرنامج الثابت للمتحكم الرئيسي"
-      },
-      "slave_firmware": {
-        "name": "البرنامج الثابت للمتحكم الفرعي"
-      },
-      "security_firmware": {
-        "name": "البرنامج الثابت للسلامة"
-      },
       "status": {
         "name": "الحالة",
         "state": {

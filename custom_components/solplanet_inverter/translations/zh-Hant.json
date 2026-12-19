@@ -68,15 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "master_firmware": {
-        "name": "主控韌體"
-      },
-      "slave_firmware": {
-        "name": "從控韌體"
-      },
-      "security_firmware": {
-        "name": "安規韌體"
-      },
       "status": {
         "name": "狀態",
         "state": {

@@ -68,15 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "master_firmware": {
-        "name": "Fővezérlő firmware"
-      },
-      "slave_firmware": {
-        "name": "Segédvezérlő firmware"
-      },
-      "security_firmware": {
-        "name": "Biztonsági firmware"
-      },
       "status": {
         "name": "Állapot",
         "state": {

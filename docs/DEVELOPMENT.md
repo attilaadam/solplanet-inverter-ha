@@ -55,7 +55,7 @@ Things that must stay true:
 - **Only sensors that report.** A sensor is added once a value is reported for it, or right away if it is already registered.
 - **Stable identifiers.** The serial number of the inverter (`isn`) is the unique ID of the config entry and the identifier of its device. A unique ID of an entity is `<inverter serial>_<description key>`. Renaming a description key orphans users' entities.
 - **Config entries.** The host in `data`, the polling interval in `options`.
-- **No guessing.** Field meanings and scale factors come from [PROTOCOL.md](PROTOCOL.md). Unknowns are listed there under "Still to be validated", not guessed in code.
+- **No guessing.** Field meanings and scale factors come from [PROTOCOL.md](PROTOCOL.md). What is not known is left out, not guessed in code.
 - **Translations.** `strings.json` is the source; `translations/en.json` is identical to it. The other languages are `ar`, `da`, `de`, `es`, `fi`, `fr`, `hu`, `it`, `nb`, `nl`, `pl`, `sv`, `zh-Hans` and `zh-Hant`: each has the same keys and placeholders and is written entirely in its own language.
 
 ## Checks
@@ -100,30 +100,33 @@ Then open <http://localhost:8123>, create the user on the first start, and add *
 
 ### The simulator
 
-`scripts/inverter_simulator.py` imitates the read-only local API of Solplanet inverters with synthetic values:
+`scripts/inverter_simulator.py` imitates the read-only local API of Solplanet inverters with the values of a JSON file:
 
 ```bash
 python scripts/inverter_simulator.py --port 8484 --config scripts/inverter_simulator.example.json
 ```
 
-It listens on `127.0.0.1` unless `--host` says otherwise. The JSON file lists the inverters reported at the simulated address; an empty object is an address without inverters:
+It listens on `127.0.0.1` unless `--host` says otherwise. The JSON file lists the inverters reported at the simulated address, each with the two answers of the API, which the simulator sends as they are; an empty object is an address without inverters:
 
 ```json
 {
   "inverters": [
-    {"serial": "INV-001", "model": "ASW5000-S", "error": 0},
-    {"serial": "INV-002", "model": "ASW8K-H", "sleeping": false}
+    {
+      "info": {"isn": "INV-001", "model": "ASW5000-S", "msw": "SIM-MASTER-1.0"},
+      "data": {"flg": 1, "pac": 2040, "eto": 12560, "err": 0, "vac": [2301]}
+    }
   ]
 }
 ```
 
 | Field | Meaning |
 | --- | --- |
-| `inverters` | The inverters reported at the address, each with a unique `serial` and a `model`. While `sleeping`, it is listed but reports nothing; an `error` code other than `0` reports that error with the status fault |
+| `info` | The item of the inverter in the answer of `getdev.cgi?device=2`. Its `isn`, the serial number, is required and unique |
+| `data` | The answer of `getdevdata.cgi?device=2&sn=<isn>` |
 
-The simulator only answers the two requests the integration sends, the list of inverters and the telemetry of one of them; any other request is refused. The example file has two inverters.
+The fields and their scale factors are those of [PROTOCOL.md](PROTOCOL.md): to see another value, change it in the file. A sleeping inverter answers with values that count as not reported, such as `"pac": 4294967295`, and a fault with `"flg": 2` and an error code in `err`. The simulator only answers these two requests; any other request is refused. The example file has two inverters.
 
-The file is read again whenever it changes, so inverters can be added, put to sleep or removed while the simulator runs; a file that became invalid is reported and ignored.
+The file is checked at every request and read again whenever it changed, so values and inverters can be changed, added or removed while the simulator runs; a file that became invalid is reported and ignored. Every request is printed with its method and endpoint, such as `GET /getdevdata.cgi?device=2&sn=INV-001`.
 
 ### Home Assistant with the working tree
 

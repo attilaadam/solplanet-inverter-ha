@@ -68,15 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "master_firmware": {
-        "name": "Firmware procesora nadrzędnego"
-      },
-      "slave_firmware": {
-        "name": "Firmware procesora podrzędnego"
-      },
-      "security_firmware": {
-        "name": "Firmware bezpieczeństwa"
-      },
       "status": {
         "name": "Stan",
         "state": {

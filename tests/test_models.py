@@ -175,7 +175,7 @@ def test_inverter_error(code: int, error: str) -> None:
     assert InverterData.from_payload({"err": code}).error == error
 
 
-@pytest.mark.parametrize("code", [12, 31, 74, 305, 2000])
+@pytest.mark.parametrize("code", [12, 31, 74, 255, 1000])
 def test_an_error_code_without_a_known_meaning_is_an_unknown_error(code: int) -> None:
     assert InverterData.from_payload({"err": code}).error == "unknown_error"
 

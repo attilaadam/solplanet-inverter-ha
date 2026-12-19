@@ -25,29 +25,23 @@ from scripts.inverter_simulator import (
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 SIMULATOR = SCRIPTS / "inverter_simulator.py"
-CONFIG = {
-    "inverters": [
-        {"serial": "INV", "model": "Inverter"},
-        {"serial": "FAULTY", "model": "Faulty inverter", "error": 35},
-        {"serial": "THIRD", "model": "Third inverter"},
-        {"serial": "ASLEEP", "model": "Sleeping inverter", "sleeping": True},
-    ],
-}
+INV_INFO = {"isn": "INV", "model": "Inverter", "msw": "V1 "}
+INV_DATA = {"flg": 1, "pac": 2040, "vac": [2301]}
+ASLEEP = {"info": {"isn": "ASLEEP"}, "data": {"flg": 255, "pac": 4294967295}}
+CONFIG = {"inverters": [{"info": INV_INFO, "data": INV_DATA}, ASLEEP]}
 SERVE = ("--port", "8485", "--config", "{config}")
-BARE_CONFIG = {"inverters": [{"serial": "INV", "model": "Inverter"}]}
+BARE_CONFIG = {"inverters": [{"info": {"isn": "INV"}, "data": {}}]}
 
 
 def test_simulation_from_json() -> None:
     simulation = Simulation.from_json(CONFIG)
 
     assert simulation.inverters == (
-        Inverter("INV", "Inverter"),
-        Inverter("FAULTY", "Faulty inverter", error=35),
-        Inverter("THIRD", "Third inverter"),
-        Inverter("ASLEEP", "Sleeping inverter", sleeping=True),
+        Inverter(INV_INFO, INV_DATA),
+        Inverter({"isn": "ASLEEP"}, {"flg": 255, "pac": 4294967295}),
     )
-    assert simulation.position("THIRD") == 2
-    assert simulation.position("OTHER") is None
+    assert simulation.inverter("ASLEEP") == simulation.inverters[1]
+    assert simulation.inverter("OTHER") is None
 
 
 def test_empty_simulation_is_an_address_without_inverters() -> None:
@@ -61,32 +55,15 @@ def test_empty_simulation_is_an_address_without_inverters() -> None:
     ("config", "error"),
     [
         ([], "JSON object"),
-        ({"batteries": {}}, "Unknown configuration fields: batteries"),
-        ({"meter": True, "submeter": True}, "Unknown configuration fields: meter, submeter"),
+        ({"meter": True}, "Unknown configuration fields: meter"),
         ({"inverters": {}}, "list of JSON objects"),
         ({"inverters": ["INV"]}, "list of JSON objects"),
-        ({"inverters": [{"serial": "A", "model": " "}]}, "Inverter model must be a non-empty"),
-        ({"inverters": [{"serial": 5, "model": "Inverter"}]}, "Inverter serial must be a non-"),
-        (
-            {"inverters": [{"serial": "A", "model": "One", "sleeping": 1}]},
-            "Inverter sleeping must be true or false",
-        ),
-        (
-            {"inverters": [{"serial": "A", "model": "One", "error": -1}]},
-            "Inverter error must be a non-negative integer",
-        ),
-        (
-            {"inverters": [{"serial": "A", "model": "One", "error": True}]},
-            "Inverter error must be a non-negative integer",
-        ),
-        (
-            {"inverters": [{"serial": "A", "model": "One", "error": "35"}]},
-            "Inverter error must be a non-negative integer",
-        ),
-        (
-            {"inverters": [{"serial": "A", "model": "One"}, {"serial": "A", "model": "Two"}]},
-            "serial numbers must be unique",
-        ),
+        ({"inverters": [{"info": [], "data": {}}]}, "info and data must be JSON objects"),
+        ({"inverters": [{"info": {"isn": "A"}, "data": None}]}, "info and data must be JSON"),
+        ({"inverters": [{"info": {}, "data": {}}]}, "non-empty isn"),
+        ({"inverters": [{"info": {"isn": " "}, "data": {}}]}, "non-empty isn"),
+        ({"inverters": [{"info": {"isn": 5}, "data": {}}]}, "non-empty isn"),
+        ({"inverters": [BARE_CONFIG["inverters"][0]] * 2}, "serial numbers must be unique"),
     ],
 )
 def test_invalid_configuration(config: object, error: str) -> None:
@@ -97,12 +74,11 @@ def test_invalid_configuration(config: object, error: str) -> None:
 @pytest.mark.parametrize(
     "config",
     [
-        {"inverters": [{"serial": "A"}]},
-        {"inverters": [{"serial": "A", "model": "One", "phases": 3}]},
-        {"inverters": [{"serial": "A", "model": "One", "battery": True}]},
+        {"inverters": [{"info": {"isn": "A"}}]},
+        {"inverters": [{"info": {"isn": "A"}, "data": {}, "sleeping": True}]},
     ],
 )
-def test_unknown_and_missing_device_fields_are_rejected(config: object) -> None:
+def test_unknown_and_missing_inverter_fields_are_rejected(config: object) -> None:
     with pytest.raises(TypeError):
         Simulation.from_json(config)
 
@@ -113,6 +89,7 @@ def test_example_configuration_is_valid() -> None:
     simulation = Simulation.from_json(config)
 
     assert len(simulation.inverters) > 1
+    assert all(inverter.data for inverter in simulation.inverters)
 
 
 def _write(path: Path, config: object, *, modified: int) -> None:
@@ -132,7 +109,6 @@ def test_simulation_file_follows_the_changes_of_its_file(
 
     _write(path, BARE_CONFIG, modified=1)
     assert [inverter.serial for inverter in simulation().inverters] == ["INV"]
-    assert "reloaded" in capsys.readouterr().err
 
     assert simulation() is simulation()
     assert not capsys.readouterr().err
@@ -176,54 +152,47 @@ async def _get(config: dict[str, Any], path: str) -> tuple[int, Any]:
         return response.status, await response.json() if response.status == 200 else None
 
 
-@pytest.mark.parametrize(
-    ("path", "expected"),
-    [
-        ("/getdev.cgi?device=2", {"num": 4}),
-        ("/getdevdata.cgi?device=2&sn=INV", {"flg": 1, "err": 0, "pac": 2040, "eto": 12560}),
-        ("/getdevdata.cgi?device=2&sn=FAULTY", {"flg": 2, "err": 35, "pac": 2240}),
-        ("/getdevdata.cgi?device=2&sn=THIRD", {"flg": 1, "pac": 2440, "eto": 13560}),
-        ("/getdevdata.cgi?device=2&sn=ASLEEP", {"flg": 255, "pac": 4294967295, "vpv": []}),
-    ],
-)
 @pytest.mark.usefixtures("socket_enabled")
-async def test_endpoints(path: str, expected: dict[str, Any]) -> None:
-    status, payload = await _get(CONFIG, path)
+async def test_the_inverter_list_is_the_info_of_every_inverter() -> None:
+    assert await _get(CONFIG, "/getdev.cgi?device=2") == (
+        200,
+        {"num": 2, "inv": [INV_INFO, {"isn": "ASLEEP"}]},
+    )
 
-    assert status == 200
-    assert expected.items() <= payload.items()
 
-
+@pytest.mark.parametrize(("serial", "data"), [("INV", INV_DATA), ("ASLEEP", ASLEEP["data"])])
 @pytest.mark.usefixtures("socket_enabled")
-async def test_inverters_are_listed_with_their_three_firmware_versions() -> None:
-    _, payload = await _get(CONFIG, "/getdev.cgi?device=2")
-
-    assert [item["isn"] for item in payload["inv"]] == ["INV", "FAULTY", "THIRD", "ASLEEP"]
-    assert all({"model", "msw", "ssw", "tsw"} <= item.keys() for item in payload["inv"])
+async def test_the_telemetry_of_an_inverter_is_its_data(serial: str, data: dict[str, Any]) -> None:
+    assert await _get(CONFIG, f"/getdevdata.cgi?device=2&sn={serial}") == (200, data)
 
 
 @pytest.mark.parametrize(
-    ("config", "path", "status"),
+    ("path", "status"),
     [
-        (CONFIG, "/getdev.cgi", 400),
-        (CONFIG, "/getdev.cgi?device=5", 400),
-        (CONFIG, "/getdev.cgi?device=", 400),
-        (CONFIG, "/getdev.cgi?device=3", 400),
-        (CONFIG, "/getdev.cgi?device=4&sn=INV", 400),
-        (CONFIG, "/getdevdata.cgi", 400),
-        (CONFIG, "/getdevdata.cgi?device=1", 400),
-        (CONFIG, "/getdevdata.cgi?device=2", 404),
-        (CONFIG, "/getdevdata.cgi?device=2&sn=OTHER", 404),
-        (CONFIG, "/getdevdata.cgi?device=3", 400),
-        (CONFIG, "/getdevdata.cgi?device=3&submeter=1", 400),
-        (CONFIG, "/getdevdata.cgi?device=4&sn=INV", 400),
-        (CONFIG, "/wlanget.cgi?info=2", 404),
-        (CONFIG, "/setting.cgi", 404),
+        ("/getdev.cgi", 400),
+        ("/getdev.cgi?device=1", 400),
+        ("/getdevdata.cgi?sn=INV", 400),
+        ("/getdevdata.cgi?device=1&sn=INV", 400),
+        ("/getdevdata.cgi?device=2", 404),
+        ("/setting.cgi", 404),
     ],
 )
 @pytest.mark.usefixtures("socket_enabled")
-async def test_endpoint_errors(config: dict[str, Any], path: str, status: int) -> None:
-    assert (await _get(config, path))[0] == status
+async def test_endpoint_errors(path: str, status: int) -> None:
+    assert (await _get(CONFIG, path))[0] == status
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_every_request_is_printed_with_its_method_and_endpoint(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    await _get(CONFIG, "/getdevdata.cgi?device=2&sn=INV")
+    await _get(CONFIG, "/setting.cgi")
+
+    assert capsys.readouterr().err.splitlines() == [
+        "GET /getdevdata.cgi?device=2&sn=INV",
+        "GET /setting.cgi",
+    ]
 
 
 @pytest.mark.usefixtures("socket_enabled")
@@ -259,7 +228,7 @@ def test_cli_rejects_invalid_arguments(
     config = tmp_path / "simulation.json"
     config.write_text("{}", encoding="utf-8")
     invalid = tmp_path / "invalid.json"
-    invalid.write_text('{"inverters": [{"serial": "A"}]}', encoding="utf-8")
+    invalid.write_text('{"inverters": [{"info": {}}]}', encoding="utf-8")
 
     result = subprocess.run(  # noqa: S603 - runs this repository's own script
         [
@@ -312,8 +281,8 @@ def test_cli_serves_the_configuration_and_its_changes(tmp_path: Path) -> None:
         assert _fetch(f"{base}/getdev.cgi?device=2")["num"] == 1
 
         _write(config, CONFIG, modified=1)
-        assert _fetch(f"{base}/getdev.cgi?device=2")["num"] == 4
+        assert _fetch(f"{base}/getdev.cgi?device=2")["num"] == 2
     finally:
         process.terminate()
         _, stderr = process.communicate(timeout=30)
-    assert "Simulator configuration reloaded." in stderr
+    assert stderr.count("GET /getdev.cgi?device=2\n") == 2

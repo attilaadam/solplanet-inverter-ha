@@ -68,15 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "master_firmware": {
-        "name": "Pääohjaimen laiteohjelmisto"
-      },
-      "slave_firmware": {
-        "name": "Apuohjaimen laiteohjelmisto"
-      },
-      "security_firmware": {
-        "name": "Turvallisuuslaiteohjelmisto"
-      },
       "status": {
         "name": "Tila",
         "state": {

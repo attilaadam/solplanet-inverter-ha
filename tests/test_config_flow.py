@@ -196,7 +196,7 @@ async def test_adding_an_inverter_only_asks_for_the_inverter_list_and_its_teleme
         {CONF_HOST: HOST, "port": 8484},
         {CONF_HOST: HOST, "protocol": "https"},
         {CONF_HOST: HOST, "verify_ssl": True},
-        {CONF_HOST: HOST, CONF_INTERVAL: 29},
+        {CONF_HOST: HOST, CONF_INTERVAL: 9},
         {CONF_HOST: HOST, CONF_INTERVAL: 86401},
     ],
 )
@@ -213,7 +213,7 @@ def test_schema_accepts_hostnames_and_ip_literals(host: str) -> None:
     assert CONNECTION_SCHEMA({CONF_HOST: host})[CONF_HOST] == host
 
 
-@pytest.mark.parametrize("interval", [30, 86400, "45"])
+@pytest.mark.parametrize("interval", [10, 86400, "45"])
 def test_schema_accepts_interval_bounds(interval: int | str) -> None:
     validated = CONNECTION_SCHEMA({CONF_HOST: HOST, CONF_INTERVAL: interval})
     assert validated[CONF_INTERVAL] == int(interval)

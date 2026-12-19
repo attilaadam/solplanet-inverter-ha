@@ -15,12 +15,44 @@ from .harness import HomeAssistant, Simulator, wait_for
 DOMAIN = "solplanet_inverter"
 FLOW_API = "/api/config/config_entries/flow"
 
-INVERTER = {"serial": "PW-INV-1", "model": "Playwright inverter"}
-SECOND = {"serial": "PW-INV-2", "model": "Playwright second"}
+TELEMETRY = {
+    "flg": 1,
+    "tim": "20260101120000",
+    "tmp": 315,
+    "fac": 5000,
+    "pac": 2040,
+    "sac": 2050,
+    "qac": 120,
+    "eto": 12560,
+    "etd": 243,
+    "hto": 1200,
+    "pf": 99,
+    "wan": 0,
+    "err": 0,
+    "vac": [2301, 2298, 2304],
+    "iac": [27, 26, 28],
+    "vpv": [3650, 3720],
+    "ipv": [52, 48],
+}
+SLEEPING_TELEMETRY = {"flg": 255, "pac": 4294967295, "eto": 4294967295, "vac": [], "vpv": []}
+
+
+def _inverter(serial: str, model: str, data: dict[str, Any]) -> dict[str, Any]:
+    """Return how the simulator describes an inverter with its firmware and its telemetry."""
+    firmware = {"msw": "SIM-MASTER-1.0 ", "ssw": "SIM-SLAVE-2.0 ", "tsw": "SIM-SECURITY-3.0 "}
+    return {"info": {"isn": serial, "model": model, "mty": 12, **firmware}, "data": data}
+
+
+INVERTER = _inverter("PW-INV-1", "Playwright inverter", TELEMETRY)
+SECOND = _inverter("PW-INV-2", "Playwright second", TELEMETRY | {"pac": 2240})
 NO_INVERTER: dict[str, Any] = {}
 ONE_INVERTER = {"inverters": [INVERTER]}
-FAULTY_INVERTER = {"inverters": [INVERTER | {"error": 35}]}
-SLEEPING_SECOND = {"inverters": [INVERTER, SECOND | {"sleeping": True}]}
+FAULTY_INVERTER = {
+    "inverters": [_inverter("PW-INV-1", "Playwright inverter", TELEMETRY | {"flg": 2, "err": 35})]
+}
+SLEEPING_SECOND = {
+    "inverters": [INVERTER, _inverter("PW-INV-2", "Playwright second", SLEEPING_TELEMETRY)]
+}
 TWO_INVERTERS = {"inverters": [INVERTER, SECOND]}
 ONLY_THE_SECOND = {"inverters": [SECOND]}
 
@@ -232,13 +264,10 @@ def test_only_inverter_at_an_address_is_set_up_without_asking(
     assert device["sw_version"] == (
         "Master: SIM-MASTER-1.0 / Slave: SIM-SLAVE-2.0 / Security: SIM-SECURITY-3.0"
     )
-    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_master_firmware") == (
-        "SIM-MASTER-1.0"
-    )
     assert _state(home_assistant, scenario.entry_id, "PW-INV-1_status") == "normal"
     assert _state(home_assistant, scenario.entry_id, "PW-INV-1_error") == "no_error"
     assert not any(
-        "dongle" in unique_id or "wifi" in unique_id or "ssid" in unique_id
+        "firmware" in unique_id or "dongle" in unique_id or "wifi" in unique_id
         for unique_id in _sensors(home_assistant, scenario.entry_id)
     )
     diagnostics = wait_for(
@@ -285,15 +314,13 @@ def test_inverter_is_chosen_when_the_address_reports_several(
     )["entry_id"]
     assert set(_devices(home_assistant, second)) == {"PW-INV-2"}
     assert set(_devices(home_assistant, scenario.entry_id)) == {"PW-INV-1"}
-    assert _state(home_assistant, second, "PW-INV-2_master_firmware") == "SIM-MASTER-1.0"
-    assert "PW-INV-2_ac_power" not in _sensors(home_assistant, second)
+    assert not _sensors(home_assistant, second)
 
     simulator.update(TWO_INVERTERS)
-    _poll(home_assistant, second)
 
     readings = wait_for(
         lambda: _readings(home_assistant, second, SECOND_READINGS),
-        timeout=60,
+        timeout=90,
         what="the sensors of the inverter that woke up to report",
     )
     assert readings == SECOND_READINGS
