@@ -8,8 +8,6 @@ A read-only Home Assistant integration that polls a Solplanet inverter over your
 
 Requires Home Assistant **2026.12** or newer.
 
-<img src="docs/images/device.png" alt="The device page of an inverter, with its device info and sensors" width="720">
-
 The screenshots of the integration show a simulated inverter.
 
 ## Installation
@@ -65,6 +63,8 @@ Keep the inverter on a trusted network and never expose it to the internet: its 
 ## The device and its sensors
 
 An entry has one device, the inverter. It is named after its model and identified by its own serial number; the device page shows the model and the serial number. Both are saved when the inverter is added, because they never change.
+
+<img src="docs/images/device.png" alt="The device page of an inverter, with its device info and sensors" width="720">
 
 The inverter only gets the sensors it reports values for: a single-phase inverter has no sensors for phases 2 and 3.
 
