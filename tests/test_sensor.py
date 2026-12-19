@@ -178,7 +178,7 @@ async def test_sensors_are_unavailable_while_the_inverter_is_unreachable_and_rec
     assert sensor_value(hass, f"{INVERTER}_ac_power") == "1500"
 
 
-@pytest.mark.parametrize("answer", [None, "not json", "[]"])
+@pytest.mark.parametrize("answer", [None, "not json", "[]", "{}"])
 async def test_sensors_are_unavailable_while_the_telemetry_is_refused_or_unusable(
     hass: HomeAssistant,
     api: FakeLocalApi,

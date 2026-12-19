@@ -43,8 +43,8 @@ class SolplanetClient:
         self._session = session
         try:
             self._base_url = URL.build(scheme="http", host=host.strip("[]"), port=_PORT)
-        except ValueError as err:
-            raise SolplanetConnectionError("Invalid host") from err
+        except ValueError:
+            raise SolplanetConnectionError("Invalid host") from None
 
     async def get_inverters(self) -> dict[str, InverterInfo]:
         """Return the identity of every inverter reported at the address by serial number."""
@@ -55,7 +55,10 @@ class SolplanetClient:
 
     async def get_inverter_data(self, serial_number: str) -> InverterData:
         """Return live telemetry of an inverter."""
-        return InverterData.from_payload(await self._get(_TELEMETRY_PATH, sn=serial_number))
+        payload = await self._get(_TELEMETRY_PATH, sn=serial_number)
+        if not InverterData.is_in(payload):
+            raise SolplanetProtocolError("Response has no telemetry")
+        return InverterData.from_payload(payload)
 
     async def _get(self, path: str, **query: str) -> dict[str, Any]:
         """Fetch one inverter endpoint and return its JSON object."""
@@ -65,13 +68,13 @@ class SolplanetClient:
                 response.raise_for_status()
                 body = await response.read()
         except ClientResponseError as err:
-            raise SolplanetResponseError(f"Request failed: HTTP {err.status}") from err
+            raise SolplanetResponseError(f"Request failed: HTTP {err.status}") from None
         except (ClientError, TimeoutError) as err:
-            raise SolplanetConnectionError(f"Request failed: {type(err).__name__}") from err
+            raise SolplanetConnectionError(f"Request failed: {type(err).__name__}") from None
         try:
             payload = json.loads(body.decode("utf-8", "replace"), strict=False)
-        except (ValueError, RecursionError) as err:
-            raise SolplanetProtocolError("Response is not valid JSON") from err
+        except ValueError, RecursionError:
+            raise SolplanetProtocolError("Response is not valid JSON") from None
         if not isinstance(payload, dict):
             raise SolplanetProtocolError("Response is not a JSON object")
         return payload

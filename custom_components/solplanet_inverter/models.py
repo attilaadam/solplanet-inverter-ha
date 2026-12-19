@@ -237,6 +237,10 @@ class InverterData:
     """Live inverter telemetry."""
 
     LIFETIME_COUNTERS: ClassVar[tuple[str, ...]] = ("energy_total", "working_hours")
+    FIELDS: ClassVar[frozenset[str]] = frozenset(
+        {"flg", "err", "wan", "pac", "sac", "qac", "eto", "etd", "fac", "tmp", "pf", "hto"}
+        | {"vac", "iac", "vpv", "ipv", "pac1", "pac2", "pac3", "qac1", "qac2", "qac3"}
+    )
 
     status: str | None = None
     error: str | None = None
@@ -257,6 +261,11 @@ class InverterData:
     mppt_voltage: tuple[Number | None, ...] = ()
     mppt_current: tuple[Number | None, ...] = ()
     mppt_power: tuple[float | None, ...] = ()
+
+    @classmethod
+    def is_in(cls, payload: Payload) -> bool:
+        """Return whether a response has any field of the telemetry, so that it is one."""
+        return not cls.FIELDS.isdisjoint(payload)
 
     @classmethod
     def from_payload(cls, payload: Payload) -> Self:

@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
-from aiohttp import ClientConnectionError
+from aiohttp import ClientConnectionError, ClientResponseError, RequestInfo
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_MODEL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from multidict import CIMultiDict, CIMultiDictProxy
 from pytest_homeassistant.common import MockConfigEntry
+from yarl import URL
 
 from custom_components.solplanet_inverter.const import DOMAIN
 
@@ -137,30 +140,54 @@ async def test_setup_and_every_poll_only_ask_for_the_telemetry(
     assert api.paths() == polled
 
 
-async def test_the_serial_numbers_stay_out_of_the_log(
+def _http_error(status: int) -> ClientResponseError:
+    """Return the error aiohttp raises for a refused telemetry request, which names its URL."""
+    url = URL(f"{ORIGIN}/getdevdata.cgi?device=2&sn={INVERTER}")
+    request = RequestInfo(url, "GET", CIMultiDictProxy(CIMultiDict()), url)
+    return ClientResponseError(request, (), status=status, message="Not Found")
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        _http_error(404),
+        ClientConnectionError(f"Cannot connect to host {HOST}:8484"),
+        None,
+        "not json",
+        {},
+    ],
+)
+async def test_the_address_and_the_serial_number_stay_out_of_the_debug_log(
+    hass: HomeAssistant,
+    api: FakeLocalApi,
+    loaded_entry: MockConfigEntry,
+    poll: Poll,
+    caplog: pytest.LogCaptureFixture,
+    failure: Any,
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    caplog.clear()
+    api.inverter_data[INVERTER] = failure
+
+    await poll()
+
+    assert not loaded_entry.runtime_data.last_update_success
+    assert "Full error" in caplog.text
+    assert HOST not in caplog.text
+    assert INVERTER not in caplog.text
+
+
+async def test_the_serial_number_stays_out_of_the_log_of_a_failed_setup(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     api: FakeLocalApi,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    caplog.set_level(logging.DEBUG)
     api.remove_inverter(INVERTER)
 
     await hass.config_entries.async_setup(config_entry.entry_id)
 
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
     assert INVERTER not in caplog.text
-
-
-async def test_the_address_stays_out_of_the_log(
-    hass: HomeAssistant,
-    api: FakeLocalApi,
-    loaded_entry: MockConfigEntry,
-    poll: Poll,
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    api.inverter_data[INVERTER] = ClientConnectionError()
-
-    await poll()
-
-    assert not loaded_entry.runtime_data.last_update_success
     assert HOST not in caplog.text

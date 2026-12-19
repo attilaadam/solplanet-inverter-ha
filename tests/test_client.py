@@ -118,7 +118,7 @@ async def test_http_errors_raise_response_error(client: SolplanetClient, api: Fa
         await client.get_inverter_data(INVERTER)
 
 
-@pytest.mark.parametrize("payload", ["not json", "[]", "[" * 100_000])
+@pytest.mark.parametrize("payload", ["not json", "[]", "[" * 100_000, {}, {"dat": "err"}])
 async def test_unexpected_payloads_raise_protocol_error(
     client: SolplanetClient, api: FakeLocalApi, payload: Any
 ) -> None:

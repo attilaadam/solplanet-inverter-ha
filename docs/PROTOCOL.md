@@ -156,6 +156,7 @@ Every poll requests the telemetry of the inverter of the entry, and nothing else
 | --- | --- |
 | The address cannot be reached, or the request times out (10 s) | The poll fails; every sensor is unavailable |
 | The telemetry answers with an HTTP error or an unusable payload | The poll fails; every sensor is unavailable |
+| The telemetry answers with a JSON object that has none of the fields above | The poll fails; every sensor is unavailable |
 
 A poll that fails while the entry is set up makes Home Assistant retry the setup.
 

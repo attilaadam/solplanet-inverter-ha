@@ -36,7 +36,7 @@ All integration code is in `custom_components/solplanet_inverter/`. Each module 
 | --- | --- |
 | `const.py` | Domain, defaults and limits |
 | `models.py` | Decodes the inverter's JSON into frozen dataclasses. The only place with field names, scale factors, state and error codes and "not reported" values |
-| `client.py` | The protocol boundary: the two read-only requests, over HTTP on port 8484. Returns models, raises `SolplanetError` subclasses |
+| `client.py` | The protocol boundary: the two read-only requests, over HTTP on port 8484. Returns models, raises `SolplanetError` subclasses that name neither the address nor the serial number |
 | `lifetime_counters.py` | Remembers lifetime counters across polls, to drop one that fell back to zero |
 | `device.py` | Registers the inverter as the device of the entry, with the model saved in the entry |
 | `coordinator.py` | Polls the telemetry of the inverter of the entry |
