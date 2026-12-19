@@ -72,7 +72,7 @@ Individually:
 | `ruff check .` and `ruff format .` | Lint and formatting |
 | `mypy` | Strict typing of the integration and the scripts |
 | `python scripts/validate_project.py` | Translations, version consistency, project identity |
-| `pytest` | Unit and integration tests in `tests/`; coverage must stay above 90% |
+| `pytest -n auto` | Unit and integration tests in `tests/`, on every CPU core with `pytest-xdist`; coverage must stay above 90% |
 | `pytest e2e -p no:pytest_homeassistant` | End-to-end tests |
 
 Hassfest and the HACS validation run in CI. Hassfest can also be run locally with Docker:
