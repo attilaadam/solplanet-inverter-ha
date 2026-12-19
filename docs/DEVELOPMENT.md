@@ -136,22 +136,6 @@ scripts/develop
 
 This starts Home Assistant on <http://localhost:8123> with its configuration in `.ha-config`, where the integration of the working tree is linked. Its `configuration.yaml` is the only file of that directory in the repository; it enables `frontend:`, `diagnostics:`, `energy:`, `history:` and `logbook:`, so that the Energy dashboard is there. Everything else Home Assistant writes there is ignored by git. Restart Home Assistant after changing code. For a real inverter, add the integration with its address instead of the simulator's.
 
-### Installing through the Marketplace
-
-To test what a user gets, install from GitHub instead of linking the working tree:
-
-1. Push the repository to GitHub. For the Marketplace to accept it, it must be public and have a description and topics; `hacs.json` and the manifest are already in place.
-2. Start a clean Home Assistant without the integration, in a directory of its own:
-
-   ```bash
-   python -m homeassistant -c /tmp/solplanet-marketplace
-   ```
-
-3. In Home Assistant, open **Settings → Marketplace**, select **Add from link**, enter the link of the repository on GitHub, connect GitHub when asked, install the integration and restart Home Assistant.
-4. Add the integration against the simulator or a real inverter.
-
-Without a release the default branch is installed; with releases, the latest one.
-
 ## Continuous integration
 
 | Workflow | Runs on | Does |
@@ -159,16 +143,9 @@ Without a release the default branch is installed; with releases, the latest one
 | `ci.yml` | Pushes to `main`, pull requests | Lint and types; tests against the minimum, the pinned and the beta Home Assistant; end-to-end tests |
 | `validate.yml` | Pushes, pull requests, daily | Hassfest and HACS validation |
 | `codeql.yml` | Pushes, pull requests, weekly | Code scanning |
-| `release.yml` | Tags `v*.*.*` | Checks the tag against the version in `manifest.json` and in `pyproject.toml`, and publishes a GitHub release, the thing the Marketplace installs. |
+| `release.yml` | Tags `v*.*.*` | Checks the tag against the version in `manifest.json` and in `pyproject.toml`, and publishes a GitHub release. |
 
 Nothing updates the development tools automatically: the integration has no runtime dependencies, so `requirements-dev.txt` is raised by hand. Raise `pytest-homeassistant` when a new Home Assistant is released; that is a Home Assistant update, so read the release notes first. Until then the `beta` job of `ci.yml` and the daily Hassfest run show whether a newer Home Assistant breaks the integration.
-
-Repository settings to make after the first push:
-
-- Secret: `CODECOV_TOKEN` for coverage uploads. Without it the upload is skipped; nothing else is affected.
-- Enable private vulnerability reporting.
-- Protect `main` and require the `CI` and `Validate` checks.
-- Replace `@attilaadam` in `.github/CODEOWNERS` and in the manifest, and the repository URLs in the manifest and the README, if the repository lives elsewhere.
 
 ## Releasing
 
