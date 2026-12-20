@@ -71,16 +71,7 @@
       "status": {
         "name": "Status",
         "state": {
-          "wait": "Venter",
           "normal": "Normal",
-          "fault": "Fejl",
-          "checking": "Kontrollerer"
-        }
-      },
-      "error": {
-        "name": "Fejl",
-        "state": {
-          "no_error": "Ingen fejl",
           "master_slave_communication": "Kommunikationsfejl mellem master og slave",
           "eeprom": "Læse-/skrivefejl i EEPROM",
           "relay_check": "Relætest mislykkedes",
@@ -133,9 +124,6 @@
           "parallel_communication": "Fejl i parallelkommunikation",
           "unknown_error": "Ukendt fejl"
         }
-      },
-      "warning_code": {
-        "name": "Advarselskode"
       },
       "ac_power": {
         "name": "AC-effekt"

@@ -70,8 +70,7 @@ The inverter only gets the sensors it reports values for: a single-phase inverte
 
 | Sensor | Unit |
 | --- | --- |
-| Status (waiting, normal, fault, checking) | – |
-| Error, as text: no error, grid lost, insulation fault and so on, or unknown error for a code without a known meaning | – |
+| Status, as text: normal, or the fault the inverter reports, such as grid lost or insulation fault, or unknown error for a code without a known meaning | – |
 | AC power | W |
 | Apparent power | VA |
 | Reactive power | var |
@@ -82,12 +81,11 @@ The inverter only gets the sensors it reports values for: a single-phase inverte
 | Temperature | °C |
 | Operating hours | h |
 | Phase 1 to 3 voltage, current, power and reactive power | V, A, W, var |
-| Warning code | – |
 | MPPT voltage, current and power, for every input the inverter reports | V, A, W |
 
-The error is shown in your language, like the status, and its changes are recorded in the activity of the device:
+The status is normal as long as the inverter reports no error. Any other status is a fault and names its cause. It is shown in your language, and its changes are recorded in the activity of the device:
 
-<img src="docs/images/error.png" alt="The activity of the device, which records the error and the status of the inverter as text" width="320">
+<img src="docs/images/status.png" alt="The activity of the device, which records the fault of the inverter as its status" width="320">
 
 ### Sleeping, unreachable and unlisted inverters
 

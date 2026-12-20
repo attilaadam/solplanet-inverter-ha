@@ -41,7 +41,7 @@ All integration code is in `custom_components/solplanet_inverter/`. Each module 
 | `device.py` | Registers the inverter as the device of the entry, with the model saved in the entry |
 | `coordinator.py` | Polls the telemetry of the inverter of the entry |
 | `entity.py` | Base entity: unique ID and device |
-| `sensor.py` | Sensor descriptions for the inverter, among them its status and its error as text; adds a sensor once a value is reported for it |
+| `sensor.py` | Sensor descriptions for the inverter, among them its status, which is normal or the fault it reports, as text; adds a sensor once a value is reported for it |
 | `config_flow.py` | Setup with the choice of an inverter, reconfiguration and options; saves the model of the inverter. Schemas use `probatio` |
 | `__init__.py` | Sets up and unloads a config entry, and registers its device once the telemetry is read |
 
@@ -84,7 +84,7 @@ docker run --rm -v "$PWD":/github/workspace ghcr.io/home-assistant/hassfest
 
 `tests/` runs against an in-process Home Assistant from `pytest-homeassistant`. `tests/common.py` has `FakeLocalApi`, which answers the client's requests with synthetic payloads for the inverters at an address, and helpers to read sensor states. Tests set up a config entry and assert on states, registries and flows rather than on internals.
 
-`e2e/` starts the simulator and a real Home Assistant as subprocesses and drives the frontend with Playwright: onboarding and the Energy panel, an address that reports no inverter, the only inverter at an address, the choice among several inverters, a sleeping inverter, an inverter that is no longer reported, an inverter that stops answering, an error shown as text on the device page, options, reconfiguration, an address that does not report the inverter, and removal. The suite is ordered and takes about a minute. The simulator listens on port 8484, the only port the integration uses, so that port has to be free. It needs real sockets, which the Home Assistant test plugin blocks, hence `-p no:pytest_homeassistant`.
+`e2e/` starts the simulator and a real Home Assistant as subprocesses and drives the frontend with Playwright: onboarding and the Energy panel, an address that reports no inverter, the only inverter at an address, the choice among several inverters, a sleeping inverter, an inverter that is no longer reported, an inverter that stops answering, a fault shown as the status on the device page, options, reconfiguration, an address that does not report the inverter, and removal. The suite is ordered and takes about a minute. The simulator listens on port 8484, the only port the integration uses, so that port has to be free. It needs real sockets, which the Home Assistant test plugin blocks, hence `-p no:pytest_homeassistant`.
 
 ## Running Home Assistant with the integration
 
@@ -112,7 +112,7 @@ It listens on `127.0.0.1` unless `--host` says otherwise. The JSON file lists th
   "inverters": [
     {
       "info": {"isn": "INV-001", "model": "ASW5000-S", "msw": "SIM-MASTER-1.0"},
-      "data": {"flg": 1, "pac": 2040, "eto": 12560, "err": 0, "vac": [2301]}
+      "data": {"pac": 2040, "eto": 12560, "err": 0, "vac": [2301]}
     }
   ]
 }
@@ -123,7 +123,7 @@ It listens on `127.0.0.1` unless `--host` says otherwise. The JSON file lists th
 | `info` | The item of the inverter in the answer of `getdev.cgi?device=2`. Its `isn`, the serial number, is required and unique |
 | `data` | The answer of `getdevdata.cgi?device=2&sn=<isn>` |
 
-The fields and their scale factors are those of [PROTOCOL.md](PROTOCOL.md): to see another value, change it in the file. A sleeping inverter answers with values that count as not reported, such as `"pac": 4294967295`, and a fault with `"flg": 2` and an error code in `err`. The simulator only answers these two requests; any other request is refused. The example file has two inverters.
+The fields and their scale factors are those of [PROTOCOL.md](PROTOCOL.md): to see another value, change it in the file. A sleeping inverter answers with values that count as not reported, such as `"pac": 4294967295`, and a fault with its error code in `err`, such as `"err": 35`. The simulator only answers these two requests; any other request is refused. The example file has two inverters.
 
 The file is checked at every request and read again whenever it changed, so values and inverters can be changed, added or removed while the simulator runs; a file that became invalid is reported and ignored. Every request is printed with its method and endpoint, such as `GET /getdevdata.cgi?device=2&sn=INV-001`.
 

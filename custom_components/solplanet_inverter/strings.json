@@ -71,16 +71,7 @@
       "status": {
         "name": "Status",
         "state": {
-          "wait": "Waiting",
           "normal": "Normal",
-          "fault": "Fault",
-          "checking": "Checking"
-        }
-      },
-      "error": {
-        "name": "Error",
-        "state": {
-          "no_error": "No error",
           "master_slave_communication": "Master-slave communication failure",
           "eeprom": "EEPROM read/write failure",
           "relay_check": "Relay check failure",
@@ -133,9 +124,6 @@
           "parallel_communication": "Parallel communication fault",
           "unknown_error": "Unknown error"
         }
-      },
-      "warning_code": {
-        "name": "Warning code"
       },
       "ac_power": {
         "name": "AC power"

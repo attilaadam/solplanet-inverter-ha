@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from custom_components.solplanet_inverter.models import (
-    INVERTER_ERRORS,
+    INVERTER_STATUSES,
     InverterData,
     InverterInfo,
     InverterList,
@@ -59,8 +59,6 @@ def test_inverter_list_requires_the_array(payload: dict[str, Any]) -> None:
 def test_inverter_data_is_scaled_to_units() -> None:
     assert InverterData.from_payload(INVERTER_DATA) == InverterData(
         status="normal",
-        error="no_error",
-        warning_code=0,
         ac_power=2040,
         apparent_power=2050,
         reactive_power=120,
@@ -135,22 +133,15 @@ def test_counters_keep_readings_that_only_look_like_sentinels(raw: int) -> None:
     assert InverterData.from_payload({"eto": raw}).energy_total == raw / 10
 
 
-@pytest.mark.parametrize(
-    ("code", "status"), [(0, "wait"), (1, "normal"), (2, "fault"), (4, "checking"), (3, None)]
-)
-def test_inverter_status(code: int, status: str | None) -> None:
-    assert InverterData.from_payload({"flg": code}).status == status
-
-
 @pytest.mark.parametrize("raw", [None, "1", True, 1.0, -1, 0xFFFF])
 def test_codes_that_are_not_reported_are_none(raw: Any) -> None:
-    assert InverterData.from_payload({"err": raw}).error is None
+    assert InverterData.from_payload({"err": raw}).status is None
 
 
 @pytest.mark.parametrize(
-    ("code", "error"),
+    ("code", "status"),
     [
-        (0, "no_error"),
+        (0, "normal"),
         (1, "master_slave_communication"),
         (2, "eeprom"),
         (11, "master_slave_version_mismatch"),
@@ -163,19 +154,24 @@ def test_codes_that_are_not_reported_are_none(raw: Any) -> None:
         (73, "parallel_communication"),
     ],
 )
-def test_inverter_error(code: int, error: str) -> None:
-    assert InverterData.from_payload({"err": code}).error == error
+def test_the_status_is_normal_or_the_fault_of_the_error_code(code: int, status: str) -> None:
+    assert InverterData.from_payload({"err": code}).status == status
 
 
 @pytest.mark.parametrize("code", [12, 31, 74, 255, 1000])
 def test_an_error_code_without_a_known_meaning_is_an_unknown_error(code: int) -> None:
-    assert InverterData.from_payload({"err": code}).error == "unknown_error"
+    assert InverterData.from_payload({"err": code}).status == "unknown_error"
 
 
-def test_every_error_is_named_once_and_the_unknown_error_is_last() -> None:
-    assert len(INVERTER_ERRORS) == len(set(INVERTER_ERRORS))
-    assert INVERTER_ERRORS[0] == "no_error"
-    assert INVERTER_ERRORS[-1] == "unknown_error"
+def test_every_status_is_named_once_with_normal_first_and_the_unknown_error_last() -> None:
+    assert len(INVERTER_STATUSES) == len(set(INVERTER_STATUSES))
+    assert INVERTER_STATUSES[0] == "normal"
+    assert INVERTER_STATUSES[-1] == "unknown_error"
+
+
+def test_the_status_does_not_depend_on_the_state_flag() -> None:
+    assert InverterData.from_payload({"flg": 2, "err": 0}).status == "normal"
+    assert InverterData.from_payload({"flg": 2}).status is None
 
 
 def test_unknown_fields_are_ignored() -> None:

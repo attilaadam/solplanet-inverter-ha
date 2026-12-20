@@ -16,7 +16,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.solplanet_inverter.const import DOMAIN
-from custom_components.solplanet_inverter.models import INVERTER_ERRORS
+from custom_components.solplanet_inverter.models import INVERTER_STATUSES
 from custom_components.solplanet_inverter.sensor import INVERTER_SENSORS
 
 from .common import (
@@ -37,8 +37,6 @@ STRINGS = Path(__file__).parents[1] / "custom_components" / DOMAIN / "strings.js
 
 INVERTER_STATES = {
     f"{INVERTER}_status": "normal",
-    f"{INVERTER}_error": "no_error",
-    f"{INVERTER}_warning_code": "0",
     f"{INVERTER}_ac_power": "2040",
     f"{INVERTER}_apparent_power": "2050",
     f"{INVERTER}_reactive_power": "120",
@@ -85,7 +83,7 @@ async def test_sensors_are_named_after_the_inverter(
     assert _name(hass, f"{INVERTER}_ac_power") == f"Inverter {MODEL} AC power"
     assert _name(hass, f"{INVERTER}_phase_1_voltage") == f"Inverter {MODEL} Phase 1 voltage"
     assert _name(hass, f"{INVERTER}_mppt_2_power") == f"Inverter {MODEL} MPPT 2 power"
-    assert _name(hass, f"{INVERTER}_error") == f"Inverter {MODEL} Error"
+    assert _name(hass, f"{INVERTER}_status") == f"Inverter {MODEL} Status"
 
 
 async def test_every_sensor_belongs_to_the_inverter(
@@ -110,23 +108,25 @@ async def test_every_sensor_is_a_primary_sensor(
     assert all(entry.entity_category is None for entry in entries)
 
 
-async def test_the_error_is_shown_as_text_with_every_possible_state(
+async def test_the_status_is_normal_or_the_fault_with_every_possible_state(
     hass: HomeAssistant, api: FakeLocalApi, loaded_entry: MockConfigEntry, poll: Poll
 ) -> None:
-    api.inverter_data[INVERTER] = INVERTER_DATA | {"flg": 2, "err": 35}
+    assert sensor_value(hass, f"{INVERTER}_status") == "normal"
+
+    api.inverter_data[INVERTER] = INVERTER_DATA | {"err": 35}
     await poll()
 
-    state = sensor_state(hass, f"{INVERTER}_error")
+    state = sensor_state(hass, f"{INVERTER}_status")
     assert state is not None
     assert state.state == "grid_lost"
     assert state.attributes["device_class"] == SensorDeviceClass.ENUM
-    assert state.attributes["options"] == list(INVERTER_ERRORS)
-    assert sensor_value(hass, f"{INVERTER}_status") == "fault"
+    assert state.attributes["options"] == list(INVERTER_STATUSES)
 
     api.inverter_data[INVERTER] = INVERTER_DATA | {"err": 12}
     await poll()
 
-    assert sensor_value(hass, f"{INVERTER}_error") == "unknown_error"
+    assert sensor_value(hass, f"{INVERTER}_status") == "unknown_error"
+    assert f"{INVERTER}_error" not in unique_ids(hass, loaded_entry.entry_id)
 
 
 def test_energy_sensors_qualify_for_the_energy_dashboard() -> None:

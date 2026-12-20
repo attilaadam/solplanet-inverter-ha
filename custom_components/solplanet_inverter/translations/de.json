@@ -71,16 +71,7 @@
       "status": {
         "name": "Status",
         "state": {
-          "wait": "Warten",
           "normal": "Normal",
-          "fault": "Störung",
-          "checking": "Prüfung"
-        }
-      },
-      "error": {
-        "name": "Fehler",
-        "state": {
-          "no_error": "Kein Fehler",
           "master_slave_communication": "Kommunikationsfehler zwischen Master und Slave",
           "eeprom": "EEPROM-Lese-/Schreibfehler",
           "relay_check": "Relaisprüfung fehlgeschlagen",
@@ -133,9 +124,6 @@
           "parallel_communication": "Fehler der Parallelkommunikation",
           "unknown_error": "Unbekannter Fehler"
         }
-      },
-      "warning_code": {
-        "name": "Warncode"
       },
       "ac_power": {
         "name": "AC-Leistung"

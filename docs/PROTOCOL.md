@@ -52,9 +52,7 @@ Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `
 
 | Field | Divisor | Unit | Kind | Model attribute |
 | --- | ---: | --- | --- | --- |
-| `flg` | – | – | State | `status` |
-| `err` | – | – | Error code, see below | `error` |
-| `wan` | – | – | Code; `0` is no warning | `warning_code` |
+| `err` | – | – | Error code, see below | `status` |
 | `pac` | 1 | W | Reading | `ac_power` |
 | `sac` | 1 | VA | Reading | `apparent_power` |
 | `qac` | 1 | var | Reading | `reactive_power` |
@@ -72,19 +70,11 @@ Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `
 | `ipv[i]` | 100 | A | Series | `mppt_current[i]` |
 | `vpv[i]` × `ipv[i]` | 1000 | W | Series | `mppt_power[i]` |
 
-`flg`: `0` wait, `1` normal, `2` fault, `4` checking. Any other code, among them the `255` of a sleeping inverter, is not reported.
+`err` is the error code of the manufacturer's Modbus profile (MB001, "Warning and Error Codes"). It is exposed as the status of the inverter, a state of an enumeration: `0` is `normal`, and every other code is a fault, named after its cause:
 
-`err` and `wan` are the error and warning codes of the manufacturer's Modbus profile (MB001, "Warning and Error Codes"). `wan` is exposed as a number:
-
-| Kind | Codes |
-| --- | --- |
-| Warning | `0` none, `30` recovered from a warning, `150` surge protection damaged, `156` internal fan, `157` external fan, `163` string current abnormal, `165` ground connection, `166`–`168` CPU self-test (register, RAM, ROM), `174` low air temperature, `175` battery charge low, `176` battery fault, `177` battery communication lost, `178` EPS output over limit, `179` no connection to the cloud, `180` PV string reversed |
-
-`err` is exposed as the error it stands for, a state of an enumeration:
-
-| Code | Error |
+| Code | Status |
 | ---: | --- |
-| `0` | `no_error` |
+| `0` | `normal` |
 | `1` | `master_slave_communication` |
 | `2` | `eeprom`: EEPROM read/write failure |
 | `3` | `relay_check` |
@@ -132,11 +122,11 @@ Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `
 | `71` | `arc_fault` |
 | `72`, `73` | `parallel_communication` |
 
-Any other code is `unknown_error`: the inverter reports an error the integration cannot name.
+Any other code is `unknown_error`: the inverter reports a fault the integration cannot name. A code that is not reported leaves the status unknown.
 
 An inverter without sunlight sleeps. At night it usually does not answer at all, so the poll fails as described under [Failures](#failures). Around falling asleep and waking up an inverter may answer with nothing but values that count as not reported and empty arrays.
 
-Seen but not used: `tim`, `str`, `stu`.
+Seen but not used: `flg`, `tim`, `str`, `stu`, `wan`.
 
 ## How the integration uses the API
 

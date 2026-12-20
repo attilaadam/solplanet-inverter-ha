@@ -71,16 +71,7 @@
       "status": {
         "name": "Status",
         "state": {
-          "wait": "Wachten",
           "normal": "Normaal",
-          "fault": "Storing",
-          "checking": "Controle"
-        }
-      },
-      "error": {
-        "name": "Fout",
-        "state": {
-          "no_error": "Geen fout",
           "master_slave_communication": "Communicatiefout tussen master en slave",
           "eeprom": "Lees-/schrijffout EEPROM",
           "relay_check": "Relaiscontrole mislukt",
@@ -133,9 +124,6 @@
           "parallel_communication": "Storing parallelle communicatie",
           "unknown_error": "Onbekende fout"
         }
-      },
-      "warning_code": {
-        "name": "Waarschuwingscode"
       },
       "ac_power": {
         "name": "AC-vermogen"

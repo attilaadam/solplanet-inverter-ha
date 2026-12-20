@@ -18,12 +18,9 @@ _UNSIGNED_32_BIT_VALUES: Final = 2**32
 
 _PHASES: Final = (1, 2, 3)
 
-_INVERTER_STATES: Final = {0: "wait", 1: "normal", 2: "fault", 4: "checking"}
-INVERTER_STATES: Final = tuple(_INVERTER_STATES.values())
-
 _UNKNOWN_ERROR: Final = "unknown_error"
-_INVERTER_ERRORS: Final = {
-    0: "no_error",
+_INVERTER_STATUSES: Final = {
+    0: "normal",
     1: "master_slave_communication",
     2: "eeprom",
     3: "relay_check",
@@ -78,7 +75,7 @@ _INVERTER_ERRORS: Final = {
     72: "parallel_communication",
     73: "parallel_communication",
 }
-INVERTER_ERRORS: Final = (*dict.fromkeys(_INVERTER_ERRORS.values()), _UNKNOWN_ERROR)
+INVERTER_STATUSES: Final = (*dict.fromkeys(_INVERTER_STATUSES.values()), _UNKNOWN_ERROR)
 
 
 def _number(value: object) -> Number | None:
@@ -128,16 +125,10 @@ def _code(payload: Payload, key: str) -> int | None:
     return raw if raw >= 0 and raw not in _INVALID_READINGS else None
 
 
-def _state(payload: Payload, key: str, states: Mapping[int, str]) -> str | None:
-    """Return the state a code stands for, or None for any other code."""
+def _status(payload: Payload, key: str) -> str | None:
+    """Return normal or the fault an error code stands for, an unknown error for any other code."""
     code = _code(payload, key)
-    return None if code is None else states.get(code)
-
-
-def _error(payload: Payload, key: str) -> str | None:
-    """Return the error a code stands for, and an unknown error for a code without a meaning."""
-    code = _code(payload, key)
-    return None if code is None else _INVERTER_ERRORS.get(code, _UNKNOWN_ERROR)
+    return None if code is None else _INVERTER_STATUSES.get(code, _UNKNOWN_ERROR)
 
 
 def _text(payload: Payload, key: str) -> str | None:
@@ -238,13 +229,11 @@ class InverterData:
 
     LIFETIME_COUNTERS: ClassVar[tuple[str, ...]] = ("energy_total", "working_hours")
     FIELDS: ClassVar[frozenset[str]] = frozenset(
-        {"flg", "err", "wan", "pac", "sac", "qac", "eto", "etd", "fac", "tmp", "pf", "hto"}
+        {"err", "pac", "sac", "qac", "eto", "etd", "fac", "tmp", "pf", "hto"}
         | {"vac", "iac", "vpv", "ipv", "pac1", "pac2", "pac3", "qac1", "qac2", "qac3"}
     )
 
     status: str | None = None
-    error: str | None = None
-    warning_code: int | None = None
     ac_power: Number | None = None
     apparent_power: Number | None = None
     reactive_power: Number | None = None
@@ -271,9 +260,7 @@ class InverterData:
     def from_payload(cls, payload: Payload) -> Self:
         """Build the model from a ``getdevdata.cgi?device=2`` response."""
         return cls(
-            status=_state(payload, "flg", _INVERTER_STATES),
-            error=_error(payload, "err"),
-            warning_code=_code(payload, "wan"),
+            status=_status(payload, "err"),
             ac_power=_reading(payload, "pac"),
             apparent_power=_reading(payload, "sac"),
             reactive_power=_reading(payload, "qac"),

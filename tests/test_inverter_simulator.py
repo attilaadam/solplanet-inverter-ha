@@ -26,8 +26,8 @@ from scripts.inverter_simulator import (
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 SIMULATOR = SCRIPTS / "inverter_simulator.py"
 INV_INFO = {"isn": "INV", "model": "Inverter", "msw": "V1 "}
-INV_DATA = {"flg": 1, "pac": 2040, "vac": [2301]}
-ASLEEP = {"info": {"isn": "ASLEEP"}, "data": {"flg": 255, "pac": 4294967295}}
+INV_DATA = {"pac": 2040, "vac": [2301]}
+ASLEEP = {"info": {"isn": "ASLEEP"}, "data": {"pac": 4294967295}}
 CONFIG = {"inverters": [{"info": INV_INFO, "data": INV_DATA}, ASLEEP]}
 SERVE = ("--port", "8485", "--config", "{config}")
 BARE_CONFIG = {"inverters": [{"info": {"isn": "INV"}, "data": {}}]}
@@ -38,7 +38,7 @@ def test_simulation_from_json() -> None:
 
     assert simulation.inverters == (
         Inverter(INV_INFO, INV_DATA),
-        Inverter({"isn": "ASLEEP"}, {"flg": 255, "pac": 4294967295}),
+        Inverter({"isn": "ASLEEP"}, {"pac": 4294967295}),
     )
     assert simulation.inverter("ASLEEP") == simulation.inverters[1]
     assert simulation.inverter("OTHER") is None
