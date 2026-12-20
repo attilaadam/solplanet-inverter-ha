@@ -71,16 +71,7 @@
       "status": {
         "name": "状态",
         "state": {
-          "wait": "等待",
           "normal": "正常",
-          "fault": "故障",
-          "checking": "检测"
-        }
-      },
-      "error": {
-        "name": "错误",
-        "state": {
-          "no_error": "无错误",
           "master_slave_communication": "主从通信故障",
           "eeprom": "EEPROM 读写故障",
           "relay_check": "继电器检测故障",
@@ -133,9 +124,6 @@
           "parallel_communication": "并机通信故障",
           "unknown_error": "未知错误"
         }
-      },
-      "warning_code": {
-        "name": "告警代码"
       },
       "ac_power": {
         "name": "交流功率"

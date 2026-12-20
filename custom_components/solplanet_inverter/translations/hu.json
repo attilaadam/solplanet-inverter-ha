@@ -71,16 +71,7 @@
       "status": {
         "name": "Állapot",
         "state": {
-          "wait": "Várakozás",
           "normal": "Normál",
-          "fault": "Hiba",
-          "checking": "Ellenőrzés"
-        }
-      },
-      "error": {
-        "name": "Hiba",
-        "state": {
-          "no_error": "Nincs hiba",
           "master_slave_communication": "Fő- és segédvezérlő közötti kommunikációs hiba",
           "eeprom": "EEPROM írási/olvasási hiba",
           "relay_check": "Relé-ellenőrzési hiba",
@@ -133,9 +124,6 @@
           "parallel_communication": "Párhuzamos kommunikációs hiba",
           "unknown_error": "Ismeretlen hiba"
         }
-      },
-      "warning_code": {
-        "name": "Figyelmeztetési kód"
       },
       "ac_power": {
         "name": "AC-teljesítmény"

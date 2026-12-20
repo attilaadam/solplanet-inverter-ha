@@ -24,7 +24,6 @@ MODEL = "ASW5000"
 TITLE = MODEL
 
 INVERTER_DATA = {
-    "flg": 1,
     "pac": 2040,
     "sac": 2050,
     "qac": 120,
@@ -34,7 +33,6 @@ INVERTER_DATA = {
     "tmp": 315,
     "pf": 99,
     "hto": 1200,
-    "wan": 0,
     "err": 0,
     "vac": [2301],
     "iac": [27],
@@ -45,7 +43,6 @@ INVERTER_DATA = {
 }
 
 SLEEPING_INVERTER_DATA = {
-    "flg": 255,
     "tmp": -32768,
     "fac": 65535,
     "pac": 4294967295,

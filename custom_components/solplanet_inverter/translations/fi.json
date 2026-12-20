@@ -71,16 +71,7 @@
       "status": {
         "name": "Tila",
         "state": {
-          "wait": "Odottaa",
           "normal": "Normaali",
-          "fault": "Vika",
-          "checking": "Tarkistus"
-        }
-      },
-      "error": {
-        "name": "Virhe",
-        "state": {
-          "no_error": "Ei virhettä",
           "master_slave_communication": "Pää- ja apuohjaimen välinen tiedonsiirtovika",
           "eeprom": "EEPROM-luku- tai -kirjoitusvirhe",
           "relay_check": "Releiden tarkistus epäonnistui",
@@ -133,9 +124,6 @@
           "parallel_communication": "Rinnakkaistiedonsiirron vika",
           "unknown_error": "Tuntematon virhe"
         }
-      },
-      "warning_code": {
-        "name": "Varoituskoodi"
       },
       "ac_power": {
         "name": "AC-teho"

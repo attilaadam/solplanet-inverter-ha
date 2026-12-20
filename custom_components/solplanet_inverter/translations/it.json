@@ -71,16 +71,7 @@
       "status": {
         "name": "Stato",
         "state": {
-          "wait": "In attesa",
           "normal": "Normale",
-          "fault": "Guasto",
-          "checking": "Verifica"
-        }
-      },
-      "error": {
-        "name": "Errore",
-        "state": {
-          "no_error": "Nessun errore",
           "master_slave_communication": "Errore di comunicazione master-slave",
           "eeprom": "Errore di lettura/scrittura della EEPROM",
           "relay_check": "Verifica dei relè non riuscita",
@@ -133,9 +124,6 @@
           "parallel_communication": "Errore di comunicazione in parallelo",
           "unknown_error": "Errore sconosciuto"
         }
-      },
-      "warning_code": {
-        "name": "Codice di avviso"
       },
       "ac_power": {
         "name": "Potenza CA"

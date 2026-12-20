@@ -71,16 +71,7 @@
       "status": {
         "name": "Status",
         "state": {
-          "wait": "Väntar",
           "normal": "Normal",
-          "fault": "Fel",
-          "checking": "Kontrollerar"
-        }
-      },
-      "error": {
-        "name": "Fel",
-        "state": {
-          "no_error": "Inget fel",
           "master_slave_communication": "Kommunikationsfel mellan master och slav",
           "eeprom": "Läs-/skrivfel i EEPROM",
           "relay_check": "Relätest misslyckades",
@@ -133,9 +124,6 @@
           "parallel_communication": "Fel i parallellkommunikation",
           "unknown_error": "Okänt fel"
         }
-      },
-      "warning_code": {
-        "name": "Varningskod"
       },
       "ac_power": {
         "name": "AC-effekt"

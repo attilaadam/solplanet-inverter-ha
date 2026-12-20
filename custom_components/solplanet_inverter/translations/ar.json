@@ -71,16 +71,7 @@
       "status": {
         "name": "الحالة",
         "state": {
-          "wait": "في الانتظار",
           "normal": "طبيعي",
-          "fault": "عطل",
-          "checking": "فحص"
-        }
-      },
-      "error": {
-        "name": "الخطأ",
-        "state": {
-          "no_error": "لا يوجد خطأ",
           "master_slave_communication": "فشل الاتصال بين المتحكمين الرئيسي والفرعي",
           "eeprom": "فشل القراءة أو الكتابة في ذاكرة EEPROM",
           "relay_check": "فشل فحص المرحّلات",
@@ -133,9 +124,6 @@
           "parallel_communication": "عطل في الاتصال المتوازي",
           "unknown_error": "خطأ غير معروف"
         }
-      },
-      "warning_code": {
-        "name": "رمز التحذير"
       },
       "ac_power": {
         "name": "قدرة التيار المتردد"

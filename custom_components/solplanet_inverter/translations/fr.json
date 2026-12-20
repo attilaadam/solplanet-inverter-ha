@@ -71,16 +71,7 @@
       "status": {
         "name": "État",
         "state": {
-          "wait": "Attente",
           "normal": "Normal",
-          "fault": "Défaut",
-          "checking": "Vérification"
-        }
-      },
-      "error": {
-        "name": "Erreur",
-        "state": {
-          "no_error": "Aucune erreur",
           "master_slave_communication": "Défaut de communication maître-esclave",
           "eeprom": "Erreur de lecture/écriture de l'EEPROM",
           "relay_check": "Échec du contrôle des relais",
@@ -133,9 +124,6 @@
           "parallel_communication": "Défaut de communication parallèle",
           "unknown_error": "Erreur inconnue"
         }
-      },
-      "warning_code": {
-        "name": "Code d'avertissement"
       },
       "ac_power": {
         "name": "Puissance CA"

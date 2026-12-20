@@ -15,7 +15,6 @@ DOMAIN = "solplanet_inverter"
 FLOW_API = "/api/config/config_entries/flow"
 
 TELEMETRY = {
-    "flg": 1,
     "tim": "20260101120000",
     "tmp": 315,
     "fac": 5000,
@@ -26,14 +25,13 @@ TELEMETRY = {
     "etd": 243,
     "hto": 1200,
     "pf": 99,
-    "wan": 0,
     "err": 0,
     "vac": [2301, 2298, 2304],
     "iac": [27, 26, 28],
     "vpv": [3650, 3720],
     "ipv": [52, 48],
 }
-SLEEPING_TELEMETRY = {"flg": 255, "pac": 4294967295, "eto": 4294967295, "vac": [], "vpv": []}
+SLEEPING_TELEMETRY = {"pac": 4294967295, "eto": 4294967295, "vac": [], "vpv": []}
 
 
 def _inverter(serial: str, model: str, data: dict[str, Any]) -> dict[str, Any]:
@@ -47,7 +45,7 @@ SECOND = _inverter("PW-INV-2", "Playwright second", TELEMETRY | {"pac": 2240})
 NO_INVERTER: dict[str, Any] = {}
 ONE_INVERTER = {"inverters": [INVERTER]}
 FAULTY_INVERTER = {
-    "inverters": [_inverter("PW-INV-1", "Playwright inverter", TELEMETRY | {"flg": 2, "err": 35})]
+    "inverters": [_inverter("PW-INV-1", "Playwright inverter", TELEMETRY | {"err": 35})]
 }
 SLEEPING_SECOND = {
     "inverters": [INVERTER, _inverter("PW-INV-2", "Playwright second", SLEEPING_TELEMETRY)]
@@ -255,7 +253,7 @@ def test_only_inverter_at_an_address_is_set_up_without_asking(
     assert device["model"] == "Playwright inverter"
     assert device["sw_version"] is None
     assert _state(home_assistant, scenario.entry_id, "PW-INV-1_status") == "normal"
-    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_error") == "no_error"
+    assert "PW-INV-1_error" not in _sensors(home_assistant, scenario.entry_id)
     assert not any(
         "firmware" in unique_id or "dongle" in unique_id or "wifi" in unique_id
         for unique_id in _sensors(home_assistant, scenario.entry_id)
@@ -352,18 +350,17 @@ def test_sensors_become_unavailable_while_the_inverter_is_unreachable(
     simulator.restart(ONE_INVERTER)
 
 
-def test_error_of_the_inverter_is_shown_as_text(
+def test_fault_of_the_inverter_is_shown_as_its_status(
     page: Page, home_assistant: HomeAssistant, simulator: Simulator, scenario: Scenario
 ) -> None:
     simulator.update(FAULTY_INVERTER)
     _poll(home_assistant, scenario.entry_id)
 
     wait_for(
-        lambda: _state(home_assistant, scenario.entry_id, "PW-INV-1_error") == "grid_lost",
+        lambda: _state(home_assistant, scenario.entry_id, "PW-INV-1_status") == "grid_lost",
         timeout=60,
-        what="the error of the inverter to be reported",
+        what="the fault of the inverter to be reported",
     )
-    assert _state(home_assistant, scenario.entry_id, "PW-INV-1_status") == "fault"
     (device,) = _devices(home_assistant, scenario.entry_id).values()
     page.goto(f"{home_assistant.base_url}/config/devices/device/{device['id']}")
     expect(page.get_by_text("Grid lost", exact=True).first).to_be_visible(timeout=30_000)
@@ -371,9 +368,9 @@ def test_error_of_the_inverter_is_shown_as_text(
     simulator.update(ONE_INVERTER)
     _poll(home_assistant, scenario.entry_id)
     wait_for(
-        lambda: _state(home_assistant, scenario.entry_id, "PW-INV-1_error") == "no_error",
+        lambda: _state(home_assistant, scenario.entry_id, "PW-INV-1_status") == "normal",
         timeout=60,
-        what="the error of the inverter to clear",
+        what="the fault of the inverter to clear",
     )
 
 

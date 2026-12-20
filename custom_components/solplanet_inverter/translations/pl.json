@@ -71,16 +71,7 @@
       "status": {
         "name": "Stan",
         "state": {
-          "wait": "Oczekiwanie",
           "normal": "Normalny",
-          "fault": "Awaria",
-          "checking": "Sprawdzanie"
-        }
-      },
-      "error": {
-        "name": "Błąd",
-        "state": {
-          "no_error": "Brak błędów",
           "master_slave_communication": "Błąd komunikacji między procesorem nadrzędnym a podrzędnym",
           "eeprom": "Błąd odczytu/zapisu pamięci EEPROM",
           "relay_check": "Błąd kontroli przekaźników",
@@ -133,9 +124,6 @@
           "parallel_communication": "Błąd komunikacji równoległej",
           "unknown_error": "Nieznany błąd"
         }
-      },
-      "warning_code": {
-        "name": "Kod ostrzeżenia"
       },
       "ac_power": {
         "name": "Moc AC"

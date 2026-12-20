@@ -33,7 +33,7 @@ from homeassistant.helpers.typing import StateType
 from .const import DOMAIN
 from .coordinator import SolplanetConfigEntry
 from .entity import SolplanetEntity, entity_unique_id
-from .models import INVERTER_ERRORS, INVERTER_STATES, InverterData
+from .models import INVERTER_STATUSES, InverterData
 
 PARALLEL_UPDATES = 0
 
@@ -144,9 +144,7 @@ def _numbered(
 
 
 INVERTER_SENSORS: Final = (
-    _enum("status", INVERTER_STATES),
-    _enum("error", INVERTER_ERRORS),
-    _sensor("warning_code", {}),
+    _enum("status", INVERTER_STATUSES),
     _sensor("ac_power", _POWER),
     _sensor("apparent_power", _APPARENT_POWER),
     _sensor("reactive_power", _REACTIVE_POWER),
