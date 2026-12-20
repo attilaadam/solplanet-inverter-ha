@@ -1,7 +1,7 @@
 [project]
 name = "solplanet-inverter-ha"
 version = "1.0.0"
-description = "Read-only Home Assistant integration for a Solplanet inverter behind its local Wi-Fi stick."
+description = "Read-only local Home Assistant integration for a Solplanet inverter."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "solplanet-owner-temp" }]

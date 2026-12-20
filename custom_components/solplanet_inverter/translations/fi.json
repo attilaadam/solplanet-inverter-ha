@@ -3,46 +3,46 @@
     "step": {
       "user": {
         "title": "Yhdistä Solplanet-invertteriin",
-        "description": "Anna Solplanet-invertterisi Wi-Fi-tikun (tiedonkeruulaitteen) osoite lähiverkossasi.",
+        "description": "Anna Solplanet-invertterisi osoite lähiverkossa.",
         "data": {
           "host": "Isäntä",
           "interval": "Päivitysväli (sekuntia)"
         },
         "data_description": {
-          "host": "Wi-Fi-tikun isäntänimi tai IP-osoite.",
-          "interval": "Kuinka usein Home Assistant lukee uudet arvot tikulta."
+          "host": "Invertterin isäntänimi tai IP-osoite.",
+          "interval": "Kuinka usein Home Assistant lukee uudet arvot invertteriltä."
         }
       },
       "inverter": {
         "title": "Valitse invertteri",
-        "description": "Wi-Fi-tikku näyttää useamman kuin yhden invertterin. Jokainen invertteri lisätään erikseen; valitse nyt lisättävä.",
+        "description": "Tässä osoitteessa ilmoitetaan useampi kuin yksi invertteri. Jokainen invertteri lisätään erikseen; valitse nyt lisättävä invertteri.",
         "data": {
           "inverter": "Invertteri"
         }
       },
       "reconfigure": {
         "title": "Määritä Solplanet-invertteri uudelleen",
-        "description": "Muuta Wi-Fi-tikun osoitetta tai päivitysväliä. Osoitteessa olevan tikun on näytettävä sama invertteri.",
+        "description": "Muuta invertterin osoitetta tai päivitysväliä. Uudessa osoitteessa on ilmoitettava sama invertteri.",
         "data": {
           "host": "Isäntä",
           "interval": "Päivitysväli (sekuntia)"
         },
         "data_description": {
-          "host": "Wi-Fi-tikun isäntänimi tai IP-osoite.",
-          "interval": "Kuinka usein Home Assistant lukee uudet arvot tikulta."
+          "host": "Invertterin isäntänimi tai IP-osoite.",
+          "interval": "Kuinka usein Home Assistant lukee uudet arvot invertteriltä."
         }
       }
     },
     "error": {
-      "cannot_connect": "Yhteyden muodostaminen Wi-Fi-tikkuun epäonnistui. Tarkista isäntä.",
-      "invalid_response": "Laite vastasi, mutta ei Solplanet Wi-Fi-tikun tavoin. Tarkista isäntä.",
-      "no_inverters": "Wi-Fi-tikku ei näytä yhtään invertteriä. Tarkista, että invertteri on päällä ja yhdistetty tikkuun.",
-      "wrong_device": "Tässä osoitteessa oleva Wi-Fi-tikku näyttää inverttereitä, mutta ei määritettyä. Jos haluat käyttää toista invertteriä, lisää se uutena merkintänä.",
-      "unknown": "Tapahtui odottamaton virhe. Katso lisätietoja lokeista."
+      "cannot_connect": "Yhteyden muodostaminen invertteriin epäonnistui. Tarkista isäntä.",
+      "invalid_response": "Laite vastasi, mutta ei Solplanet-invertterin tavoin. Tarkista isäntä.",
+      "no_inverters": "Tässä osoitteessa ei ilmoiteta yhtään invertteriä. Tarkista, että invertteri on päällä.",
+      "wrong_device": "Tässä osoitteessa ilmoitetaan inverttereitä, mutta ei määritettyä. Jos haluat käyttää toista invertteriä, lisää se uutena merkintänä.",
+      "unknown": "Tapahtui odottamaton virhe. Katso lisätiedot lokeista."
     },
     "abort": {
       "already_configured": "Tämä invertteri on jo määritetty.",
-      "reconfigure_successful": "Määritykset päivitettiin."
+      "reconfigure_successful": "Määritys päivitettiin."
     }
   },
   "options": {
@@ -53,7 +53,7 @@
           "interval": "Päivitysväli (sekuntia)"
         },
         "data_description": {
-          "interval": "Kuinka usein Home Assistant lukee uudet arvot tikulta."
+          "interval": "Kuinka usein Home Assistant lukee uudet arvot invertteriltä."
         }
       }
     }
@@ -68,47 +68,71 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Wi-Fi-tikun sarjanumero"
-      },
-      "dongle_model": {
-        "name": "Wi-Fi-tikun malli"
-      },
-      "dongle_software_version": {
-        "name": "Wi-Fi-tikun laiteohjelmisto"
-      },
-      "dongle_hardware_version": {
-        "name": "Wi-Fi-tikun laitteistoversio"
-      },
-      "protocol_version": {
-        "name": "Protokollaversio"
-      },
-      "wifi_ssid": {
-        "name": "Wi-Fi-verkko"
-      },
-      "wifi_signal": {
-        "name": "Wi-Fi-signaalin voimakkuus"
-      },
-      "master_firmware": {
-        "name": "Isäntäyksikön laiteohjelmisto"
-      },
-      "slave_firmware": {
-        "name": "Orjayksikön laiteohjelmisto"
-      },
-      "security_firmware": {
-        "name": "Turvayksikön laiteohjelmisto"
-      },
       "status": {
         "name": "Tila",
         "state": {
           "wait": "Odottaa",
           "normal": "Normaali",
           "fault": "Vika",
-          "checking": "Tarkistetaan"
+          "checking": "Tarkistus"
         }
       },
-      "error_code": {
-        "name": "Virhekoodi"
+      "error": {
+        "name": "Virhe",
+        "state": {
+          "no_error": "Ei virhettä",
+          "master_slave_communication": "Pää- ja apuohjaimen välinen tiedonsiirtovika",
+          "eeprom": "EEPROM-luku- tai -kirjoitusvirhe",
+          "relay_check": "Releiden tarkistus epäonnistui",
+          "dc_injection_high": "Liian suuri tasavirtakomponentti",
+          "auto_test": "Automaattinen testi epäonnistui",
+          "dc_bus_voltage_high": "Liian korkea DC-väyläjännite",
+          "voltage_reference": "Poikkeava sisäinen referenssijännite",
+          "ac_current_sensor": "AC-virta-anturin vika",
+          "residual_current_device": "Vikavirtasuojan vika",
+          "device_fault": "Laitevika",
+          "master_slave_version_mismatch": "Pää- ja apuohjaimen laiteohjelmistot eroavat",
+          "rocof": "Taajuuden muutosnopeuden vika",
+          "grid_frequency_out_of_range": "Verkon taajuus alueen ulkopuolella",
+          "grid_voltage_out_of_range": "Verkon jännite alueen ulkopuolella",
+          "grid_lost": "Verkkokatko",
+          "residual_current": "Vikavirta",
+          "pv_overvoltage": "PV-ylijännite",
+          "insulation_fault": "Eristysvika",
+          "fan_locked": "Tuuletin jumissa",
+          "overtemperature": "Invertterin ylilämpö",
+          "master_slave_grid_voltage": "Pää- ja apuohjain mittaavat eri verkkojännitteen",
+          "master_slave_grid_frequency": "Pää- ja apuohjain mittaavat eri verkkotaajuuden",
+          "master_slave_ground_current": "Pää- ja apuohjain mittaavat eri maavirran",
+          "master_slave_dc_injection": "Pää- ja apuohjain mittaavat eri tasavirtakomponentin",
+          "master_slave_grid_frequency_voltage": "Pää- ja apuohjain mittaavat eri verkkotaajuuden ja -jännitteen",
+          "dc_bus_high": "Korkea DC-väyläjännite",
+          "master_slave_consistency": "Pää- ja apuohjaimen ristiriita",
+          "average_voltage_10_minutes": "10 minuutin keskijännitteen vika",
+          "pv1_surge_protection": "PV1:n ylijännitesuojan vika",
+          "pv2_surge_protection": "PV2:n ylijännitesuojan vika",
+          "fuse": "Sulakevika",
+          "neutral_lost": "Nollajohdin katkennut",
+          "insulation_check_before_current": "Eristystarkistus epäonnistui ennen vakiovirtaa",
+          "insulation_check_voltage_range": "Eristystarkistuksen jännite alueen ulkopuolella",
+          "insulation_check_relay": "Eristystarkistus epäonnistui releitä vaihdettaessa",
+          "residual_current_30ma": "Vikavirtasuojaus 30 mA",
+          "residual_current_60ma": "Vikavirtasuojaus 60 mA",
+          "residual_current_150ma": "Vikavirtasuojaus 150 mA",
+          "pv1_string_current": "PV1-ketjun virta poikkeava",
+          "pv2_string_current": "PV2-ketjun virta poikkeava",
+          "demand_response_communication": "Kysynnänjouston tiedonsiirtovika",
+          "demand_response_disconnection": "Kysynnänjouston aiheuttama erotus",
+          "l_pe_short_circuit": "Oikosulku L:n ja PE:n välillä",
+          "pv_input_mode": "PV-tulon tilavirhe",
+          "pe_connection": "PE-liitäntävika",
+          "pv_reversed": "PV-tulo väärinpäin",
+          "external_input": "Ulkoisen tulon vika",
+          "afci_self_test": "Valokaarentunnistuksen itsetesti epäonnistui",
+          "arc_fault": "PV-valokaarivika",
+          "parallel_communication": "Rinnakkaistiedonsiirron vika",
+          "unknown_error": "Tuntematon virhe"
+        }
       },
       "warning_code": {
         "name": "Varoituskoodi"
@@ -126,7 +150,7 @@
         "name": "Tuotettu energia yhteensä"
       },
       "energy_today": {
-        "name": "Tuotettu energia tänään"
+        "name": "Tänään tuotettu energia"
       },
       "frequency": {
         "name": "Verkon taajuus"
@@ -141,16 +165,16 @@
         "name": "Käyttötunnit"
       },
       "phase_voltage": {
-        "name": "Vaiheen {number} jännite"
+        "name": "Vaiheen L{number} jännite"
       },
       "phase_current": {
-        "name": "Vaiheen {number} virta"
+        "name": "Vaiheen L{number} virta"
       },
       "phase_power": {
-        "name": "Vaiheen {number} teho"
+        "name": "Vaiheen L{number} teho"
       },
       "phase_reactive_power": {
-        "name": "Vaiheen {number} loisteho"
+        "name": "Vaiheen L{number} loisteho"
       },
       "mppt_voltage": {
         "name": "MPPT {number} jännite"
@@ -166,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "Solplanet-invertterin arvojen lukeminen epäonnistui."
-    },
-    "no_inverters": {
-      "message": "Wi-Fi-tikku ei näytä yhtään invertteriä."
-    },
-    "inverter_not_listed": {
-      "message": "Wi-Fi-tikku ei näytä määritettyä invertteriä."
     }
   }
 }

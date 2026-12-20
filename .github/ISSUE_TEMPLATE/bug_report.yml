@@ -23,12 +23,7 @@ body:
     validations:
       required: true
   - type: input
-    id: devices
+    id: firmware
     attributes:
-      label: Other devices
-      description: The inverter model and firmware, the Wi-Fi stick model and firmware, and how many inverters the stick lists.
-  - type: textarea
-    id: diagnostics
-    attributes:
-      label: Redacted diagnostics
-      description: Attach diagnostics after checking that local network details are safe to share.
+      label: Inverter firmware
+      description: The firmware versions of the inverter, and how many inverters are reported at its address.

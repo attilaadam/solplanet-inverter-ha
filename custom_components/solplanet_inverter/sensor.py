@@ -1,4 +1,4 @@
-"""Sensors of a Solplanet inverter and of the Wi-Fi stick that serves it."""
+"""Sensors of a Solplanet inverter."""
 
 from __future__ import annotations
 
@@ -15,8 +15,6 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
-    SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-    EntityCategory,
     UnitOfApparentPower,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
@@ -34,24 +32,20 @@ from homeassistant.helpers.typing import StateType
 
 from .const import DOMAIN
 from .coordinator import SolplanetConfigEntry
-from .data import SolplanetData
 from .entity import SolplanetEntity, entity_unique_id
-from .models import INVERTER_STATES, DongleInfo, InverterData, InverterInfo, WlanInfo
+from .models import INVERTER_ERRORS, INVERTER_STATES, InverterData
 
 PARALLEL_UPDATES = 0
 
 _MAX_MPPT_INPUTS: Final = 12
 _PHASES: Final = 3
 
-type _Source = DongleInfo | WlanInfo | InverterInfo | InverterData
-type _SourceFn = Callable[[SolplanetData], _Source | None]
-
 
 @dataclass(frozen=True, kw_only=True)
 class SolplanetSensorEntityDescription(SensorEntityDescription):
-    """Describe a sensor that reads one value from its source in a poll."""
+    """Describe a sensor that reads one value from the telemetry of a poll."""
 
-    value_fn: Callable[[Any], StateType]
+    value_fn: Callable[[InverterData], StateType]
 
 
 _POWER: Final[dict[str, Any]] = {
@@ -105,7 +99,6 @@ _ENERGY_RESETTING: Final[dict[str, Any]] = {
 _ENERGY_LIFETIME: Final[dict[str, Any]] = _ENERGY_RESETTING | {
     "state_class": SensorStateClass.TOTAL
 }
-_DIAGNOSTIC: Final[dict[str, Any]] = {"entity_category": EntityCategory.DIAGNOSTIC}
 
 
 def _sensor(
@@ -116,7 +109,7 @@ def _sensor(
     translation_key: str | None = None,
     **kwargs: Any,
 ) -> SolplanetSensorEntityDescription:
-    """Describe a sensor of an attribute of its source, which is named like its key if not given."""
+    """Describe a sensor of a telemetry attribute, which is named like its key if not given."""
     return SolplanetSensorEntityDescription(
         key=key,
         translation_key=translation_key or key,
@@ -134,10 +127,10 @@ def _enum(key: str, options: tuple[str, ...], **kwargs: Any) -> SolplanetSensorE
 def _numbered(
     group: str, reading: str, count: int, kind: dict[str, Any]
 ) -> Iterator[SolplanetSensorEntityDescription]:
-    """Describe a sensor for each item of the series ``<group>_<reading>`` of its source."""
+    """Describe a sensor for each item of the series ``<group>_<reading>`` of the telemetry."""
 
-    def value_fn(index: int, source: Any) -> StateType:
-        values: tuple[StateType, ...] = getattr(source, f"{group}_{reading}")
+    def value_fn(index: int, telemetry: InverterData) -> StateType:
+        values: tuple[StateType, ...] = getattr(telemetry, f"{group}_{reading}")
         return values[index] if index < len(values) else None
 
     for index in range(count):
@@ -150,36 +143,10 @@ def _numbered(
         )
 
 
-DONGLE_SENSORS: Final = (
-    _sensor("dongle_serial_number", _DIAGNOSTIC, attribute="serial_number"),
-    _sensor("dongle_model", _DIAGNOSTIC, attribute="model"),
-    _sensor("dongle_software_version", _DIAGNOSTIC, attribute="software_version"),
-    _sensor("dongle_hardware_version", _DIAGNOSTIC, attribute="hardware_version"),
-    _sensor("protocol_version", _DIAGNOSTIC),
-)
-
-WLAN_SENSORS: Final = (
-    _sensor("ssid", _DIAGNOSTIC, translation_key="wifi_ssid"),
-    _sensor(
-        "signal_strength",
-        _DIAGNOSTIC,
-        translation_key="wifi_signal",
-        native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
-        state_class=SensorStateClass.MEASUREMENT,
-    ),
-)
-
-INVERTER_INFO_SENSORS: Final = (
-    _sensor("master_firmware", _DIAGNOSTIC),
-    _sensor("slave_firmware", _DIAGNOSTIC),
-    _sensor("security_firmware", _DIAGNOSTIC),
-)
-
 INVERTER_SENSORS: Final = (
     _enum("status", INVERTER_STATES),
-    _sensor("error_code", _DIAGNOSTIC),
-    _sensor("warning_code", _DIAGNOSTIC),
+    _enum("error", INVERTER_ERRORS),
+    _sensor("warning_code", {}),
     _sensor("ac_power", _POWER),
     _sensor("apparent_power", _APPARENT_POWER),
     _sensor("reactive_power", _REACTIVE_POWER),
@@ -211,15 +178,6 @@ INVERTER_SENSORS: Final = (
     *_numbered("mppt", "power", _MAX_MPPT_INPUTS, _POWER),
 )
 
-type _SensorGroup = tuple[tuple[SolplanetSensorEntityDescription, ...], _SourceFn]
-
-SENSOR_GROUPS: Final[tuple[_SensorGroup, ...]] = (
-    (INVERTER_INFO_SENSORS, attrgetter("inverter")),
-    (INVERTER_SENSORS, attrgetter("telemetry")),
-    (DONGLE_SENSORS, attrgetter("dongle")),
-    (WLAN_SENSORS, attrgetter("wlan")),
-)
-
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -234,17 +192,15 @@ async def async_setup_entry(
     @callback
     def _async_add_new_sensors() -> None:
         sensors: list[SolplanetSensor] = []
-        for descriptions, source_fn in SENSOR_GROUPS:
-            source = source_fn(coordinator.data)
-            for description in descriptions:
-                unique_id = entity_unique_id(coordinator.serial_number, description)
-                if unique_id in added:
-                    continue
-                is_reported = source is not None and description.value_fn(source) is not None
-                is_registered = entities.async_get_entity_id("sensor", DOMAIN, unique_id)
-                if is_reported or is_registered:
-                    added.add(unique_id)
-                    sensors.append(SolplanetSensor(coordinator, description, source_fn))
+        for description in INVERTER_SENSORS:
+            unique_id = entity_unique_id(coordinator.serial_number, description)
+            if unique_id in added:
+                continue
+            is_reported = description.value_fn(coordinator.data) is not None
+            is_registered = entities.async_get_entity_id("sensor", DOMAIN, unique_id)
+            if is_reported or is_registered:
+                added.add(unique_id)
+                sensors.append(SolplanetSensor(coordinator, description))
         if sensors:
             async_add_entities(sensors)
 
@@ -252,7 +208,7 @@ async def async_setup_entry(
     entry.async_on_unload(coordinator.async_add_listener(_async_add_new_sensors))
 
 
-class SolplanetSensor(SolplanetEntity[_Source], SensorEntity):
+class SolplanetSensor(SolplanetEntity, SensorEntity):
     """A sensor backed by the coordinator's latest poll."""
 
     entity_description: SolplanetSensorEntityDescription
@@ -261,5 +217,4 @@ class SolplanetSensor(SolplanetEntity[_Source], SensorEntity):
     @override
     def native_value(self) -> StateType:
         """Return the latest polled value without performing I/O."""
-        source = self.source
-        return None if source is None else self.entity_description.value_fn(source)
+        return self.entity_description.value_fn(self.coordinator.data)

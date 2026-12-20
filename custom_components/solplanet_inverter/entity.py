@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import override
-
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import SolplanetCoordinator
-from .data import SolplanetData
 
 
 def entity_unique_id(serial_number: str, description: EntityDescription) -> str:
@@ -19,8 +15,8 @@ def entity_unique_id(serial_number: str, description: EntityDescription) -> str:
     return f"{serial_number}_{description.key}"
 
 
-class SolplanetEntity[SourceT](CoordinatorEntity[SolplanetCoordinator]):
-    """An entity of the inverter that reads one part of the coordinator's latest poll."""
+class SolplanetEntity(CoordinatorEntity[SolplanetCoordinator]):
+    """An entity of the inverter that reads the telemetry of the coordinator's latest poll."""
 
     _attr_has_entity_name = True
 
@@ -28,22 +24,9 @@ class SolplanetEntity[SourceT](CoordinatorEntity[SolplanetCoordinator]):
         self,
         coordinator: SolplanetCoordinator,
         description: EntityDescription,
-        source_fn: Callable[[SolplanetData], SourceT | None],
     ) -> None:
         """Initialize the entity."""
         super().__init__(coordinator)
         self.entity_description = description
-        self._source_fn = source_fn
         self._attr_unique_id = entity_unique_id(coordinator.serial_number, description)
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, coordinator.serial_number)})
-
-    @property
-    def source(self) -> SourceT | None:
-        """Return the part of the latest poll that the entity reads."""
-        return self._source_fn(self.coordinator.data)
-
-    @property
-    @override
-    def available(self) -> bool:
-        """Return whether the latest poll succeeded and has the entity's source."""
-        return super().available and self.source is not None

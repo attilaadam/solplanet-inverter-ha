@@ -1,4 +1,4 @@
-"""A fake Wi-Fi stick and sample payloads shared by the tests."""
+"""A fake local API of Solplanet inverters and sample inverter payloads shared by the tests."""
 
 from __future__ import annotations
 
@@ -19,43 +19,9 @@ from custom_components.solplanet_inverter.const import DOMAIN
 HOST = "192.0.2.10"
 ORIGIN = f"http://{HOST}:8484"
 
-DONGLE = "STICK1"
-DONGLE_NAME = "Wi-Fi Stick"
-SECRETS = ("SECRET-KEY", "SECRET-PDK", "SECRET-SER")
-SSID = "Test network"
-
 INVERTER = "INV1"
 MODEL = "ASW5000"
 TITLE = MODEL
-
-DONGLE_INFO = {
-    "psn": DONGLE,
-    "key": SECRETS[0],
-    "typ": 5,
-    "nam": DONGLE_NAME,
-    "mod": "STICK-MODEL",
-    "muf": "AISWEI",
-    "brd": "AISWEI",
-    "hw": "HW1",
-    "sw": "SW1",
-    "wsw": "MODULE",
-    "tim": "2026-01-01 12:00:00",
-    "pdk": SECRETS[1],
-    "ser": SECRETS[2],
-    "protocol": "V2.0",
-    "host": "cloud.invalid",
-    "port": 1883,
-    "status": 0,
-}
-
-WLAN = {
-    "mode": "STATION",
-    "sid": SSID,
-    "srh": -62,
-    "ip": "192.0.2.10",
-    "gtw": "192.0.2.1",
-    "msk": "255.255.255.0",
-}
 
 INVERTER_DATA = {
     "flg": 1,
@@ -97,19 +63,17 @@ SLEEPING_INVERTER_DATA = {
 
 def inverter_item(serial_number: str = INVERTER, model: str | None = MODEL) -> dict[str, Any]:
     """Return the identity of an inverter, optionally without a model."""
-    item = {"isn": serial_number, "msw": "V610-M ", "ssw": "V610-S", "tsw": "V610-T"}
+    item = {"isn": serial_number}
     if model:
         item["model"] = model
     return item
 
 
-class FakeDongle:
+class FakeLocalApi:
     """Answer the integration's HTTP requests from in-memory payloads."""
 
     def __init__(self, aioclient_mock: AiohttpClientMocker) -> None:
         """Answer every HTTP request of the test."""
-        self.dongle: Any = dict(DONGLE_INFO)
-        self.wlan: Any = dict(WLAN)
         self.inverters: Any = {"inv": [inverter_item()]}
         self.inverter_data: dict[str, Any] = {INVERTER: dict(INVERTER_DATA)}
         self.requests: list[URL] = []
@@ -132,21 +96,17 @@ class FakeDongle:
         return [url.path_qs for url in self.requests]
 
     def _payload(self, url: URL) -> Any:
-        """Return what the stick answers to a request: a payload, an exception or None."""
+        """Return what the API answers to a request: a payload, an exception or None."""
         device, serial_number = url.query.get("device"), url.query.get("sn", "")
         match url.path, device:
-            case "/getdev.cgi", None:
-                return self.dongle
             case "/getdev.cgi", "2":
                 return self.inverters
             case "/getdevdata.cgi", "2":
                 return self.inverter_data.get(serial_number)
-            case "/wlanget.cgi", _ if url.query.get("info") == "2":
-                return self.wlan
         return None
 
     async def _respond(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
-        """Record a request and answer it as the stick would."""
+        """Record a request and answer it as the API would."""
         self.requests.append(url)
         payload = self._payload(url)
         if isinstance(payload, Exception):

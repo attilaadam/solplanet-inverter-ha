@@ -3,41 +3,41 @@
     "step": {
       "user": {
         "title": "连接 Solplanet 逆变器",
-        "description": "请输入 Solplanet 逆变器的 Wi-Fi 采集棒（数据采集器）在本地网络中的地址。",
+        "description": "请输入 Solplanet 逆变器在本地网络中的地址。",
         "data": {
           "host": "主机",
           "interval": "轮询间隔（秒）"
         },
         "data_description": {
-          "host": "Wi-Fi 采集棒的主机名或 IP 地址。",
-          "interval": "Home Assistant 从采集棒读取新数值的频率。"
+          "host": "逆变器的主机名或 IP 地址。",
+          "interval": "Home Assistant 从逆变器读取新数值的频率。"
         }
       },
       "inverter": {
         "title": "选择逆变器",
-        "description": "Wi-Fi 采集棒列出了多台逆变器。每台逆变器需单独添加，请选择现在要添加的一台。",
+        "description": "此地址下有多台逆变器。每台逆变器需单独添加，请选择现在要添加的逆变器。",
         "data": {
           "inverter": "逆变器"
         }
       },
       "reconfigure": {
         "title": "重新配置 Solplanet 逆变器",
-        "description": "更改 Wi-Fi 采集棒的地址或轮询间隔。该地址上的采集棒必须列出同一台逆变器。",
+        "description": "修改逆变器的地址或轮询间隔。新地址下必须是同一台逆变器。",
         "data": {
           "host": "主机",
           "interval": "轮询间隔（秒）"
         },
         "data_description": {
-          "host": "Wi-Fi 采集棒的主机名或 IP 地址。",
-          "interval": "Home Assistant 从采集棒读取新数值的频率。"
+          "host": "逆变器的主机名或 IP 地址。",
+          "interval": "Home Assistant 从逆变器读取新数值的频率。"
         }
       }
     },
     "error": {
-      "cannot_connect": "无法连接到 Wi-Fi 采集棒。请检查主机。",
-      "invalid_response": "设备有响应，但不像是 Solplanet Wi-Fi 采集棒。请检查主机。",
-      "no_inverters": "Wi-Fi 采集棒未列出任何逆变器。请检查逆变器是否已开机并已连接到采集棒。",
-      "wrong_device": "此地址上的 Wi-Fi 采集棒列出了逆变器，但其中没有已配置的那一台。如需使用其他逆变器，请将其添加为新条目。",
+      "cannot_connect": "无法连接到逆变器。请检查主机。",
+      "invalid_response": "设备有响应，但不是 Solplanet 逆变器。请检查主机。",
+      "no_inverters": "此地址下没有任何逆变器。请检查逆变器是否已开机。",
+      "wrong_device": "此地址下有逆变器，但不包括已配置的那台。如需使用其他逆变器，请将其添加为新条目。",
       "unknown": "发生意外错误。详情请查看日志。"
     },
     "abort": {
@@ -53,7 +53,7 @@
           "interval": "轮询间隔（秒）"
         },
         "data_description": {
-          "interval": "Home Assistant 从采集棒读取新数值的频率。"
+          "interval": "Home Assistant 从逆变器读取新数值的频率。"
         }
       }
     }
@@ -68,50 +68,74 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Wi-Fi 采集棒序列号"
-      },
-      "dongle_model": {
-        "name": "Wi-Fi 采集棒型号"
-      },
-      "dongle_software_version": {
-        "name": "Wi-Fi 采集棒固件"
-      },
-      "dongle_hardware_version": {
-        "name": "Wi-Fi 采集棒硬件版本"
-      },
-      "protocol_version": {
-        "name": "协议版本"
-      },
-      "wifi_ssid": {
-        "name": "Wi-Fi 网络"
-      },
-      "wifi_signal": {
-        "name": "Wi-Fi 信号强度"
-      },
-      "master_firmware": {
-        "name": "主机固件"
-      },
-      "slave_firmware": {
-        "name": "从机固件"
-      },
-      "security_firmware": {
-        "name": "安全固件"
-      },
       "status": {
         "name": "状态",
         "state": {
-          "wait": "等待中",
+          "wait": "等待",
           "normal": "正常",
           "fault": "故障",
-          "checking": "自检中"
+          "checking": "检测"
         }
       },
-      "error_code": {
-        "name": "错误代码"
+      "error": {
+        "name": "错误",
+        "state": {
+          "no_error": "无错误",
+          "master_slave_communication": "主从通信故障",
+          "eeprom": "EEPROM 读写故障",
+          "relay_check": "继电器检测故障",
+          "dc_injection_high": "直流分量过高",
+          "auto_test": "自动测试失败",
+          "dc_bus_voltage_high": "直流母线电压过高",
+          "voltage_reference": "内部基准电压异常",
+          "ac_current_sensor": "交流电流传感器故障",
+          "residual_current_device": "漏电流检测装置故障",
+          "device_fault": "设备故障",
+          "master_slave_version_mismatch": "主从固件版本不匹配",
+          "rocof": "频率变化率故障",
+          "grid_frequency_out_of_range": "电网频率超限",
+          "grid_voltage_out_of_range": "电网电压超限",
+          "grid_lost": "电网失电",
+          "residual_current": "漏电流故障",
+          "pv_overvoltage": "光伏过压",
+          "insulation_fault": "绝缘故障",
+          "fan_locked": "风扇堵转",
+          "overtemperature": "逆变器过温",
+          "master_slave_grid_voltage": "主从电网电压采样不一致",
+          "master_slave_grid_frequency": "主从电网频率采样不一致",
+          "master_slave_ground_current": "主从漏电流采样不一致",
+          "master_slave_dc_injection": "主从直流分量采样不一致",
+          "master_slave_grid_frequency_voltage": "主从电网频率与电压采样不一致",
+          "dc_bus_high": "直流母线电压偏高",
+          "master_slave_consistency": "主从不一致",
+          "average_voltage_10_minutes": "十分钟平均电压故障",
+          "pv1_surge_protection": "PV1 防雷器故障",
+          "pv2_surge_protection": "PV2 防雷器故障",
+          "fuse": "熔断器故障",
+          "neutral_lost": "零线丢失",
+          "insulation_check_before_current": "恒流前绝缘检测失败",
+          "insulation_check_voltage_range": "绝缘检测电压超出范围",
+          "insulation_check_relay": "继电器切换时绝缘检测失败",
+          "residual_current_30ma": "30 mA 漏电流保护",
+          "residual_current_60ma": "60 mA 漏电流保护",
+          "residual_current_150ma": "150 mA 漏电流保护",
+          "pv1_string_current": "PV1 组串电流异常",
+          "pv2_string_current": "PV2 组串电流异常",
+          "demand_response_communication": "需求响应通信故障",
+          "demand_response_disconnection": "需求响应断开",
+          "l_pe_short_circuit": "L 与 PE 短路",
+          "pv_input_mode": "光伏输入模式错误",
+          "pe_connection": "PE 连接故障",
+          "pv_reversed": "光伏输入反接",
+          "external_input": "外部输入故障",
+          "afci_self_test": "电弧检测自检失败",
+          "arc_fault": "光伏电弧故障",
+          "parallel_communication": "并机通信故障",
+          "unknown_error": "未知错误"
+        }
       },
       "warning_code": {
-        "name": "警告代码"
+        "name": "告警代码"
       },
       "ac_power": {
         "name": "交流功率"
@@ -141,16 +165,16 @@
         "name": "运行小时数"
       },
       "phase_voltage": {
-        "name": "第 {number} 相电压"
+        "name": "L{number} 相电压"
       },
       "phase_current": {
-        "name": "第 {number} 相电流"
+        "name": "L{number} 相电流"
       },
       "phase_power": {
-        "name": "第 {number} 相功率"
+        "name": "L{number} 相功率"
       },
       "phase_reactive_power": {
-        "name": "第 {number} 相无功功率"
+        "name": "L{number} 相无功功率"
       },
       "mppt_voltage": {
         "name": "MPPT {number} 电压"
@@ -165,13 +189,7 @@
   },
   "exceptions": {
     "update_failed": {
-      "message": "无法读取 Solplanet 逆变器的数值。"
-    },
-    "no_inverters": {
-      "message": "Wi-Fi 采集棒未列出任何逆变器。"
-    },
-    "inverter_not_listed": {
-      "message": "Wi-Fi 采集棒未列出已配置的逆变器。"
+      "message": "无法读取 Solplanet 逆变器的数据。"
     }
   }
 }

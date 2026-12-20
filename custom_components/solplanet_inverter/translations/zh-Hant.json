@@ -3,45 +3,45 @@
     "step": {
       "user": {
         "title": "連線至 Solplanet 變流器",
-        "description": "請輸入 Solplanet 變流器的 Wi-Fi 通訊棒（資料記錄器）在區域網路中的位址。",
+        "description": "請輸入 Solplanet 變流器在區域網路中的位址。",
         "data": {
           "host": "主機",
           "interval": "輪詢間隔（秒）"
         },
         "data_description": {
-          "host": "Wi-Fi 通訊棒的主機名稱或 IP 位址。",
-          "interval": "Home Assistant 從通訊棒讀取新數值的頻率。"
+          "host": "變流器的主機名稱或 IP 位址。",
+          "interval": "Home Assistant 從變流器讀取新數值的頻率。"
         }
       },
       "inverter": {
         "title": "選擇變流器",
-        "description": "Wi-Fi 通訊棒列出了多台變流器。每台變流器需個別新增，請選擇現在要新增的一台。",
+        "description": "此位址下有多台變流器。每台變流器需個別新增，請選擇現在要新增的變流器。",
         "data": {
           "inverter": "變流器"
         }
       },
       "reconfigure": {
         "title": "重新設定 Solplanet 變流器",
-        "description": "變更 Wi-Fi 通訊棒的位址或輪詢間隔。該位址上的通訊棒必須列出同一台變流器。",
+        "description": "變更變流器的位址或輪詢間隔。新位址下必須是同一台變流器。",
         "data": {
           "host": "主機",
           "interval": "輪詢間隔（秒）"
         },
         "data_description": {
-          "host": "Wi-Fi 通訊棒的主機名稱或 IP 位址。",
-          "interval": "Home Assistant 從通訊棒讀取新數值的頻率。"
+          "host": "變流器的主機名稱或 IP 位址。",
+          "interval": "Home Assistant 從變流器讀取新數值的頻率。"
         }
       }
     },
     "error": {
-      "cannot_connect": "無法連線至 Wi-Fi 通訊棒。請檢查主機。",
-      "invalid_response": "裝置有回應，但不像是 Solplanet Wi-Fi 通訊棒。請檢查主機。",
-      "no_inverters": "Wi-Fi 通訊棒未列出任何變流器。請檢查變流器是否已開機並已連接至通訊棒。",
-      "wrong_device": "此位址上的 Wi-Fi 通訊棒列出了變流器，但其中沒有已設定的那一台。若要使用其他變流器，請將其新增為新的項目。",
+      "cannot_connect": "無法連線至變流器。請檢查主機。",
+      "invalid_response": "裝置有回應，但不是 Solplanet 變流器。請檢查主機。",
+      "no_inverters": "此位址下沒有任何變流器。請確認變流器已開機。",
+      "wrong_device": "此位址下有變流器，但不包括已設定的那台。若要使用其他變流器，請將其新增為新的項目。",
       "unknown": "發生未預期的錯誤。詳細資訊請查看日誌。"
     },
     "abort": {
-      "already_configured": "此變流器已經設定完成。",
+      "already_configured": "此變流器已經設定過。",
       "reconfigure_successful": "設定已更新。"
     }
   },
@@ -53,7 +53,7 @@
           "interval": "輪詢間隔（秒）"
         },
         "data_description": {
-          "interval": "Home Assistant 從通訊棒讀取新數值的頻率。"
+          "interval": "Home Assistant 從變流器讀取新數值的頻率。"
         }
       }
     }
@@ -68,47 +68,71 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Wi-Fi 通訊棒序號"
-      },
-      "dongle_model": {
-        "name": "Wi-Fi 通訊棒型號"
-      },
-      "dongle_software_version": {
-        "name": "Wi-Fi 通訊棒韌體"
-      },
-      "dongle_hardware_version": {
-        "name": "Wi-Fi 通訊棒硬體版本"
-      },
-      "protocol_version": {
-        "name": "通訊協定版本"
-      },
-      "wifi_ssid": {
-        "name": "Wi-Fi 網路"
-      },
-      "wifi_signal": {
-        "name": "Wi-Fi 訊號強度"
-      },
-      "master_firmware": {
-        "name": "主機韌體"
-      },
-      "slave_firmware": {
-        "name": "從機韌體"
-      },
-      "security_firmware": {
-        "name": "安全韌體"
-      },
       "status": {
         "name": "狀態",
         "state": {
-          "wait": "等待中",
+          "wait": "等待",
           "normal": "正常",
           "fault": "故障",
-          "checking": "自我檢測中"
+          "checking": "檢測"
         }
       },
-      "error_code": {
-        "name": "錯誤代碼"
+      "error": {
+        "name": "錯誤",
+        "state": {
+          "no_error": "無錯誤",
+          "master_slave_communication": "主從通訊故障",
+          "eeprom": "EEPROM 讀寫故障",
+          "relay_check": "繼電器檢測故障",
+          "dc_injection_high": "直流分量過高",
+          "auto_test": "自動測試失敗",
+          "dc_bus_voltage_high": "直流匯流排電壓過高",
+          "voltage_reference": "內部參考電壓異常",
+          "ac_current_sensor": "交流電流感測器故障",
+          "residual_current_device": "漏電流偵測裝置故障",
+          "device_fault": "設備故障",
+          "master_slave_version_mismatch": "主從韌體版本不相符",
+          "rocof": "頻率變化率故障",
+          "grid_frequency_out_of_range": "市電頻率超出範圍",
+          "grid_voltage_out_of_range": "市電電壓超出範圍",
+          "grid_lost": "市電中斷",
+          "residual_current": "漏電流故障",
+          "pv_overvoltage": "PV 過電壓",
+          "insulation_fault": "絕緣故障",
+          "fan_locked": "風扇卡死",
+          "overtemperature": "變流器過熱",
+          "master_slave_grid_voltage": "主從市電電壓量測不一致",
+          "master_slave_grid_frequency": "主從市電頻率量測不一致",
+          "master_slave_ground_current": "主從漏電流量測不一致",
+          "master_slave_dc_injection": "主從直流分量量測不一致",
+          "master_slave_grid_frequency_voltage": "主從市電頻率與電壓量測不一致",
+          "dc_bus_high": "直流匯流排電壓偏高",
+          "master_slave_consistency": "主從不一致",
+          "average_voltage_10_minutes": "十分鐘平均電壓故障",
+          "pv1_surge_protection": "PV1 突波保護器故障",
+          "pv2_surge_protection": "PV2 突波保護器故障",
+          "fuse": "保險絲故障",
+          "neutral_lost": "中性線斷線",
+          "insulation_check_before_current": "定電流前絕緣檢測失敗",
+          "insulation_check_voltage_range": "絕緣檢測電壓超出範圍",
+          "insulation_check_relay": "繼電器切換時絕緣檢測失敗",
+          "residual_current_30ma": "30 mA 漏電保護",
+          "residual_current_60ma": "60 mA 漏電保護",
+          "residual_current_150ma": "150 mA 漏電保護",
+          "pv1_string_current": "PV1 組串電流異常",
+          "pv2_string_current": "PV2 組串電流異常",
+          "demand_response_communication": "需量反應通訊故障",
+          "demand_response_disconnection": "需量反應解聯",
+          "l_pe_short_circuit": "L 與 PE 短路",
+          "pv_input_mode": "PV 輸入模式錯誤",
+          "pe_connection": "PE 連接故障",
+          "pv_reversed": "PV 輸入極性反接",
+          "external_input": "外部輸入故障",
+          "afci_self_test": "電弧偵測自我測試失敗",
+          "arc_fault": "PV 電弧故障",
+          "parallel_communication": "並聯通訊故障",
+          "unknown_error": "未知錯誤"
+        }
       },
       "warning_code": {
         "name": "警告代碼"
@@ -120,7 +144,7 @@
         "name": "視在功率"
       },
       "reactive_power": {
-        "name": "無效功率"
+        "name": "虛功率"
       },
       "energy_total": {
         "name": "累計發電量"
@@ -129,7 +153,7 @@
         "name": "今日發電量"
       },
       "frequency": {
-        "name": "電網頻率"
+        "name": "市電頻率"
       },
       "temperature": {
         "name": "溫度"
@@ -141,16 +165,16 @@
         "name": "運轉時數"
       },
       "phase_voltage": {
-        "name": "第 {number} 相電壓"
+        "name": "L{number} 相電壓"
       },
       "phase_current": {
-        "name": "第 {number} 相電流"
+        "name": "L{number} 相電流"
       },
       "phase_power": {
-        "name": "第 {number} 相功率"
+        "name": "L{number} 相功率"
       },
       "phase_reactive_power": {
-        "name": "第 {number} 相無效功率"
+        "name": "L{number} 相虛功率"
       },
       "mppt_voltage": {
         "name": "MPPT {number} 電壓"
@@ -166,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "無法讀取 Solplanet 變流器的數值。"
-    },
-    "no_inverters": {
-      "message": "Wi-Fi 通訊棒未列出任何變流器。"
-    },
-    "inverter_not_listed": {
-      "message": "Wi-Fi 通訊棒未列出已設定的變流器。"
     }
   }
 }

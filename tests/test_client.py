@@ -16,28 +16,24 @@ from custom_components.solplanet_inverter.client import (
     SolplanetResponseError,
 )
 
-from .common import DONGLE, HOST, INVERTER, MODEL, ORIGIN, FakeDongle, inverter_item
+from .common import HOST, INVERTER, MODEL, ORIGIN, FakeLocalApi, inverter_item
 
 
 @pytest.fixture
-def client(hass: HomeAssistant, dongle: FakeDongle) -> SolplanetClient:
-    """Return a client that talks to the fake stick."""
+def client(hass: HomeAssistant, api: FakeLocalApi) -> SolplanetClient:
+    """Return a client that talks to the fake api."""
     return SolplanetClient(async_get_clientsession(hass), HOST)
 
 
 async def test_every_endpoint_is_requested_with_its_query(
-    client: SolplanetClient, dongle: FakeDongle
+    client: SolplanetClient, api: FakeLocalApi
 ) -> None:
-    assert (await client.get_dongle()).serial_number == DONGLE
-    assert (await client.get_wlan()).signal_strength == -62
     inverters = await client.get_inverters()
-    assert (inverters[INVERTER].model, inverters[INVERTER].master_firmware) == (MODEL, "V610-M")
+    assert inverters[INVERTER].model == MODEL
     assert (await client.get_inverter_data(INVERTER)).ac_power == 2040
 
-    assert {str(url.origin()) for url in dongle.requests} == {ORIGIN}
-    assert dongle.paths() == [
-        "/getdev.cgi",
-        "/wlanget.cgi?info=2",
+    assert {str(url.origin()) for url in api.requests} == {ORIGIN}
+    assert api.paths() == [
         "/getdev.cgi?device=2",
         f"/getdevdata.cgi?device=2&sn={INVERTER}",
     ]
@@ -46,33 +42,33 @@ async def test_every_endpoint_is_requested_with_its_query(
 @pytest.mark.parametrize(
     ("host", "expected"),
     [
-        ("stick.local", "http://stick.local:8484/getdev.cgi"),
-        ("2001:db8::1", "http://[2001:db8::1]:8484/getdev.cgi"),
-        ("[2001:db8::1]", "http://[2001:db8::1]:8484/getdev.cgi"),
+        ("api.local", "http://api.local:8484/getdev.cgi?device=2"),
+        ("2001:db8::1", "http://[2001:db8::1]:8484/getdev.cgi?device=2"),
+        ("[2001:db8::1]", "http://[2001:db8::1]:8484/getdev.cgi?device=2"),
     ],
 )
-async def test_the_stick_is_reached_over_http_at_its_port(
-    hass: HomeAssistant, dongle: FakeDongle, host: str, expected: str
+async def test_the_inverter_is_reached_over_http_at_its_port(
+    hass: HomeAssistant, api: FakeLocalApi, host: str, expected: str
 ) -> None:
     client = SolplanetClient(async_get_clientsession(hass), host)
 
-    await client.get_dongle()
+    await client.get_inverters()
 
-    assert str(dongle.requests[-1]) == expected
+    assert str(api.requests[-1]) == expected
 
 
-async def test_serial_numbers_are_escaped(client: SolplanetClient, dongle: FakeDongle) -> None:
-    dongle.inverter_data["SN & 1"] = {"pac": 1}
+async def test_serial_numbers_are_escaped(client: SolplanetClient, api: FakeLocalApi) -> None:
+    api.inverter_data["SN & 1"] = {"pac": 1}
 
     assert (await client.get_inverter_data("SN & 1")).ac_power == 1
-    assert dongle.requests[-1].query["sn"] == "SN & 1"
-    assert "SN+%26+1" in dongle.requests[-1].raw_query_string
+    assert api.requests[-1].query["sn"] == "SN & 1"
+    assert "SN+%26+1" in api.requests[-1].raw_query_string
 
 
 async def test_items_without_serial_number_are_skipped_and_repeated_ones_count_once(
-    client: SolplanetClient, dongle: FakeDongle
+    client: SolplanetClient, api: FakeLocalApi
 ) -> None:
-    dongle.inverters = {
+    api.inverters = {
         "inv": [
             None,
             "INV0",
@@ -89,54 +85,54 @@ async def test_items_without_serial_number_are_skipped_and_repeated_ones_count_o
     assert inverters[INVERTER].model == "Repeated"
 
 
-async def test_a_stick_may_list_no_inverter(client: SolplanetClient, dongle: FakeDongle) -> None:
-    dongle.inverters = {"inv": []}
+async def test_an_address_may_report_no_inverter(
+    client: SolplanetClient, api: FakeLocalApi
+) -> None:
+    api.inverters = {"inv": []}
 
     assert await client.get_inverters() == {}
 
 
-async def test_bodies_are_decoded_leniently(client: SolplanetClient, dongle: FakeDongle) -> None:
-    dongle.dongle = b'\n{"psn": "STICK1", "nam": "Stick\xff\ttab"}\r\n'
+async def test_bodies_are_decoded_leniently(client: SolplanetClient, api: FakeLocalApi) -> None:
+    api.inverters = b'\n{"inv": [{"isn": "INV1", "model": "ASW\xff\ttab"}]}\r\n'
 
-    info = await client.get_dongle()
+    inverters = await client.get_inverters()
 
-    assert (info.serial_number, info.name) == ("STICK1", "Stick�\ttab")
+    assert inverters[INVERTER].model == "ASW�\ttab"
 
 
 @pytest.mark.parametrize("failure", [ClientConnectionError(), TimeoutError()])
 async def test_unreachable_addresses_raise_connection_error(
-    client: SolplanetClient, dongle: FakeDongle, failure: Exception
+    client: SolplanetClient, api: FakeLocalApi, failure: Exception
 ) -> None:
-    dongle.dongle = failure
+    api.inverters = failure
 
     with pytest.raises(SolplanetConnectionError):
-        await client.get_dongle()
+        await client.get_inverters()
 
 
-async def test_http_errors_raise_response_error(
-    client: SolplanetClient, dongle: FakeDongle
-) -> None:
-    dongle.dongle = None
+async def test_http_errors_raise_response_error(client: SolplanetClient, api: FakeLocalApi) -> None:
+    api.inverter_data[INVERTER] = None
 
     with pytest.raises(SolplanetResponseError, match="HTTP 404"):
-        await client.get_dongle()
+        await client.get_inverter_data(INVERTER)
 
 
-@pytest.mark.parametrize("payload", ["not json", "[]", "[" * 100_000, {"nam": "no serial"}])
+@pytest.mark.parametrize("payload", ["not json", "[]", "[" * 100_000, {}, {"dat": "err"}])
 async def test_unexpected_payloads_raise_protocol_error(
-    client: SolplanetClient, dongle: FakeDongle, payload: Any
+    client: SolplanetClient, api: FakeLocalApi, payload: Any
 ) -> None:
-    dongle.dongle = payload
+    api.inverter_data[INVERTER] = payload
 
     with pytest.raises(SolplanetProtocolError):
-        await client.get_dongle()
+        await client.get_inverter_data(INVERTER)
 
 
 @pytest.mark.parametrize("payload", [{"inv": "not a list"}, {}])
 async def test_an_inverter_list_is_required(
-    client: SolplanetClient, dongle: FakeDongle, payload: Any
+    client: SolplanetClient, api: FakeLocalApi, payload: Any
 ) -> None:
-    dongle.inverters = payload
+    api.inverters = payload
 
     with pytest.raises(SolplanetProtocolError):
         await client.get_inverters()

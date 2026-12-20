@@ -10,7 +10,7 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     OptionsFlowWithReload,
 )
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_MODEL
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -56,6 +56,11 @@ def _title(inverter: InverterInfo) -> str:
     return inverter.model or "Solplanet"
 
 
+def _entry_data(settings: dict[str, Any], inverter: InverterInfo) -> dict[str, Any]:
+    """Return the data of the entry: the address and the model, which never changes."""
+    return {CONF_HOST: settings[CONF_HOST], CONF_MODEL: inverter.model}
+
+
 def _choice(inverter: InverterInfo) -> SelectOptionDict:
     """Return an inverter as an option the user can tell from the others."""
     label = inverter.serial_number
@@ -79,7 +84,7 @@ def _inverter_schema(inverters: list[InverterInfo]) -> probatio.Schema:
 
 
 class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Set up one inverter of a Wi-Fi stick, or change where it is reached."""
+    """Set up one inverter, or change where it is reached."""
 
     VERSION = 1
 
@@ -97,7 +102,7 @@ class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @override
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask for the address of a Wi-Fi stick and add its inverter."""
+        """Ask for the address of an inverter and add it."""
         errors: dict[str, str] = {}
         if user_input is not None:
             inverters, errors = await self._async_list_inverters(user_input[CONF_HOST])
@@ -115,7 +120,7 @@ class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_inverter(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask which inverter to add, when the stick lists more than one."""
+        """Ask which inverter to add, when the address reports more than one."""
         if user_input is not None:
             inverter = self._inverters[user_input[CONF_INVERTER]]
             return await self._async_create_entry(self._settings, inverter)
@@ -140,7 +145,7 @@ class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
             if entry.unique_id in inverters:
                 return self.async_update_reload_and_abort(
                     entry,
-                    data={CONF_HOST: user_input[CONF_HOST]},
+                    data=_entry_data(user_input, inverters[entry.unique_id]),
                     options={CONF_INTERVAL: user_input[CONF_INTERVAL]},
                 )
             if inverters:
@@ -161,14 +166,14 @@ class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
         return self.async_create_entry(
             title=_title(inverter),
-            data={CONF_HOST: settings[CONF_HOST]},
+            data=_entry_data(settings, inverter),
             options={CONF_INTERVAL: settings[CONF_INTERVAL]},
         )
 
     async def _async_list_inverters(
         self, host: str
     ) -> tuple[dict[str, InverterInfo], dict[str, str]]:
-        """Return the inverters the stick at the host lists, or why there are none."""
+        """Return the inverters reported at the host, or why there are none."""
         try:
             client = SolplanetClient(async_get_clientsession(self.hass), host)
             inverters = await client.get_inverters()
@@ -177,7 +182,7 @@ class SolplanetConfigFlow(ConfigFlow, domain=DOMAIN):
         except SolplanetError:
             return {}, {"base": "invalid_response"}
         except Exception:  # noqa: BLE001 - a flow must report, never crash on, a bug
-            LOGGER.exception("Unexpected error while connecting to the Wi-Fi stick")
+            LOGGER.exception("Unexpected error while connecting to the inverter")
             return {}, {"base": "unknown"}
         return inverters, {} if inverters else {"base": "no_inverters"}
 

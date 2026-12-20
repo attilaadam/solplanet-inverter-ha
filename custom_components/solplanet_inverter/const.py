@@ -12,5 +12,5 @@ CONF_INTERVAL: Final = "interval"
 CONF_INVERTER: Final = "inverter"
 
 DEFAULT_INTERVAL: Final = 60
-MIN_INTERVAL: Final = 30
+MIN_INTERVAL: Final = 10
 MAX_INTERVAL: Final = 86400

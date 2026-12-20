@@ -4,11 +4,9 @@
 [![Validate](https://github.com/attilaadam/solplanet-inverter-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/attilaadam/solplanet-inverter-ha/actions/workflows/validate.yml)
 [![License](https://img.shields.io/github/license/attilaadam/solplanet-inverter-ha)](LICENSE)
 
-A read-only Home Assistant integration that polls a Solplanet inverter through its Wi-Fi stick (data logger) over your local network and exposes it as a device with sensors. Nothing leaves your network and nothing is ever written to the stick or to the inverter.
+A read-only Home Assistant integration that polls a Solplanet inverter over your local network and exposes it as a device with sensors. Nothing leaves your network and nothing is ever written to the inverter.
 
 Requires Home Assistant **2026.12** or newer.
-
-<img src="docs/images/device.png" alt="The device page of an inverter, with its device info, sensors and diagnostic sensors" width="720">
 
 The screenshots of the integration show a simulated inverter.
 
@@ -38,39 +36,42 @@ Go to **Settings → Devices & services → Add integration** and choose **Solpl
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=solplanet_inverter)
 
-<img src="docs/images/setup.png" alt="The setup dialog, asking for the host of the Wi-Fi stick and the polling interval" width="480">
+<img src="docs/images/setup.png" alt="The setup dialog, asking for the host of the inverter and the polling interval" width="480">
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| Host | – | Hostname or IP address of the Wi-Fi stick |
-| Polling interval | `60` s | How often values are read; 30 to 86400 seconds |
+| Host | – | Hostname or IP address of the inverter |
+| Polling interval | `60` s | How often values are read; 10 to 86400 seconds |
 
-- The stick is reached over HTTP on port `8484`. Sticks that only answer over HTTPS are not supported.
-- If the stick lists one inverter, that inverter is added. If it lists several, you choose which one to add; add the integration again for each of the others. Inverters that are already added are not offered.
+- The inverter is reached over HTTP on port `8484`.
+- If one inverter is reported at the address, that inverter is added. If several are, you choose which one to add; add the integration again for each of the others. Inverters that are already added are not offered.
 
-<img src="docs/images/choose-inverter.png" alt="The dialog that asks which inverter of the Wi-Fi stick to add" width="480">
+<img src="docs/images/choose-inverter.png" alt="The dialog that asks which inverter at the address to add" width="480">
 
-- A stick that lists no inverter cannot be added: there is nothing to add yet. Try again when the inverter is switched on and connected to the stick.
-- An inverter can only be added once, whatever the address of its stick.
+- An address that reports no inverter cannot be added: there is nothing to add yet. Try again when the inverter is switched on.
+- An inverter can only be added once, whatever its address.
 
 Afterwards, on the page of the integration:
 
 <img src="docs/images/integration.png" alt="The page of the integration, with one inverter as its device" width="720">
 
 - **Configure** changes the polling interval.
-- **Reconfigure** changes the host and the polling interval, for instance after the stick got a new address from a new router. The stick at the new address must list the same inverter; otherwise nothing is changed, and the form says whether the stick lists no inverter at all or only other ones.
+- **Reconfigure** changes the host and the polling interval, for instance after the inverter got a new address from a new router. The same inverter must be reported at the new address; otherwise nothing is changed, and the form says whether the address reports no inverter at all or only other ones.
 
-Keep the stick on a trusted network and never expose it to the internet: its local interface is unauthenticated.
+Keep the inverter on a trusted network and never expose it to the internet: its local interface is unauthenticated.
 
 ## The device and its sensors
 
-An entry has one device, the inverter. It is named after its model and identified by its own serial number; the device page shows the model, the serial number and the firmware versions, each with its role, as in `Master: … / Slave: … / Security: …`. The Wi-Fi stick is not a device of its own: what it reports about itself is shown as diagnostic sensors of the inverter.
+An entry has one device, the inverter. It is named after its model and identified by its own serial number; the device page shows the model and the serial number. Both are saved when the inverter is added, because they never change.
 
-The inverter only gets the sensors it reports values for: a single-phase inverter has no sensors for phases 2 and 3. Batteries, energy meters and submeters behind the stick are not supported.
+<img src="docs/images/device.png" alt="The device page of an inverter, with its device info and sensors" width="720">
+
+The inverter only gets the sensors it reports values for: a single-phase inverter has no sensors for phases 2 and 3.
 
 | Sensor | Unit |
 | --- | --- |
 | Status (waiting, normal, fault, checking) | – |
+| Error, as text: no error, grid lost, insulation fault and so on, or unknown error for a code without a known meaning | – |
 | AC power | W |
 | Apparent power | VA |
 | Reactive power | var |
@@ -81,22 +82,17 @@ The inverter only gets the sensors it reports values for: a single-phase inverte
 | Temperature | °C |
 | Operating hours | h |
 | Phase 1 to 3 voltage, current, power and reactive power | V, A, W, var |
+| Warning code | – |
 | MPPT voltage, current and power, for every input the inverter reports | V, A, W |
 
-| Diagnostic sensor | Unit |
-| --- | --- |
-| Error code, Warning code | – |
-| Master firmware, Slave firmware, Security firmware | – |
-| Wi-Fi stick serial number, model, firmware and hardware version | – |
-| Protocol version | – |
-| Wi-Fi network | – |
-| Wi-Fi signal strength | dBm |
+The error is shown in your language, like the status, and its changes are recorded in the activity of the device:
+
+<img src="docs/images/error.png" alt="The activity of the device, which records the error and the status of the inverter as text" width="320">
 
 ### Sleeping, unreachable and unlisted inverters
 
-- While the stick cannot be reached, every sensor is unavailable. If Home Assistant starts in that time, setup is retried until the stick answers.
-- While the stick does not list the inverter, every sensor is unavailable too, and setup is retried. The reason on the integration page and in the log says whether the stick lists no inverter at all or lists others but not this one.
-- While the stick lists the inverter but does not answer for its telemetry, only the telemetry sensors are unavailable. Readings a sleeping inverter does not report are unknown. Sensors keep their entity IDs and history throughout.
+- While the inverter cannot be reached or does not answer with its readings, every sensor is unavailable. If Home Assistant starts in that time, setup is retried until the inverter answers.
+- Readings a sleeping inverter does not report are unknown. Sensors keep their entity IDs and history throughout.
 - An inverter that sleeps while it is set up gets its sensors when it wakes up.
 
 ### Energy dashboard
@@ -111,18 +107,14 @@ Scale factors, signs and counter resets were derived from a limited set of devic
 
 The integration is available in Arabic, Chinese (Simplified and Traditional), Danish, Dutch, English, Finnish, French, German, Hungarian, Italian, Norwegian Bokmål, Polish, Spanish and Swedish. Home Assistant shows the English texts in every other language.
 
-## Diagnostics
-
-**Download diagnostics** on the integration page reports the state of the entry and the health of the last poll: whether it succeeded and which readings the inverter and the stick reported. It only contains flags and counts: no telemetry, serial numbers, addresses or network names.
-
 ## Troubleshooting
 
-- **Failed to connect**: check the host and that Home Assistant can reach the stick. `http://<host>:8484/getdev.cgi?device=2` answers with JSON in a browser.
-- **The device responded, but not like a Solplanet Wi-Fi stick**: something else is listening at that address.
-- **The Wi-Fi stick does not list any inverter**: the inverter is off, asleep or not connected to the stick. The stick answers, so the address is right.
-- **The stick lists inverters, but not the configured one**: the address leads to another stick, or the inverter was replaced. Add the other inverter as a new entry.
+- **Failed to connect**: check the host and that Home Assistant can reach the inverter. `http://<host>:8484/getdev.cgi?device=2` answers with JSON in a browser.
+- **The device responded, but not like a Solplanet inverter**: something else is listening at that address.
+- **No inverter is reported at this address**: the inverter is off or asleep. The address answers, so it is right.
+- **Inverters are reported at this address, but not the configured one**: the address leads to another inverter, or the inverter was replaced. Add the other inverter as a new entry.
 - **A sensor is missing**: it is only added once the inverter reports a value for it.
-- For more detail, enable debug logging for the integration on its page under **Devices & services**. Responses of the stick are never logged.
+- For more detail, enable debug logging for the integration on its page under **Devices & services**. Responses of the inverter are never logged.
 
 ## Development
 

@@ -3,45 +3,45 @@
     "step": {
       "user": {
         "title": "Mit einem Solplanet-Wechselrichter verbinden",
-        "description": "Gib die Adresse des WLAN-Sticks (Datenloggers) deines Solplanet-Wechselrichters in deinem lokalen Netzwerk ein.",
+        "description": "Gib die Adresse deines Solplanet-Wechselrichters im lokalen Netzwerk ein.",
         "data": {
           "host": "Host",
           "interval": "Abfrageintervall (Sekunden)"
         },
         "data_description": {
-          "host": "Hostname oder IP-Adresse des WLAN-Sticks.",
-          "interval": "Wie oft Home Assistant neue Werte vom Stick abruft."
+          "host": "Hostname oder IP-Adresse des Wechselrichters.",
+          "interval": "Wie oft Home Assistant neue Werte vom Wechselrichter abruft."
         }
       },
       "inverter": {
         "title": "Wechselrichter auswählen",
-        "description": "Der WLAN-Stick führt mehr als einen Wechselrichter auf. Jeder Wechselrichter wird einzeln hinzugefügt; wähle den aus, der jetzt hinzugefügt werden soll.",
+        "description": "Unter dieser Adresse wird mehr als ein Wechselrichter gemeldet. Jeder Wechselrichter wird einzeln hinzugefügt; wähle den aus, den du jetzt hinzufügen möchtest.",
         "data": {
           "inverter": "Wechselrichter"
         }
       },
       "reconfigure": {
         "title": "Solplanet-Wechselrichter neu konfigurieren",
-        "description": "Ändere die Adresse des WLAN-Sticks oder das Abfrageintervall. Der Stick unter der Adresse muss denselben Wechselrichter aufführen.",
+        "description": "Ändere die Adresse des Wechselrichters oder das Abfrageintervall. Unter der neuen Adresse muss derselbe Wechselrichter gemeldet werden.",
         "data": {
           "host": "Host",
           "interval": "Abfrageintervall (Sekunden)"
         },
         "data_description": {
-          "host": "Hostname oder IP-Adresse des WLAN-Sticks.",
-          "interval": "Wie oft Home Assistant neue Werte vom Stick abruft."
+          "host": "Hostname oder IP-Adresse des Wechselrichters.",
+          "interval": "Wie oft Home Assistant neue Werte vom Wechselrichter abruft."
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zum WLAN-Stick fehlgeschlagen. Überprüfe den Host.",
-      "invalid_response": "Das Gerät hat geantwortet, aber nicht wie ein Solplanet-WLAN-Stick. Überprüfe den Host.",
-      "no_inverters": "Der WLAN-Stick führt keinen Wechselrichter auf. Prüfe, ob der Wechselrichter eingeschaltet und mit dem Stick verbunden ist.",
-      "wrong_device": "Der WLAN-Stick unter dieser Adresse führt Wechselrichter auf, aber nicht den konfigurierten. Um einen anderen Wechselrichter zu verwenden, füge ihn als neuen Eintrag hinzu.",
+      "cannot_connect": "Verbindung zum Wechselrichter fehlgeschlagen. Überprüfe den Host.",
+      "invalid_response": "Das Gerät hat geantwortet, aber nicht wie ein Solplanet-Wechselrichter. Überprüfe den Host.",
+      "no_inverters": "Unter dieser Adresse wird kein Wechselrichter gemeldet. Prüfe, ob der Wechselrichter eingeschaltet ist.",
+      "wrong_device": "Unter dieser Adresse werden Wechselrichter gemeldet, aber nicht der konfigurierte. Um einen anderen Wechselrichter zu nutzen, füge ihn als neuen Eintrag hinzu.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten. Details findest du in den Protokollen."
     },
     "abort": {
-      "already_configured": "Dieser Wechselrichter ist bereits konfiguriert.",
+      "already_configured": "Dieser Wechselrichter ist bereits eingerichtet.",
       "reconfigure_successful": "Die Konfiguration wurde aktualisiert."
     }
   },
@@ -53,7 +53,7 @@
           "interval": "Abfrageintervall (Sekunden)"
         },
         "data_description": {
-          "interval": "Wie oft Home Assistant neue Werte vom Stick abruft."
+          "interval": "Wie oft Home Assistant neue Werte vom Wechselrichter abruft."
         }
       }
     }
@@ -68,36 +68,6 @@
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "Seriennummer des WLAN-Sticks"
-      },
-      "dongle_model": {
-        "name": "Modell des WLAN-Sticks"
-      },
-      "dongle_software_version": {
-        "name": "Firmware des WLAN-Sticks"
-      },
-      "dongle_hardware_version": {
-        "name": "Hardwareversion des WLAN-Sticks"
-      },
-      "protocol_version": {
-        "name": "Protokollversion"
-      },
-      "wifi_ssid": {
-        "name": "WLAN-Netzwerk"
-      },
-      "wifi_signal": {
-        "name": "WLAN-Signalstärke"
-      },
-      "master_firmware": {
-        "name": "Master-Firmware"
-      },
-      "slave_firmware": {
-        "name": "Slave-Firmware"
-      },
-      "security_firmware": {
-        "name": "Sicherheits-Firmware"
-      },
       "status": {
         "name": "Status",
         "state": {
@@ -107,8 +77,62 @@
           "checking": "Prüfung"
         }
       },
-      "error_code": {
-        "name": "Fehlercode"
+      "error": {
+        "name": "Fehler",
+        "state": {
+          "no_error": "Kein Fehler",
+          "master_slave_communication": "Kommunikationsfehler zwischen Master und Slave",
+          "eeprom": "EEPROM-Lese-/Schreibfehler",
+          "relay_check": "Relaisprüfung fehlgeschlagen",
+          "dc_injection_high": "Gleichstromeinspeisung zu hoch",
+          "auto_test": "Automatischer Test fehlgeschlagen",
+          "dc_bus_voltage_high": "Zwischenkreisspannung zu hoch",
+          "voltage_reference": "Interne Referenzspannung fehlerhaft",
+          "ac_current_sensor": "AC-Stromsensor defekt",
+          "residual_current_device": "Fehlerstrom-Schutzeinrichtung defekt",
+          "device_fault": "Gerätefehler",
+          "master_slave_version_mismatch": "Firmware-Abweichung zwischen Master und Slave",
+          "rocof": "Fehler der Frequenzänderungsrate",
+          "grid_frequency_out_of_range": "Netzfrequenz außerhalb des zulässigen Bereichs",
+          "grid_voltage_out_of_range": "Netzspannung außerhalb des zulässigen Bereichs",
+          "grid_lost": "Netzausfall",
+          "residual_current": "Fehlerstrom",
+          "pv_overvoltage": "PV-Überspannung",
+          "insulation_fault": "Isolationsfehler",
+          "fan_locked": "Lüfter blockiert",
+          "overtemperature": "Wechselrichter-Übertemperatur",
+          "master_slave_grid_voltage": "Netzspannung von Master und Slave weicht ab",
+          "master_slave_grid_frequency": "Netzfrequenz von Master und Slave weicht ab",
+          "master_slave_ground_current": "Erdstrom von Master und Slave weicht ab",
+          "master_slave_dc_injection": "Gleichstromeinspeisung von Master und Slave weicht ab",
+          "master_slave_grid_frequency_voltage": "Netzfrequenz und -spannung von Master und Slave weichen ab",
+          "dc_bus_high": "Hohe Zwischenkreisspannung",
+          "master_slave_consistency": "Abweichung zwischen Master und Slave",
+          "average_voltage_10_minutes": "Fehler des 10-Minuten-Spannungsmittelwerts",
+          "pv1_surge_protection": "Überspannungsschutz PV1 defekt",
+          "pv2_surge_protection": "Überspannungsschutz PV2 defekt",
+          "fuse": "Sicherungsfehler",
+          "neutral_lost": "Neutralleiter unterbrochen",
+          "insulation_check_before_current": "Isolationsprüfung vor dem Konstantstrom fehlgeschlagen",
+          "insulation_check_voltage_range": "Spannung der Isolationsprüfung außerhalb des zulässigen Bereichs",
+          "insulation_check_relay": "Isolationsprüfung beim Umschalten der Relais fehlgeschlagen",
+          "residual_current_30ma": "Fehlerstromschutz bei 30 mA",
+          "residual_current_60ma": "Fehlerstromschutz bei 60 mA",
+          "residual_current_150ma": "Fehlerstromschutz bei 150 mA",
+          "pv1_string_current": "Strangstrom PV1 fehlerhaft",
+          "pv2_string_current": "Strangstrom PV2 fehlerhaft",
+          "demand_response_communication": "Kommunikationsfehler Demand Response",
+          "demand_response_disconnection": "Abschaltung durch Demand Response",
+          "l_pe_short_circuit": "Kurzschluss zwischen L und PE",
+          "pv_input_mode": "Fehler im PV-Eingangsmodus",
+          "pe_connection": "PE-Anschlussfehler",
+          "pv_reversed": "PV-Eingang verpolt",
+          "external_input": "Fehler am externen Eingang",
+          "afci_self_test": "Selbsttest der Lichtbogenerkennung fehlgeschlagen",
+          "arc_fault": "PV-Lichtbogenfehler",
+          "parallel_communication": "Fehler der Parallelkommunikation",
+          "unknown_error": "Unbekannter Fehler"
+        }
       },
       "warning_code": {
         "name": "Warncode"
@@ -123,7 +147,7 @@
         "name": "Blindleistung"
       },
       "energy_total": {
-        "name": "Insgesamt erzeugte Energie"
+        "name": "Erzeugte Energie gesamt"
       },
       "energy_today": {
         "name": "Heute erzeugte Energie"
@@ -141,16 +165,16 @@
         "name": "Betriebsstunden"
       },
       "phase_voltage": {
-        "name": "Spannung Phase {number}"
+        "name": "Spannung L{number}"
       },
       "phase_current": {
-        "name": "Strom Phase {number}"
+        "name": "Strom L{number}"
       },
       "phase_power": {
-        "name": "Leistung Phase {number}"
+        "name": "Leistung L{number}"
       },
       "phase_reactive_power": {
-        "name": "Blindleistung Phase {number}"
+        "name": "Blindleistung L{number}"
       },
       "mppt_voltage": {
         "name": "Spannung MPPT {number}"
@@ -166,12 +190,6 @@
   "exceptions": {
     "update_failed": {
       "message": "Die Werte des Solplanet-Wechselrichters konnten nicht gelesen werden."
-    },
-    "no_inverters": {
-      "message": "Der WLAN-Stick führt keinen Wechselrichter auf."
-    },
-    "inverter_not_listed": {
-      "message": "Der WLAN-Stick führt den konfigurierten Wechselrichter nicht auf."
     }
   }
 }

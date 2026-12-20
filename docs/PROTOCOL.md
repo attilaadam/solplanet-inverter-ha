@@ -1,25 +1,21 @@
 # Local Solplanet protocol notes
 
-Everything below describes what the integration assumes about the local JSON API of a Solplanet Wi-Fi stick (data logger). These are **provisional observations, not a specification**: they come from a limited set of devices and must be confirmed against sanitized captures before they are changed or extended. All of it is implemented in one place, [`models.py`](../custom_components/solplanet_inverter/models.py), and requested by [`client.py`](../custom_components/solplanet_inverter/client.py).
+Everything below describes what the integration assumes about the local JSON API of a Solplanet inverter. These are **provisional observations, not a specification**: they come from a limited set of devices and must be confirmed against sanitized captures before they are changed or extended. All of it is implemented in one place, [`models.py`](../custom_components/solplanet_inverter/models.py), and requested by [`client.py`](../custom_components/solplanet_inverter/client.py).
 
 ## The API
 
-The API is served by the Wi-Fi stick over HTTP on port 8484, without authentication. Sticks with newer firmware have been seen to serve it over HTTPS on port 443 with a self-signed certificate instead; the integration does not support those.
+The API is served over HTTP on port 8484, without authentication.
 
 Every request is a `GET` and answers with a JSON object. The integration sends these requests and no others:
 
 | | Request | Returns |
 | --- | --- | --- |
-| Stick identity | `/getdev.cgi` | Who the stick is |
-| Stick network | `/wlanget.cgi?info=2` | The wireless network of the stick |
-| Inverter identity | `/getdev.cgi?device=2` | The inverters of the stick |
+| Inverter identity | `/getdev.cgi?device=2` | The inverters reported at the address |
 | Inverter telemetry | `/getdevdata.cgi?device=2&sn=<inverter serial>` | What an inverter measures |
-
-The stick also answers for batteries and energy meters; the integration does not send those requests. What is known about them is kept under [Requests the integration does not send](#requests-the-integration-does-not-send).
 
 ### Bodies
 
-The stick does not always declare a content type or an encoding, and its strings may hold raw control characters. The body is therefore decoded as UTF-8 with invalid bytes replaced, and parsed as JSON that may contain control characters, whatever the content type. Text fields are stripped of surrounding whitespace, and an empty text counts as not reported.
+The API does not always declare a content type or an encoding, and its strings may hold raw control characters. The body is therefore decoded as UTF-8 with invalid bytes replaced, and parsed as JSON that may contain control characters, whatever the content type. Text fields are stripped of surrounding whitespace, and an empty text counts as not reported.
 
 ### Readings
 
@@ -33,36 +29,9 @@ A reading is a JSON number that is divided by the divisor given below to obtain 
 
 The values are those the manufacturer's Modbus profile (MB001, "AISWEI Data Types and NaN Values") gives for a value that is not available: `0xFFFF` for unsigned and `0x8000` for signed 16-bit values, `0xFFFFFFFF` for unsigned and `0x80000000` for signed 32-bit values. The JSON does not tell the type of a field, so all of them apply to every reading; a legitimate power of exactly 32768 W or 65535 W is therefore briefly unknown.
 
-A stick may send a negative 32-bit reading, such as a reactive power, as an unsigned value. A reading above `0x7FFFFFFF` and below `0xFFFFFFFF` is therefore read as the negative value it stands for. Counters are never negative.
+The API may send a negative 32-bit reading, such as a reactive power, as an unsigned value. A reading above `0x7FFFFFFF` and below `0xFFFFFFFF` is therefore read as the negative value it stands for. Counters are never negative.
 
 A code is a non-negative integer that is not one of the values of a reading above.
-
-## Stick identity
-
-| Field | Meaning | Model attribute |
-| --- | --- | --- |
-| `psn` | Serial number | `serial_number` |
-| `nam` | Name | `name` |
-| `mod` | Model | `model` |
-| `muf` | Manufacturer | `manufacturer` |
-| `hw` | Hardware version | `hardware_version` |
-| `sw` | Software version | `software_version` |
-| `protocol` | Protocol version | `protocol_version` |
-
-A response without `psn` is not used. The stick does not identify the config entry: the inverter does, so a stick can be replaced without setting the inverter up again.
-
-**Never read:** `key`, `pdk` and `ser` are secrets of the stick, and `host`, `port` and `status` describe its cloud connection. No model has a field for them, and they must not be added to models, logs, diagnostics or tests.
-
-Seen but not used: `typ`, `brd`, `wsw`, `tim`.
-
-## Stick network
-
-| Field | Meaning | Unit | Model attribute |
-| --- | --- | --- | --- |
-| `sid` | Name of the wireless network | – | `ssid` |
-| `srh`, on some firmware `shr` | Signal strength; only negative values are accepted | dBm | `signal_strength` |
-
-Not used: `mode`, `ip`, `gtw`, `msk`. A stick may not have this endpoint; then the inverter has no network sensors.
 
 ## Inverter identity
 
@@ -72,13 +41,10 @@ The response lists inverters in the array `inv`. Each item has:
 | --- | --- | --- |
 | `isn` | Serial number | `serial_number` |
 | `model` | Model | `model` |
-| `msw` | Master firmware version | `master_firmware` |
-| `ssw` | Slave firmware version | `slave_firmware` |
-| `tsw` | Security firmware version | `security_firmware` |
 
 An item without `isn` is ignored, and of items repeating a serial number the last one counts. The list may be empty. A response without the array `inv` is an error.
 
-The serial number of the inverter identifies the config entry and its device.
+The inverter list is only requested while an inverter is added or reconfigured. The serial number identifies the config entry and its device; the model is saved with the entry, because neither changes.
 
 Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `err`.
 
@@ -87,7 +53,7 @@ Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `
 | Field | Divisor | Unit | Kind | Model attribute |
 | --- | ---: | --- | --- | --- |
 | `flg` | – | – | State | `status` |
-| `err` | – | – | Code; `0` is no error | `error_code` |
+| `err` | – | – | Error code, see below | `error` |
 | `wan` | – | – | Code; `0` is no warning | `warning_code` |
 | `pac` | 1 | W | Reading | `ac_power` |
 | `sac` | 1 | VA | Reading | `apparent_power` |
@@ -108,14 +74,67 @@ Seen but not used: `mty`, `rate`, `safety`, `cmv`, `add`, `pac`, `etd`, `eto`, `
 
 `flg`: `0` wait, `1` normal, `2` fault, `4` checking. Any other code, among them the `255` of a sleeping inverter, is not reported.
 
-`err` and `wan` are the error and warning codes of the manufacturer's Modbus profile (MB001, "Warning and Error Codes"), and are exposed as numbers:
+`err` and `wan` are the error and warning codes of the manufacturer's Modbus profile (MB001, "Warning and Error Codes"). `wan` is exposed as a number:
 
 | Kind | Codes |
 | --- | --- |
 | Warning | `0` none, `30` recovered from a warning, `150` surge protection damaged, `156` internal fan, `157` external fan, `163` string current abnormal, `165` ground connection, `166`–`168` CPU self-test (register, RAM, ROM), `174` low air temperature, `175` battery charge low, `176` battery fault, `177` battery communication lost, `178` EPS output over limit, `179` no connection to the cloud, `180` PV string reversed |
-| Error | `1` communication between master and slave, `3` relay check, `4` DC injection high, `5` auto test, `6` DC bus too high, `8` AC current sensor, `9` residual current device, `10` device fault, `32` rate of change of frequency, `33` grid frequency out of range, `34` grid voltage out of range, `35` grid lost, `36` residual current, `37` PV overvoltage, `38` isolation, `40` overtemperature, `41`–`45` and `47` master and slave disagree, `46` DC bus high, `48` ten-minute average voltage, `49`–`50` PV lightning arrester, `51` fuse, `52` neutral lost, `53`–`55` insulation impedance test, `56`–`58` residual current at 30, 60 and 150 mA, `59`–`60` PV string current abnormal, `61`–`62` demand response, `63` L-PE short circuit, `64` PV input mode, `65` PE connection, `66`–`68` PV reversed, `69` external input, `70`–`71` arc fault detection, `72`–`73` parallel communication |
 
-An inverter without sunlight sleeps. A stick that is powered by its inverter then does not answer at all, typically every night, so the poll fails as described under [Failures](#failures). Around falling asleep and waking up an inverter may be listed and answer with nothing but values that count as not reported and empty arrays.
+`err` is exposed as the error it stands for, a state of an enumeration:
+
+| Code | Error |
+| ---: | --- |
+| `0` | `no_error` |
+| `1` | `master_slave_communication` |
+| `2` | `eeprom`: EEPROM read/write failure |
+| `3` | `relay_check` |
+| `4` | `dc_injection_high` |
+| `5` | `auto_test` |
+| `6` | `dc_bus_voltage_high` |
+| `7` | `voltage_reference`: internal voltage reference abnormal |
+| `8` | `ac_current_sensor` |
+| `9` | `residual_current_device` |
+| `10` | `device_fault` |
+| `11` | `master_slave_version_mismatch`: master and slave firmware do not match |
+| `32` | `rocof`: rate of change of frequency |
+| `33` | `grid_frequency_out_of_range` |
+| `34` | `grid_voltage_out_of_range` |
+| `35` | `grid_lost` |
+| `36` | `residual_current` |
+| `37` | `pv_overvoltage` |
+| `38` | `insulation_fault` |
+| `39` | `fan_locked` |
+| `40` | `overtemperature` |
+| `41` | `master_slave_grid_voltage` |
+| `42` | `master_slave_grid_frequency` |
+| `43` | `master_slave_ground_current` |
+| `44` | `master_slave_dc_injection` |
+| `45` | `master_slave_grid_frequency_voltage` |
+| `46` | `dc_bus_high` |
+| `47` | `master_slave_consistency` |
+| `48` | `average_voltage_10_minutes` |
+| `49`, `50` | `pv1_surge_protection`, `pv2_surge_protection`: PV lightning arresters |
+| `51` | `fuse` |
+| `52` | `neutral_lost` |
+| `53` | `insulation_check_before_current` |
+| `54` | `insulation_check_voltage_range` |
+| `55` | `insulation_check_relay` |
+| `56`, `57`, `58` | `residual_current_30ma`, `residual_current_60ma`, `residual_current_150ma` |
+| `59`, `60` | `pv1_string_current`, `pv2_string_current` |
+| `61` | `demand_response_communication` |
+| `62` | `demand_response_disconnection` |
+| `63` | `l_pe_short_circuit` |
+| `64` | `pv_input_mode` |
+| `65` | `pe_connection` |
+| `66`–`68` | `pv_reversed` |
+| `69` | `external_input` |
+| `70` | `afci_self_test`: arc fault detection self-test |
+| `71` | `arc_fault` |
+| `72`, `73` | `parallel_communication` |
+
+Any other code is `unknown_error`: the inverter reports an error the integration cannot name.
+
+An inverter without sunlight sleeps. At night it usually does not answer at all, so the poll fails as described under [Failures](#failures). Around falling asleep and waking up an inverter may answer with nothing but values that count as not reported and empty arrays.
 
 Seen but not used: `tim`, `str`, `stu`.
 
@@ -123,152 +142,24 @@ Seen but not used: `tim`, `str`, `stu`.
 
 ### One inverter per config entry
 
-A config entry is one inverter, identified by its serial number `isn`, and the inverter is the only device of the entry. The stick is how the inverter is reached: its identity and its network are shown as diagnostic sensors of the inverter.
+A config entry is one inverter, identified by its serial number `isn`, and the inverter is the only device of the entry.
 
-At setup the inverter list is requested. An empty list is refused; a list with one inverter adds that inverter; with several, the user chooses one. At reconfiguration the list of the new address has to contain the inverter of the entry. An empty list and a list without that inverter are reported as different errors.
+When an inverter is added, the inverter list is requested. An empty list is refused; a list with one inverter adds that inverter; with several, the user chooses one. At reconfiguration the list of the new address has to contain the inverter of the entry. An empty list and a list without that inverter are reported as different errors.
 
 ### Polling
 
-Every poll requests, one after the other:
-
-1. The inverter list. It has to contain the inverter of the entry.
-2. The telemetry of that inverter.
-3. The stick's identity, until it has answered once.
-4. The stick's network.
+Every poll requests the telemetry of the inverter of the entry, and nothing else.
 
 ### Failures
 
 | Failure | Effect |
 | --- | --- |
-| The address cannot be reached, or a request times out (10 s), in any request | The poll fails and stops; every entity is unavailable |
-| The inverter list answers with an HTTP error or an unusable payload | The poll fails |
-| The inverter list is empty | The poll fails, saying that the stick lists no inverter |
-| The inverter list has inverters, but not the one of the entry | The poll fails, saying that the stick does not list the configured inverter |
-| Any other request answers with an HTTP error or an unusable payload | Only that part is missing; its entities are unavailable |
+| The address cannot be reached, or the request times out (10 s) | The poll fails; every sensor is unavailable |
+| The telemetry answers with an HTTP error or an unusable payload | The poll fails; every sensor is unavailable |
+| The telemetry answers with a JSON object that has none of the fields above | The poll fails; every sensor is unavailable |
 
 A poll that fails while the entry is set up makes Home Assistant retry the setup.
 
 ### Lifetime counters
 
 A lifetime counter (`eto`, `hto`) that reads zero after it has read more counts as not reported until it reads more than zero again. Inverters have been seen to report such a zero briefly, which would appear in the statistics as energy that was never produced.
-
-## Still to be validated
-
-Fields listed as seen but not used have no established meaning or scaling; do not expose them without evidence. The same goes for these questions:
-
-- Whether negative 16-bit readings, such as a temperature below zero, arrive as negative numbers or as unsigned values, which cannot be told from large positive ones.
-- Which firmware spells the signal strength `shr`.
-- Whether a stick ever stops listing an inverter that is only asleep. The integration treats an inverter that is not listed as temporarily missing and keeps polling.
-
-## Requests the integration does not send
-
-Batteries, energy meters and submeters are not supported. The notes below record what was observed about their requests, so that the knowledge is not lost; nothing in the integration implements them, and they need the same evidence as everything else before they are used.
-
-| | Request | Returns |
-| --- | --- | --- |
-| Meter identity | `/getdev.cgi?device=3` | The energy meter and the submeter |
-| Meter telemetry | `/getdevdata.cgi?device=3`, on some firmware with `&sn=<inverter serial>` | What the energy meter measures |
-| Submeter telemetry | `/getdevdata.cgi?device=3&submeter=1`, on some firmware with `&sn=<inverter serial>` | What the submeter measures |
-| Battery identity | `/getdev.cgi?device=4&sn=<inverter serial>` | The battery of an inverter and its settings |
-| Battery telemetry | `/getdevdata.cgi?device=4&sn=<inverter serial>` | What the battery of an inverter measures |
-
-A stick answers these requests even when no such device is installed, with zeros. A percentage is a reading from 0 to 100.
-
-### Battery identity
-
-| Field | Meaning | Suggested name |
-| --- | --- | --- |
-| `isn` | Serial number of the battery | `serial_number` |
-| `battery.manufactoty` | Manufacturer (spelled like this) | `manufacturer` |
-| `battery.partno` | Part number, used as the model | `model` |
-| `battery.softwarever` | Software version | `software_version` |
-| `battery.hardwarever` | Hardware version | `hardware_version` |
-| `type`, `mod_r` | Work mode, see below | `work_mode` |
-| `charge_max` | Maximum state of charge, % | `charge_limit` |
-| `discharge_max` | Minimum state of charge, % | `discharge_limit` |
-
-| `type` | `mod_r` | Work mode |
-| ---: | ---: | --- |
-| 1 | 2 | `self_consumption` |
-| 1 | 3 | `reserve_power` |
-| 1 | 4 | `custom` |
-| 1 | 5 | `time_of_use` |
-| 2 | 1 | `off_grid` |
-
-Any other pair is not reported.
-
-Seen but not used: `stu_r`, `muf`, `mod`, `num`, `fir_r`, `charging`, and in `battery`: `bid`, `devtype`, `model1sn`–`model8sn`, `modeltotal`, `monomertotoal`, `monomerinmodel`, `ratedvoltage`, `capacity`.
-
-### Battery telemetry
-
-| Field | Divisor | Unit | Kind | Suggested name |
-| --- | ---: | --- | --- | --- |
-| `bst` | – | – | State | `status` |
-| `cst` | – | – | State | `communication_status` |
-| `soc` | 1 | % | Percentage | `state_of_charge` |
-| `soh` | 1 | % | Percentage | `state_of_health` |
-| `vb` | 100 | V | Reading | `voltage` |
-| `cb` | 10 | A | Reading | `current` |
-| `pb` | 1 | W | Reading | `power` |
-| `tb` | 10 | °C | Reading | `temperature` |
-| `cli` | 10 | A | Reading | `charge_current_limit` |
-| `clo` | 10 | A | Reading | `discharge_current_limit` |
-| `ebi` | 10 | kWh | Counter | `energy_charged` |
-| `ebo` | 10 | kWh | Counter | `energy_discharged` |
-| `eaci` | 10 | kWh | Counter | `ac_energy_charged` |
-| `eaco` | 10 | kWh | Counter | `ac_energy_discharged` |
-| `charge_ac_td` | 10 | kWh | Counter, daily | `ac_charge_today` |
-| `charge_ac_to` | 10 | kWh | Counter, lifetime | `ac_charge_total` |
-| `ppv` | 1 | W | Reading | `pv_power` |
-| `etdpv` | 10 | kWh | Counter, daily | `pv_energy_today` |
-| `etopv` | 10 | kWh | Counter, lifetime | `pv_energy_total` |
-| `vesp` | 10 | V | Reading | `eps_voltage` |
-| `cesp` | 10 | A | Reading | `eps_current` |
-| `fesp` | 100 | Hz | Reading | `eps_frequency` |
-| `pesp` | 1 | W | Reading | `eps_power` |
-| `rpesp` | 1 | var | Reading | `eps_reactive_power` |
-| `etdesp` | 10 | kWh | Counter, daily | `eps_energy_today` |
-| `etoesp` | 10 | kWh | Counter, lifetime | `eps_energy_total` |
-| `vl1esp`–`vl3esp` | 10 | V | Reading | `eps_phase_voltage[i]` |
-| `il1esp`–`il3esp` | 10 | A | Reading | `eps_phase_current[i]` |
-| `pac1esp`–`pac3esp` | 1 | W | Reading | `eps_phase_power[i]` |
-| `qac1esp`–`qac3esp` | 1 | var | Reading | `eps_phase_reactive_power[i]` |
-
-`bst`: `1` idle, `2` charging, `3` discharging, `4` fault; any other code, among them the `0` of a battery that is not available, is not reported. `cst`: `10` normal, `11` virtual battery; any other code, among them the `5` of a communication error, is `fault`.
-
-Seen but not used: `flg`, `tim`, and the error and warning bit fields `eb1`–`eb4` and `wb1`–`wb4`. The manufacturer's Modbus profile lists what the bits of the battery's error and warning status mean; `0xFFFF` is a bit field that is not available.
-
-### Meter identity
-
-One response describes the energy meter and the submeter.
-
-| Field | Meaning | Suggested name |
-| --- | --- | --- |
-| `sn` | Serial number of the meter | `serial_number` |
-| `manufactory` | Manufacturer of the meter | `manufacturer` |
-| `name` | Name of the meter, used as its model | `model` |
-| `sec_enb` | Whether a submeter is enabled: a code other than `0` | `submeter_enabled` |
-| `sec_sn` | Serial number of the submeter | `submeter_serial_number` |
-| `sec_manufactory` | Manufacturer of the submeter | `submeter_manufacturer` |
-| `sec_name` | Name of the submeter, used as its model | `submeter_model` |
-
-Seen but not used: `mod`, `enb`, `exp_m`, `regulate`, `enb_PF`, `target_PF`, `total_pac`, `total_fac`, `meter_pac`, `type`, `model`, `abs`, `abs_offset`, `sec_mod`, `sec_meter_location`, `sec_addr`.
-
-### Meter and submeter telemetry
-
-| Field | Divisor | Unit | Kind | Suggested name |
-| --- | ---: | --- | --- | --- |
-| `pac` | 1 | W | Reading; positive while importing from the grid, negative while exporting | `power` |
-| `itd` | 100 | kWh | Counter, daily | `energy_import_today` |
-| `otd` | 100 | kWh | Counter, daily | `energy_export_today` |
-| `iet` | 10 | kWh | Counter, lifetime | `energy_import_total` |
-| `oet` | 10 | kWh | Counter, lifetime | `energy_export_total` |
-
-Seen but not used: `flg`, `tim`, `mod`, `enb`.
-
-### Open questions
-
-- The sign of the battery's `pb` and `cb`. The manufacturer's Modbus profile only gives it for the power command: charging negative, discharging positive.
-- Which firmware needs `sn` in the meter telemetry request, and with several inverters, whether the serial number of any inverter will do.
-- Inverters with several battery ports: whether and how the second battery is reported.
-- Whether `eb1`–`eb4` and `wb1`–`wb4` are the battery error and warning status registers of the Modbus profile, in that order.

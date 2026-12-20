@@ -2,42 +2,42 @@
   "config": {
     "step": {
       "user": {
-        "title": "Csatlakozás egy Solplanet inverterhez",
-        "description": "Add meg a Solplanet invertered Wi-Fi-adapterének (adatgyűjtőjének) címét a helyi hálózatodon.",
+        "title": "Csatlakozás Solplanet inverterhez",
+        "description": "Add meg a Solplanet inverter címét a helyi hálózaton.",
         "data": {
-          "host": "Gazdagép",
+          "host": "Hoszt",
           "interval": "Lekérdezési időköz (másodperc)"
         },
         "data_description": {
-          "host": "A Wi-Fi-adapter gazdagépneve vagy IP-címe.",
-          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az adapterből."
+          "host": "Az inverter hosztneve vagy IP-címe.",
+          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az inverterből."
         }
       },
       "inverter": {
         "title": "Inverter kiválasztása",
-        "description": "A Wi-Fi-adapter egynél több invertert listáz. Minden inverter külön adható hozzá; válaszd ki, melyiket szeretnéd most hozzáadni.",
+        "description": "Ezen a címen több inverter is elérhető. Az invertereket egyenként lehet hozzáadni; válaszd ki, melyiket adod hozzá most.",
         "data": {
           "inverter": "Inverter"
         }
       },
       "reconfigure": {
-        "title": "A Solplanet inverter újrakonfigurálása",
-        "description": "Módosítsd a Wi-Fi-adapter címét vagy a lekérdezési időközt. A címen található adapternek ugyanazt az invertert kell listáznia.",
+        "title": "Solplanet inverter újrakonfigurálása",
+        "description": "Módosítsd az inverter címét vagy a lekérdezési időközt. Az új címen ugyanannak az inverternek kell elérhetőnek lennie.",
         "data": {
-          "host": "Gazdagép",
+          "host": "Hoszt",
           "interval": "Lekérdezési időköz (másodperc)"
         },
         "data_description": {
-          "host": "A Wi-Fi-adapter gazdagépneve vagy IP-címe.",
-          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az adapterből."
+          "host": "Az inverter hosztneve vagy IP-címe.",
+          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az inverterből."
         }
       }
     },
     "error": {
-      "cannot_connect": "Nem sikerült csatlakozni a Wi-Fi-adapterhez. Ellenőrizd a gazdagépet.",
-      "invalid_response": "Az eszköz válaszolt, de nem Solplanet Wi-Fi-adapterként. Ellenőrizd a gazdagépet.",
-      "no_inverters": "A Wi-Fi-adapter egyetlen invertert sem listáz. Ellenőrizd, hogy az inverter be van-e kapcsolva, és csatlakozik-e az adapterhez.",
-      "wrong_device": "Az ezen a címen található Wi-Fi-adapter listáz invertereket, de a beállított nincs köztük. Másik inverter használatához add hozzá új bejegyzésként.",
+      "cannot_connect": "Nem sikerült csatlakozni az inverterhez. Ellenőrizd a hosztot.",
+      "invalid_response": "Az eszköz válaszolt, de nem úgy, mint egy Solplanet inverter. Ellenőrizd a hosztot.",
+      "no_inverters": "Ezen a címen nem érhető el inverter. Ellenőrizd, hogy az inverter be van-e kapcsolva.",
+      "wrong_device": "Ezen a címen inverterek érhetők el, de a beállított nincs köztük. Másik inverter használatához add hozzá azt új bejegyzésként.",
       "unknown": "Váratlan hiba történt. A részleteket a naplóban találod."
     },
     "abort": {
@@ -48,12 +48,12 @@
   "options": {
     "step": {
       "init": {
-        "title": "A Solplanet beállításai",
+        "title": "Solplanet-beállítások",
         "data": {
           "interval": "Lekérdezési időköz (másodperc)"
         },
         "data_description": {
-          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az adapterből."
+          "interval": "Milyen gyakran olvassa ki a Home Assistant az új értékeket az inverterből."
         }
       }
     }
@@ -63,41 +63,11 @@
       "name": "Solplanet inverter"
     },
     "inverter_model": {
-      "name": "Inverter {model}"
+      "name": "{model} inverter"
     }
   },
   "entity": {
     "sensor": {
-      "dongle_serial_number": {
-        "name": "A Wi-Fi-adapter sorozatszáma"
-      },
-      "dongle_model": {
-        "name": "A Wi-Fi-adapter típusa"
-      },
-      "dongle_software_version": {
-        "name": "A Wi-Fi-adapter firmware-e"
-      },
-      "dongle_hardware_version": {
-        "name": "A Wi-Fi-adapter hardververziója"
-      },
-      "protocol_version": {
-        "name": "Protokollverzió"
-      },
-      "wifi_ssid": {
-        "name": "Wi-Fi-hálózat"
-      },
-      "wifi_signal": {
-        "name": "Wi-Fi-jelerősség"
-      },
-      "master_firmware": {
-        "name": "Mester firmware"
-      },
-      "slave_firmware": {
-        "name": "Szolga firmware"
-      },
-      "security_firmware": {
-        "name": "Biztonsági firmware"
-      },
       "status": {
         "name": "Állapot",
         "state": {
@@ -107,14 +77,68 @@
           "checking": "Ellenőrzés"
         }
       },
-      "error_code": {
-        "name": "Hibakód"
+      "error": {
+        "name": "Hiba",
+        "state": {
+          "no_error": "Nincs hiba",
+          "master_slave_communication": "Fő- és segédvezérlő közötti kommunikációs hiba",
+          "eeprom": "EEPROM írási/olvasási hiba",
+          "relay_check": "Relé-ellenőrzési hiba",
+          "dc_injection_high": "Túl nagy DC-injektálás",
+          "auto_test": "Sikertelen automatikus teszt",
+          "dc_bus_voltage_high": "Túl magas DC-busz-feszültség",
+          "voltage_reference": "Rendellenes belső feszültségreferencia",
+          "ac_current_sensor": "AC-áramérzékelő hiba",
+          "residual_current_device": "Hibaáram-védőeszköz hiba",
+          "device_fault": "Készülékhiba",
+          "master_slave_version_mismatch": "Fő- és segédvezérlő firmware-eltérés",
+          "rocof": "Frekvenciaváltozási sebesség hiba",
+          "grid_frequency_out_of_range": "Hálózati frekvencia tartományon kívül",
+          "grid_voltage_out_of_range": "Hálózati feszültség tartományon kívül",
+          "grid_lost": "Hálózatkimaradás",
+          "residual_current": "Hibaáram",
+          "pv_overvoltage": "PV-túlfeszültség",
+          "insulation_fault": "Szigetelési hiba",
+          "fan_locked": "Elakadt ventilátor",
+          "overtemperature": "Inverter-túlmelegedés",
+          "master_slave_grid_voltage": "Fő- és segédvezérlő hálózati feszültsége eltér",
+          "master_slave_grid_frequency": "Fő- és segédvezérlő hálózati frekvenciája eltér",
+          "master_slave_ground_current": "Fő- és segédvezérlő földárama eltér",
+          "master_slave_dc_injection": "Fő- és segédvezérlő DC-injektálása eltér",
+          "master_slave_grid_frequency_voltage": "Fő- és segédvezérlő hálózati frekvenciája és feszültsége eltér",
+          "dc_bus_high": "Magas DC-busz-feszültség",
+          "master_slave_consistency": "Fő- és segédvezérlő eltérés",
+          "average_voltage_10_minutes": "Tízperces átlagfeszültség-hiba",
+          "pv1_surge_protection": "PV1 túlfeszültség-védelmi hiba",
+          "pv2_surge_protection": "PV2 túlfeszültség-védelmi hiba",
+          "fuse": "Biztosítékhiba",
+          "neutral_lost": "Nullavezető-szakadás",
+          "insulation_check_before_current": "Sikertelen szigetelésellenőrzés állandó áram előtt",
+          "insulation_check_voltage_range": "Szigetelésellenőrzési feszültség tartományon kívül",
+          "insulation_check_relay": "Sikertelen szigetelésellenőrzés reléváltáskor",
+          "residual_current_30ma": "Hibaáram-védelem 30 mA-nél",
+          "residual_current_60ma": "Hibaáram-védelem 60 mA-nél",
+          "residual_current_150ma": "Hibaáram-védelem 150 mA-nél",
+          "pv1_string_current": "Rendellenes PV1-stringáram",
+          "pv2_string_current": "Rendellenes PV2-stringáram",
+          "demand_response_communication": "Keresletoldali szabályozás kommunikációs hiba",
+          "demand_response_disconnection": "Leválasztás keresletoldali szabályozás miatt",
+          "l_pe_short_circuit": "L–PE zárlat",
+          "pv_input_mode": "PV-bemeneti mód hiba",
+          "pe_connection": "PE-csatlakozási hiba",
+          "pv_reversed": "Fordított PV-bemenet",
+          "external_input": "Külső bemeneti hiba",
+          "afci_self_test": "Sikertelen ívhiba-érzékelési önteszt",
+          "arc_fault": "PV-ívhiba",
+          "parallel_communication": "Párhuzamos kommunikációs hiba",
+          "unknown_error": "Ismeretlen hiba"
+        }
       },
       "warning_code": {
         "name": "Figyelmeztetési kód"
       },
       "ac_power": {
-        "name": "AC teljesítmény"
+        "name": "AC-teljesítmény"
       },
       "apparent_power": {
         "name": "Látszólagos teljesítmény"
@@ -123,10 +147,10 @@
         "name": "Meddő teljesítmény"
       },
       "energy_total": {
-        "name": "Összes megtermelt energia"
+        "name": "Összes termelt energia"
       },
       "energy_today": {
-        "name": "Ma megtermelt energia"
+        "name": "Ma termelt energia"
       },
       "frequency": {
         "name": "Hálózati frekvencia"
@@ -144,7 +168,7 @@
         "name": "{number}. fázis feszültsége"
       },
       "phase_current": {
-        "name": "{number}. fázis áramerőssége"
+        "name": "{number}. fázis árama"
       },
       "phase_power": {
         "name": "{number}. fázis teljesítménye"
@@ -153,25 +177,19 @@
         "name": "{number}. fázis meddő teljesítménye"
       },
       "mppt_voltage": {
-        "name": "MPPT {number} feszültség"
+        "name": "{number}. MPPT feszültsége"
       },
       "mppt_current": {
-        "name": "MPPT {number} áramerősség"
+        "name": "{number}. MPPT árama"
       },
       "mppt_power": {
-        "name": "MPPT {number} teljesítmény"
+        "name": "{number}. MPPT teljesítménye"
       }
     }
   },
   "exceptions": {
     "update_failed": {
       "message": "Nem sikerült kiolvasni a Solplanet inverter értékeit."
-    },
-    "no_inverters": {
-      "message": "A Wi-Fi-adapter egyetlen invertert sem listáz."
-    },
-    "inverter_not_listed": {
-      "message": "A Wi-Fi-adapter nem listázza a beállított invertert."
     }
   }
 }
