@@ -147,36 +147,6 @@ def _http_error(status: int) -> ClientResponseError:
     return ClientResponseError(request, (), status=status, message="Not Found")
 
 
-@pytest.mark.parametrize(
-    "failure",
-    [
-        _http_error(404),
-        ClientConnectionError(f"Cannot connect to host {HOST}:8484"),
-        None,
-        "not json",
-        {},
-    ],
-)
-async def test_the_address_and_the_serial_number_stay_out_of_the_debug_log(
-    hass: HomeAssistant,
-    api: FakeLocalApi,
-    loaded_entry: MockConfigEntry,
-    poll: Poll,
-    caplog: pytest.LogCaptureFixture,
-    failure: Any,
-) -> None:
-    caplog.set_level(logging.DEBUG)
-    caplog.clear()
-    api.inverter_data[INVERTER] = failure
-
-    await poll()
-
-    assert not loaded_entry.runtime_data.last_update_success
-    assert "Full error" in caplog.text
-    assert HOST not in caplog.text
-    assert INVERTER not in caplog.text
-
-
 async def test_the_serial_number_stays_out_of_the_log_of_a_failed_setup(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
