@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
@@ -176,6 +177,37 @@ async def test_sensors_are_unavailable_while_the_inverter_is_unreachable_and_rec
 
     assert {uid: entity_id(hass, uid) for uid in expected} == entity_ids
     assert sensor_value(hass, f"{INVERTER}_ac_power") == "1500"
+
+
+async def test_an_unreachable_sleeping_inverter_is_not_logged_as_an_error(
+    hass: HomeAssistant,
+    api: FakeLocalApi,
+    loaded_entry: MockConfigEntry,
+    poll: Poll,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
+    api.inverter_data[INVERTER] = ClientConnectionError()
+
+    await poll()
+
+    assert not loaded_entry.runtime_data.last_update_success
+    assert set(_values(hass, INVERTER_STATES).values()) == {STATE_UNAVAILABLE}
+    assert "is unavailable:" in caplog.text
+    assert "Error fetching" not in caplog.text
+    assert not any(record.levelno >= logging.ERROR for record in caplog.records)
+
+    caplog.clear()
+    await poll()
+
+    assert caplog.records == []
+
+    api.inverter_data[INVERTER] = dict(INVERTER_DATA)
+    await poll()
+
+    assert sensor_value(hass, f"{INVERTER}_ac_power") == "2040"
+    assert "Fetching" in caplog.text
+    assert "recovered" in caplog.text
 
 
 @pytest.mark.parametrize("answer", [None, "not json", "[]", "{}"])

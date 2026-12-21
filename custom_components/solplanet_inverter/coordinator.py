@@ -9,9 +9,13 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 
-from .client import SolplanetClient, SolplanetError
+from .client import SolplanetClient, SolplanetConnectionError, SolplanetError
 from .const import CONF_INTERVAL, DEFAULT_INTERVAL, DOMAIN, LOGGER
 from .lifetime_counters import LifetimeCounters
 from .models import InverterData
@@ -44,6 +48,10 @@ class SolplanetCoordinator(DataUpdateCoordinator[InverterData]):
         """Read the telemetry of the inverter."""
         try:
             telemetry = await self.client.get_inverter_data(self.serial_number)
+        except SolplanetConnectionError as err:
+            raise UpdateFailedUnreachable(
+                translation_domain=DOMAIN, translation_key="update_failed"
+            ) from err
         except SolplanetError as err:
             raise UpdateFailed(translation_domain=DOMAIN, translation_key="update_failed") from err
         return self._lifetime_counters.without_drops(telemetry)
