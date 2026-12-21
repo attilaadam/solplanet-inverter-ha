@@ -89,7 +89,7 @@ The status is normal as long as the inverter reports no error. Any other status 
 
 ### Sleeping, unreachable and unlisted inverters
 
-- While the inverter cannot be reached or does not answer with its readings, every sensor is unavailable. If Home Assistant starts in that time, setup is retried until the inverter answers.
+- While the inverter cannot be reached or does not answer with its readings, every sensor is unavailable. When the inverter sleeps after solar production stops, Home Assistant logs the unavailable transition at `INFO` rather than `ERROR`, and logs its recovery when it wakes up. If Home Assistant starts while the inverter is asleep, setup is retried until it answers.
 - Readings a sleeping inverter does not report are unknown. Sensors keep their entity IDs and history throughout.
 - An inverter that sleeps while it is set up gets its sensors when it wakes up.
 

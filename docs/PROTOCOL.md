@@ -144,9 +144,11 @@ Every poll requests the telemetry of the inverter of the entry, and nothing else
 
 | Failure | Effect |
 | --- | --- |
-| The address cannot be reached, or the request times out (10 s) | The poll fails; every sensor is unavailable |
-| The telemetry answers with an HTTP error or an unusable payload | The poll fails; every sensor is unavailable |
-| The telemetry answers with a JSON object that has none of the fields above | The poll fails; every sensor is unavailable |
+| The address cannot be reached, or the request times out (10 s) | The poll fails; every sensor is unavailable. Home Assistant logs the transition to unavailable at `INFO`, once, and logs recovery at `INFO` |
+| The telemetry answers with an HTTP error or an unusable payload | The poll fails; every sensor is unavailable and Home Assistant logs the failure at `ERROR` |
+| The telemetry answers with a JSON object that has none of the fields above | The poll fails; every sensor is unavailable and Home Assistant logs the failure at `ERROR` |
+
+An unreachable inverter is expected when it sleeps after solar production stops. The coordinator raises Home Assistant's `UpdateFailedUnreachable` for connection failures, which keeps all entities unavailable without reporting the expected sleep as an error. Other API and protocol failures remain errors.
 
 A poll that fails while the entry is set up makes Home Assistant retry the setup.
 

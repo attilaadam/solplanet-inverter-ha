@@ -18,6 +18,12 @@ ENTRY_DATA = {CONF_HOST: HOST, CONF_MODEL: MODEL}
 
 
 @pytest.fixture
+def mock_bluetooth_adapters() -> None:
+    """Skip Home Assistant Bluetooth mocks; this integration does not use Bluetooth."""
+    return
+
+
+@pytest.fixture
 def api(aioclient_mock: AiohttpClientMocker) -> FakeLocalApi:
     """Return a reachable local API with one inverter."""
     return FakeLocalApi(aioclient_mock)
